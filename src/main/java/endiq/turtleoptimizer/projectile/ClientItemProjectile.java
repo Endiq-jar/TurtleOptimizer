@@ -22,8 +22,9 @@ public class ClientItemProjectile extends AbstractPredictedProjectile implements
         this.stack = stack == null ? ItemStack.EMPTY : stack;
     }
 
+    /** Satisfies both {@code FlyingItemEntity#getStack} and the abstract method on the base class. */
     @Override
-    public ItemStack predictedStack() {
+    public ItemStack getStack() {
         return this.stack;
     }
 

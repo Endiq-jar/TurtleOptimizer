@@ -49,8 +49,11 @@ public abstract class AbstractPredictedProjectile extends ProjectileEntity {
         return this.origin;
     }
 
-    /** The item this prediction is drawn with. */
-    public abstract net.minecraft.item.ItemStack predictedStack();
+    /**
+     * The item this prediction is drawn with. Not marked {@code @Override}: {@code ProjectileEntity} does
+     * not declare it, only {@code FlyingItemEntity} does, and only the item projectile implements that.
+     */
+    public abstract net.minecraft.item.ItemStack getStack();
 
     /**
      * {@code ProjectileEntity} never implements this, so every concrete projectile subclass in vanilla
