@@ -41,7 +41,7 @@ after 10 seconds, on world change, or when the server contradicts them.
 `.minecraft/config/turtleoptimizer.properties` is created on first launch:
 
 ```properties
-aggressive=false
+aggressive=true
 anchorOptimizer=true
 crystalOptimizer=true
 projectileOptimizer=true
@@ -57,8 +57,9 @@ inputOptimizer=true
 debugLogging=false
 ```
 
-`aggressive` is the master switch: when it is `false` nothing predicts at all. Individual flags choose
-which optimizers run when it is `true`.
+`aggressive` is the master switch and is **on by default**: every optimizer runs. Turn individual flags
+off to taste, or set `aggressive=false` to disable all prediction while keeping your per-optimizer
+choices for later.
 
 Set `debugLogging=true` to log every predicted action.
 

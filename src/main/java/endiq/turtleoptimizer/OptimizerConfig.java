@@ -48,8 +48,12 @@ public final class OptimizerConfig {
     public static boolean maceOptimizer = true;
     /** Send movement packets sooner after your input instead of on vanilla's cadence. */
     public static boolean inputOptimizer = true;
-    /** Every optimizer in one switch. Turning this off disables prediction but keeps the config. */
-    public static boolean aggressive = false;
+    /**
+     * Every optimizer in one switch. On by default: this mod exists to be aggressive, and every
+     * individual optimizer can still be turned off below, or everything at once by setting this to
+     * false.
+     */
+    public static boolean aggressive = true;
     /** Print every predicted action to the game log. */
     public static boolean debugLogging = false;
 
