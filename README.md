@@ -1,4 +1,4 @@
-# Walksy Optimizer (Turtle Optimizer)
+# Turtle Optimizer
 
 A client side **zero ping** mod for Minecraft 1.19.2 (Fabric). Everything that normally waits for a
 server round trip is predicted locally and reconciled when the server's answer arrives, so actions

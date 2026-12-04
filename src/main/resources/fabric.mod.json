@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "id": "walksycrystaloptimizer",
+  "id": "turtleoptimizer",
   "version": "${version}",
 
-  "name": "Walksy Optimizer",
+  "name": "Turtle Optimizer",
   "description": "Client side zero ping optimizer: respawn anchors explode, crystals place and break, and pearls, snowballs, eggs, bottles, potions, arrows and tridents fly the moment you use them.",
   "authors": [
-    "Walksy"
+    "Endiq"
   ],
   "contact": {
-    "homepage": "https://github.com/Walksy"
+    "homepage": "https://github.com/Endiq-jar/TurtleOptimizer"
   },
   "icon": "assets/optimizer/icon.png",
   "environment": "client",
