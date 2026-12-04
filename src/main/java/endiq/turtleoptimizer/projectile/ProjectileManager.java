@@ -1,4 +1,4 @@
-package walksy.optimizer.projectile;
+package endiq.turtleoptimizer.projectile;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -9,7 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.Vec3d;
 
-import walksy.optimizer.OptimizerConfig;
+import endiq.turtleoptimizer.OptimizerConfig;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

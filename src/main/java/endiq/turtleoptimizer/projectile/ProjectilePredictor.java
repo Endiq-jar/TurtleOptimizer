@@ -1,4 +1,4 @@
-package walksy.optimizer.projectile;
+package endiq.turtleoptimizer.projectile;
 
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;

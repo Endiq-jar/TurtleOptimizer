@@ -1,4 +1,4 @@
-package walksy.optimizer.mixin;
+package endiq.turtleoptimizer.mixin;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import walksy.optimizer.Optimizer;
-import walksy.optimizer.projectile.ProjectileOptimizer;
+import endiq.turtleoptimizer.Optimizer;
+import endiq.turtleoptimizer.projectile.ProjectileOptimizer;
 
 /**
  * Watches the packets that confirm (or contradict) a prediction: a crystal or projectile this client

@@ -1,8 +1,12 @@
 # Turtle Optimizer
 
-A client side **zero ping** mod for Minecraft 1.19.2 (Fabric). Everything that normally waits for a
-server round trip is predicted locally and reconciled when the server's answer arrives, so actions
-feel like you are playing on 0 ms.
+A client side **zero ping** mod for Minecraft 1.19.2 (Fabric), by **Endiq**. Everything that normally
+waits for a server round trip is predicted locally and reconciled when the server's answer arrives, so
+actions feel like you are playing on 0 ms.
+
+> Turtle Optimizer is a standalone mod (`turtleoptimizer`). It shares no mod id, mixin config, package
+> or assets with `walksycrystaloptimizer`, so the two are not linked — install one or the other. Running
+> both would apply every prediction twice.
 
 ## What it optimizes
 
@@ -51,8 +55,26 @@ Set `debugLogging=true` to log every predicted action.
 
 ## Building
 
+Locally, with JDK 17:
+
 ```bash
 ./gradlew build
 ```
 
-Requires JDK 17. The jar lands in `build/libs/`.
+The remapped jar lands in `build/libs/turtleoptimizer-<version>.jar`.
+
+## Automatic builds
+
+`.github/workflows/build.yml` builds the mod on GitHub Actions:
+
+* every push to any branch and every pull request — the jar is uploaded as a workflow artifact
+  (`turtleoptimizer-<version>`), kept for 90 days;
+* pushing a tag such as `v1.2.0` additionally publishes a GitHub release with the jar attached.
+
+The Gradle cache is persisted between runs, so repeat builds pull the Minecraft jar, mappings and
+dependencies from cache instead of re-downloading them. The version comes from `mod_version` in
+`gradle.properties`, so bumping it there is all a release needs.
+
+```bash
+git tag v1.2.0 && git push origin v1.2.0
+```

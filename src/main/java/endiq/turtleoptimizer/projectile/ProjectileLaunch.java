@@ -1,4 +1,4 @@
-package walksy.optimizer.projectile;
+package endiq.turtleoptimizer.projectile;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;

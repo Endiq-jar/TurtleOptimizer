@@ -1,4 +1,4 @@
-package walksy.optimizer.crystal;
+package endiq.turtleoptimizer.crystal;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;

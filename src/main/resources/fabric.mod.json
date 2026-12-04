@@ -11,15 +11,15 @@
   "contact": {
     "homepage": "https://github.com/Endiq-jar/TurtleOptimizer"
   },
-  "icon": "assets/optimizer/icon.png",
+  "icon": "assets/turtleoptimizer/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "walksy.optimizer.WalksyCrystalOptimizer"
+      "endiq.turtleoptimizer.TurtleOptimizer"
     ]
   },
   "mixins": [
-    "crystaloptimizer.mixins.json"
+    "turtleoptimizer.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.14.21",

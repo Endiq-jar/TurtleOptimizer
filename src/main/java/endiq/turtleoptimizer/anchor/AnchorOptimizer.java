@@ -1,4 +1,4 @@
-package walksy.optimizer.anchor;
+package endiq.turtleoptimizer.anchor;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -15,9 +15,9 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
-import walksy.optimizer.OptimizerConfig;
-import walksy.optimizer.crystal.ClientCrystalManager;
-import walksy.optimizer.world.GhostWorld;
+import endiq.turtleoptimizer.OptimizerConfig;
+import endiq.turtleoptimizer.crystal.ClientCrystalManager;
+import endiq.turtleoptimizer.world.GhostWorld;
 
 /**
  * Respawn anchor optimizer.

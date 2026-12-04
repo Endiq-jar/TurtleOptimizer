@@ -1,4 +1,4 @@
-package walksy.optimizer.crystal;
+package endiq.turtleoptimizer.crystal;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
@@ -15,8 +15,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-import walksy.optimizer.OptimizerConfig;
-import walksy.optimizer.world.GhostWorld;
+import endiq.turtleoptimizer.OptimizerConfig;
+import endiq.turtleoptimizer.world.GhostWorld;
 
 import java.util.ArrayList;
 import java.util.Iterator;

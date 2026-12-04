@@ -1,4 +1,4 @@
-package walksy.optimizer.mixin;
+package endiq.turtleoptimizer.mixin;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -19,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import walksy.optimizer.Optimizer;
-import walksy.optimizer.projectile.ProjectileOptimizer;
+import endiq.turtleoptimizer.Optimizer;
+import endiq.turtleoptimizer.projectile.ProjectileOptimizer;
 
 /**
  * Hooks the two client side interactions this mod speeds up: right clicking a block (anchor, crystal
@@ -47,7 +47,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
             return hitResult;
         }
         BlockPos origin = hitResult.getBlockPos();
-        BlockPos logical = walksy.optimizer.world.GhostWorld.logicalPos(player.clientWorld, origin);
+        BlockPos logical = endiq.turtleoptimizer.world.GhostWorld.logicalPos(player.clientWorld, origin);
         if (logical.equals(origin)) {
             return hitResult;
         }

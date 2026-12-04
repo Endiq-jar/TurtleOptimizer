@@ -1,4 +1,4 @@
-package walksy.optimizer.mixin;
+package endiq.turtleoptimizer.mixin;
 
 import net.minecraft.item.EndCrystalItem;
 import net.minecraft.item.ItemUsageContext;
@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import walksy.optimizer.Optimizer;
+import endiq.turtleoptimizer.Optimizer;
 
 /**
  * The client branch of {@code EndCrystalItem#useOnBlock} only consumes the item; the crystal entity

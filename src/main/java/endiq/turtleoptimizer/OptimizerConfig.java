@@ -1,4 +1,4 @@
-package walksy.optimizer;
+package endiq.turtleoptimizer;
 
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;

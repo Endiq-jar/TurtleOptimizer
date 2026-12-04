@@ -1,4 +1,4 @@
-package walksy.optimizer.projectile;
+package endiq.turtleoptimizer.projectile;
 
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -12,7 +12,7 @@ import net.minecraft.item.TridentItem;
 import net.minecraft.util.Hand;
 import net.minecraft.util.UseAction;
 
-import walksy.optimizer.OptimizerConfig;
+import endiq.turtleoptimizer.OptimizerConfig;
 
 /**
  * Turns vanilla item use into a local projectile.

@@ -1,4 +1,4 @@
-package walksy.optimizer;
+package endiq.turtleoptimizer;
 
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
@@ -15,11 +15,11 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
-import walksy.optimizer.anchor.AnchorOptimizer;
-import walksy.optimizer.crystal.ClientCrystalEntity;
-import walksy.optimizer.crystal.ClientCrystalManager;
-import walksy.optimizer.projectile.ProjectileManager;
-import walksy.optimizer.world.GhostWorld;
+import endiq.turtleoptimizer.anchor.AnchorOptimizer;
+import endiq.turtleoptimizer.crystal.ClientCrystalEntity;
+import endiq.turtleoptimizer.crystal.ClientCrystalManager;
+import endiq.turtleoptimizer.projectile.ProjectileManager;
+import endiq.turtleoptimizer.world.GhostWorld;
 
 /**
  * Central place every mixin reports to. Keeps the mixins tiny and the prediction logic in one place.

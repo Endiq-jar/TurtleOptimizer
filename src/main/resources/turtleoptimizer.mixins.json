@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "walksy.optimizer.mixin",
+  "package": "endiq.turtleoptimizer.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
     "ClientPlayNetworkHandlerMixin",

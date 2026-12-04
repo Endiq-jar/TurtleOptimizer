@@ -1,8 +1,8 @@
-package walksy.optimizer;
+package endiq.turtleoptimizer;
 
 import net.fabricmc.api.ClientModInitializer;
 
-public class WalksyCrystalOptimizer implements ClientModInitializer {
+public class TurtleOptimizer implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
