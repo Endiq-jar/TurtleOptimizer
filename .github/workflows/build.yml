@@ -46,8 +46,8 @@ jobs:
       - name: Report compile errors
         if: failure()
         run: |
-          grep -E '^.+\.java:[0-9]+: (error|warning):' build-output.txt \
-            | sed -E 's/^([^:]+):([0-9]+): (error|warning): /::\3 file=\1,line=\2::/' \
+          grep -E '\.java:[0-9]+: (error|warning):' build-output.txt \
+            | sed -E 's/^(.+)\.java:([0-9]+): (error|warning): (.*)$/::\3 file=\1.java,line=\2::\4/' \
             || true
           {
             echo '### Build failed'

@@ -23,7 +23,7 @@ public class ClientItemProjectile extends AbstractPredictedProjectile implements
     }
 
     @Override
-    public ItemStack getStack() {
+    public ItemStack predictedStack() {
         return this.stack;
     }
 

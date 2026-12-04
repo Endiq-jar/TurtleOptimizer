@@ -117,10 +117,12 @@ public final class ClientCrystalManager {
             return;
         }
         if (target instanceof ClientCrystalEntity) {
-            // Nothing but a prediction: just drop it.
-            BlockPos base = ((ClientCrystalEntity) target).getBasePos();
+            // Nothing but a prediction: just drop it. removeFromWorld() is a helper on the prediction
+            // class, so it has to be called on the narrowed type, not on the EndCrystalEntity parameter.
+            ClientCrystalEntity predicted = (ClientCrystalEntity) target;
+            BlockPos base = predicted.getBasePos();
             CRYSTALS.remove(base);
-            target.removeFromWorld(clientWorld);
+            predicted.removeFromWorld(clientWorld);
             OptimizerConfig.debug("dropped predicted crystal at {}", base);
             return;
         }

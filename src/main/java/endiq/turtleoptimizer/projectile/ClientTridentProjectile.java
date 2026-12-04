@@ -34,7 +34,7 @@ public class ClientTridentProjectile extends TridentEntity {
         return this.kind;
     }
 
-    public ItemStack getStack() {
+    public ItemStack predictedStack() {
         return this.stack;
     }
 

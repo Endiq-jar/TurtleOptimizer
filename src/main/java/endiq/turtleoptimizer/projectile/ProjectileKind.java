@@ -1,6 +1,7 @@
 package endiq.turtleoptimizer.projectile;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 
@@ -37,14 +38,15 @@ public enum ProjectileKind {
     /** Vanilla's fully drawn bow speed ({@code f * 3.0F} with {@code f == 1}). */
     public static final double BOW_SPEED = 3.0D;
 
-    private final EntityType<?> type;
+    private final EntityType<? extends ProjectileEntity> type;
     private final Item item;
     private final double speed;
     private final double roll;
     private final double gravity;
     private final double drag;
 
-    ProjectileKind(EntityType<?> type, Item item, double speed, double roll, double gravity, double drag) {
+    ProjectileKind(EntityType<? extends ProjectileEntity> type, Item item, double speed, double roll,
+                   double gravity, double drag) {
         this.type = type;
         this.item = item;
         this.speed = speed;
@@ -53,8 +55,12 @@ public enum ProjectileKind {
         this.drag = drag;
     }
 
-    /** The vanilla entity type, used for rendering and to recognise the server's spawn packet. */
-    public EntityType<?> type() {
+    /**
+     * The vanilla entity type, used for rendering and to recognise the server's spawn packet. The bound
+     * matters: {@code ProjectileEntity}'s constructor takes {@code EntityType<? extends ProjectileEntity>},
+     * so a plain {@code EntityType<?>} cannot be handed to it.
+     */
+    public EntityType<? extends ProjectileEntity> type() {
         return this.type;
     }
 

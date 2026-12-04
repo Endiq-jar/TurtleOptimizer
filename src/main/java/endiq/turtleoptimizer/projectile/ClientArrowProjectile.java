@@ -35,7 +35,7 @@ public class ClientArrowProjectile extends ArrowEntity {
     }
 
     @Override
-    public ItemStack getStack() {
+    public ItemStack predictedStack() {
         return new ItemStack(Items.ARROW);
     }
 

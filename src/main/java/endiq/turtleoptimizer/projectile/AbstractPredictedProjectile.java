@@ -50,7 +50,7 @@ public abstract class AbstractPredictedProjectile extends ProjectileEntity {
     }
 
     /** The item this prediction is drawn with. */
-    public abstract net.minecraft.item.ItemStack getStack();
+    public abstract net.minecraft.item.ItemStack predictedStack();
 
     /**
      * {@code ProjectileEntity} never implements this, so every concrete projectile subclass in vanilla
