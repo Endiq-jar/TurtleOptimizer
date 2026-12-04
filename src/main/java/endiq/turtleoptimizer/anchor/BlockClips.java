@@ -91,8 +91,4 @@ public final class BlockClips {
     public static void reset() {
         CLIPS.clear();
     }
-
-    public static int size() {
-        return CLIPS.size();
-    }
 }

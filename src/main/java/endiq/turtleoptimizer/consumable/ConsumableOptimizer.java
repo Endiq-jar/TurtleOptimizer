@@ -54,15 +54,4 @@ public final class ConsumableOptimizer {
         OptimizerConfig.debug("finished eating {} on the client", stack.getItem());
     }
 
-    /**
-     * True when this stack is a food item that will actually finish on this client tick, used by the
-     * mixin to decide whether to take over from vanilla.
-     */
-    public static boolean isFinishingFood(ItemStack stack, boolean clientWorld) {
-        if (!OptimizerConfig.isEnabled(OptimizerFeature.CONSUMABLE) || stack == null || stack.isEmpty()) {
-            return false;
-        }
-        return clientWorld && stack.getItem().isFood();
-    }
-
 }

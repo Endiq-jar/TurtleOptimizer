@@ -133,16 +133,7 @@ public final class OptimizerConfig {
         }
     }
 
-    public static void setEnabled(OptimizerFeature feature, boolean value) {
-        set(feature, value);
-        save();
-    }
-
-    public static void setAggressive(boolean value) {
-        aggressive = value;
-        save();
-    }
-
+    /** One line describing the whole config, used for the startup log. */
     public static String summary() {
         StringBuilder builder = new StringBuilder("aggressive=").append(aggressive);
         for (OptimizerFeature feature : OptimizerFeature.values()) {

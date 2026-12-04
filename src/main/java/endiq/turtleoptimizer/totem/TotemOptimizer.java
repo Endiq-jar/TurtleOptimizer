@@ -5,8 +5,6 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
@@ -129,14 +127,6 @@ public final class TotemOptimizer {
         return System.currentTimeMillis() - lastPopMillis <= POP_MEMORY_MS;
     }
 
-    public static ItemStack poppedStack() {
-        return poppedStack;
-    }
-
-    public static int poppedSlot() {
-        return lastPopSlot;
-    }
-
     /** Reset on world change so a pop from one server never leaks into the next. */
     public static void reset() {
         lastPopMillis = Long.MIN_VALUE;
@@ -173,20 +163,5 @@ public final class TotemOptimizer {
         world.playSound(player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_TOTEM_USE,
                 SoundCategory.PLAYERS, 1.0F, 1.0F, false);
         client.gameRenderer.showFloatingItem(poppedStack);
-    }
-
-    /**
-     * Client side mirror of the effects {@code tryUseTotem} grants. Applied purely so the regeneration
-     * and absorption icons appear with the pop instead of a ping later; the server's copies replace
-     * them with identical instances, so this cannot desync durations.
-     */
-    public static void applyLocalEffects(ClientPlayerEntity player) {
-        if (!OptimizerConfig.isEnabled(OptimizerFeature.TOTEM) || player == null) {
-            return;
-        }
-        player.setHealth(1.0F);
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 900, 1));
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 100, 1));
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 800, 0));
     }
 }

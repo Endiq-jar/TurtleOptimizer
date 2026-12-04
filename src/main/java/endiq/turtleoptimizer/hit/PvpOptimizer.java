@@ -35,15 +35,4 @@ public final class PvpOptimizer {
         }
         return cooldown > 0 && cooldown <= 10;
     }
-
-    /**
-     * Called when the attack is about to be issued. Vanilla resets the cooldown to 10 on a miss so the
-     * next 10 ticks are ignored; with the optimizer on, the next click is allowed straight away.
-     */
-    public static int adjustCooldownAfterSwing(int cooldown) {
-        if (!OptimizerConfig.isEnabled(OptimizerFeature.PVP)) {
-            return cooldown;
-        }
-        return cooldown == 10 ? 0 : cooldown;
-    }
 }

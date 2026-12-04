@@ -1,11 +1,8 @@
 package endiq.turtleoptimizer.projectile;
 
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.potion.PotionUtil;
 import net.minecraft.potion.Potions;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldEvents;
@@ -43,23 +40,5 @@ public final class XpBottleOptimizer {
         BlockPos blockPos = new BlockPos(pos.x, pos.y, pos.z);
         world.syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, PotionUtil.getColor(Potions.WATER));
         OptimizerConfig.debug("xp bottle splash at {}", blockPos);
-    }
-
-    /**
-     * The bonus the server is about to grant. Spawning the orbs locally would double them once the real
-     * ones arrive, so this only plays the pickup chime - the visual and the actual experience stay
-     * server authoritative, which is what keeps the level bar correct.
-     */
-    public static void playPickupSound(ClientPlayerEntity player) {
-        if (!OptimizerConfig.isEnabled(OptimizerFeature.XP_BOTTLE) || player == null) {
-            return;
-        }
-        ClientWorld world = player.clientWorld;
-        if (world == null) {
-            return;
-        }
-        world.playSound(player, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.1F,
-                (world.random.nextFloat() - world.random.nextFloat()) * 0.35F + 0.9F);
     }
 }

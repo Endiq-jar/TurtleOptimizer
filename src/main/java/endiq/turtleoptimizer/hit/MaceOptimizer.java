@@ -59,12 +59,4 @@ public final class MaceOptimizer {
                 && !player.hasVehicle()
                 && !player.isSprinting();
     }
-
-    /**
-     * The height the player is currently falling from, used for the debug log so a lost crit can be
-     * diagnosed.
-     */
-    public static float fallDistance(PlayerEntity player) {
-        return player == null ? 0.0F : player.fallDistance;
-    }
 }

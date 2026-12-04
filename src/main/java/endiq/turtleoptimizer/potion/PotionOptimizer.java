@@ -46,13 +46,4 @@ public final class PotionOptimizer {
         world.syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, color);
         OptimizerConfig.debug("potion splash at {} (color {})", blockPos, color);
     }
-
-    /** True for a splash or lingering potion stack. */
-    public static boolean isPotion(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
-            return false;
-        }
-        return stack.getItem() == net.minecraft.item.Items.SPLASH_POTION
-                || stack.getItem() == net.minecraft.item.Items.LINGERING_POTION;
-    }
 }
