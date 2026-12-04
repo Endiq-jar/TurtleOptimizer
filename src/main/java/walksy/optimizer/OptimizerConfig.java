@@ -28,6 +28,8 @@ public final class OptimizerConfig {
     public static boolean anchorOptimizer = true;
     /** Show and break crystals the moment you click, instead of waiting for the server. */
     public static boolean crystalOptimizer = true;
+    /** Fly pearls, snowballs, eggs, bottles, potions, arrows and tridents the moment you throw them. */
+    public static boolean projectileOptimizer = true;
     /** Print every predicted action to the game log. */
     public static boolean debugLogging = false;
 
@@ -50,15 +52,17 @@ public final class OptimizerConfig {
         }
         anchorOptimizer = read("anchorOptimizer", anchorOptimizer);
         crystalOptimizer = read("crystalOptimizer", crystalOptimizer);
+        projectileOptimizer = read("projectileOptimizer", projectileOptimizer);
         debugLogging = read("debugLogging", debugLogging);
         save();
-        LOGGER.info("Loaded: anchorOptimizer={}, crystalOptimizer={}, debugLogging={}",
-                anchorOptimizer, crystalOptimizer, debugLogging);
+        LOGGER.info("Loaded: anchorOptimizer={}, crystalOptimizer={}, projectileOptimizer={}, debugLogging={}",
+                anchorOptimizer, crystalOptimizer, projectileOptimizer, debugLogging);
     }
 
     public static void save() {
         VALUES.setProperty("anchorOptimizer", Boolean.toString(anchorOptimizer));
         VALUES.setProperty("crystalOptimizer", Boolean.toString(crystalOptimizer));
+        VALUES.setProperty("projectileOptimizer", Boolean.toString(projectileOptimizer));
         VALUES.setProperty("debugLogging", Boolean.toString(debugLogging));
         try {
             Files.createDirectories(PATH.getParent());
@@ -77,6 +81,11 @@ public final class OptimizerConfig {
 
     public static void setCrystalOptimizer(boolean value) {
         crystalOptimizer = value;
+        save();
+    }
+
+    public static void setProjectileOptimizer(boolean value) {
+        projectileOptimizer = value;
         save();
     }
 

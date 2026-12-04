@@ -4,8 +4,10 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -18,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import walksy.optimizer.Optimizer;
+import walksy.optimizer.projectile.ProjectileOptimizer;
 
 /**
  * Hooks the two client side interactions this mod speeds up: right clicking a block (anchor, crystal
@@ -67,6 +70,35 @@ public abstract class ClientPlayerInteractionManagerMixin {
         } finally {
             turtle$predicting = false;
         }
+    }
+
+    /**
+     * Right clicking with an item in hand. Vanilla already ran {@code Item#use} on the client (which
+     * throws nothing, because the throw happens in the server branch), so this is where pearls,
+     * snowballs, eggs, bottles and charged crossbows get predicted.
+     */
+    @Inject(method = "interactItem", at = @At("RETURN"))
+    private void turtle$afterInteractItem(PlayerEntity player, Hand hand,
+                                          CallbackInfoReturnable<ActionResult> cir) {
+        if (player instanceof ClientPlayerEntity clientPlayer && Optimizer.isLocalPlayer(player)) {
+            ProjectileOptimizer.onItemUsed(clientPlayer, hand);
+        }
+    }
+
+    /**
+     * Releasing a charged item: this is the exact moment vanilla fires a bow, crossbow or trident, and
+     * the player still has their use time left, so the predicted speed matches the real shot.
+     */
+    @Inject(method = "stopUsingItem", at = @At("HEAD"))
+    private void turtle$stopUsingItem(PlayerEntity player, CallbackInfo ci) {
+        if (!(player instanceof ClientPlayerEntity clientPlayer) || !Optimizer.isLocalPlayer(player)) {
+            return;
+        }
+        // getActiveItem() is the stack vanilla is about to fire; the held stack may already have been
+        // swapped (hotbar change, item consumed), which is exactly why stopUsingItem was called.
+        ItemStack active = clientPlayer.getActiveItem();
+        int remaining = clientPlayer.getItemUseTimeLeft();
+        ProjectileOptimizer.onItemReleased(clientPlayer, active, remaining);
     }
 
     /**

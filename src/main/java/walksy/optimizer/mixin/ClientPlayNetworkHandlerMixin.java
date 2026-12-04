@@ -1,6 +1,9 @@
 package walksy.optimizer.mixin;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.entity.Entity;
+import net.minecraft.network.packet.s2c.play.EntitiesDestroyS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import org.spongepowered.asm.mixin.Mixin;
@@ -8,21 +11,33 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import walksy.optimizer.Optimizer;
+import walksy.optimizer.projectile.ProjectileOptimizer;
 
 /**
- * Watches the two packets that confirm (or contradict) a prediction: the spawn of a crystal this
- * client already drew, and the explosion of a crystal this client already blew up.
+ * Watches the packets that confirm (or contradict) a prediction: a crystal or projectile this client
+ * already drew, an explosion it already played, and projectiles the server destroys.
  */
 @Mixin(ClientPlayNetworkHandler.class)
 public abstract class ClientPlayNetworkHandlerMixin {
 
     /**
-     * The server spawned a crystal. If it is the one we predicted, the stand-in is swapped for the
-     * real entity without anything changing on screen.
+     * The server spawned an entity. Crystals are folded into the prediction that already drew them;
+     * projectiles likewise, so a pearl thrown locally does not jump backwards when the real one spawns.
      */
     @Inject(method = "onEntitySpawn", at = @At("RETURN"))
     private void turtle$onEntitySpawn(EntitySpawnS2CPacket packet, CallbackInfo ci) {
         Optimizer.onCrystalSpawnPacket(packet);
+        if (packet == null) {
+            return;
+        }
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world == null) {
+            return;
+        }
+        Entity entity = client.world.getEntityById(packet.getId());
+        if (entity != null) {
+            ProjectileOptimizer.onServerProjectile(entity);
+        }
     }
 
     /**
@@ -35,5 +50,14 @@ public abstract class ClientPlayNetworkHandlerMixin {
         if (Optimizer.handleServerExplosion(packet)) {
             ci.cancel();
         }
+    }
+
+    /** A projectile left the world, drop any local copy still waiting to be confirmed. */
+    @Inject(method = "onEntitiesDestroy", at = @At("HEAD"))
+    private void turtle$onEntitiesDestroy(EntitiesDestroyS2CPacket packet, CallbackInfo ci) {
+        if (packet == null) {
+            return;
+        }
+        packet.getEntityIds().forEach(Optimizer::onEntityDestroyed);
     }
 }

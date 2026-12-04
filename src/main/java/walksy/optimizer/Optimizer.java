@@ -18,6 +18,7 @@ import net.minecraft.util.math.Vec3d;
 import walksy.optimizer.anchor.AnchorOptimizer;
 import walksy.optimizer.crystal.ClientCrystalEntity;
 import walksy.optimizer.crystal.ClientCrystalManager;
+import walksy.optimizer.projectile.ProjectileManager;
 import walksy.optimizer.world.GhostWorld;
 
 /**
@@ -36,7 +37,9 @@ public final class Optimizer {
     /** Runs once per client tick. */
     public static void tick() {
         GhostWorld.tick();
-        ClientCrystalManager.tick(MinecraftClient.getInstance().world);
+        ClientWorld world = MinecraftClient.getInstance().world;
+        ClientCrystalManager.tick(world);
+        ProjectileManager.tick(world);
     }
 
     /** Client side prediction for a right click on a block, runs after vanilla answered it. */
@@ -134,9 +137,25 @@ public final class Optimizer {
         ClientCrystalManager.onBlockUpdate(MinecraftClient.getInstance().world, pos);
     }
 
+    /**
+     * The server destroyed an entity. Projectiles that were still being predicted are dropped so a
+     * rejected throw cannot leave a ghost flying forever.
+     */
+    public static void onEntityDestroyed(int entityId) {
+        ClientWorld world = MinecraftClient.getInstance().world;
+        if (world == null) {
+            return;
+        }
+        Entity entity = world.getEntityById(entityId);
+        if (entity != null) {
+            ProjectileManager.onServerProjectileRemoved(entity);
+        }
+    }
+
     /** Disconnect or world switch, throw every prediction away. */
     public static void onDisconnect() {
         GhostWorld.reset();
         ClientCrystalManager.reset();
+        ProjectileManager.reset(null);
     }
 }
