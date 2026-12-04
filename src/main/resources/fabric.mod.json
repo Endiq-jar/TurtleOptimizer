@@ -4,7 +4,7 @@
   "version": "${version}",
 
   "name": "Walksy Optimizer",
-  "description": "Allows you to place crystals much faster",
+  "description": "Client side respawn anchor and end crystal optimizer: anchors explode and crystals place, break and detonate the moment you click, as if you had zero ping.",
   "authors": [
     "Walksy"
   ],
@@ -20,5 +20,11 @@
   },
   "mixins": [
     "crystaloptimizer.mixins.json"
-  ]
+  ],
+  "depends": {
+    "fabricloader": ">=0.14.21",
+    "minecraft": "~1.19.2",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
 }

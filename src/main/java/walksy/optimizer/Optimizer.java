@@ -1,114 +1,142 @@
 package walksy.optimizer;
 
+import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.EndCrystalEntity;
-import net.minecraft.entity.mob.MagmaCubeEntity;
-import net.minecraft.entity.mob.SlimeEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.item.ItemUsageContext;
+import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
+import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
-public class Optimizer {
-    private final MinecraftClient client = MinecraftClient.getInstance();
-    private int hitCount = 0;
-    private int breakingBlockTick = 0;
+import walksy.optimizer.anchor.AnchorOptimizer;
+import walksy.optimizer.crystal.ClientCrystalEntity;
+import walksy.optimizer.crystal.ClientCrystalManager;
+import walksy.optimizer.world.GhostWorld;
 
-    public void tick() {
-        if (this.client.player == null || this.client.world == null) {
-            return;
-        }
-        this.handleBlockBreakingState();
-        if (this.breakingBlockTick > 2) {
-            return;
-        }
-        if (!client.options.useKey.isPressed()) {
-            this.hitCount = 0;
-        }
-        if (this.hitCount >= this.getPacketLimit()) {
-            return;
-        }
-        this.processEntityRemoval();
-        this.processCrystalPlacement();
+/**
+ * Central place every mixin reports to. Keeps the mixins tiny and the prediction logic in one place.
+ */
+public final class Optimizer {
+
+    private Optimizer() {
     }
 
-    private void handleBlockBreakingState() {
-        if (this.client.options.attackKey.isPressed()) {
-            this.breakingBlockTick++;
-        } else {
-            this.breakingBlockTick = 0;
+    /** Only our own player may trigger a prediction (not other players, not the integrated server). */
+    public static boolean isLocalPlayer(Entity entity) {
+        return entity != null && entity == MinecraftClient.getInstance().player;
+    }
+
+    /** Runs once per client tick. */
+    public static void tick() {
+        GhostWorld.tick();
+        ClientCrystalManager.tick(MinecraftClient.getInstance().world);
+    }
+
+    /** Client side prediction for a right click on a block, runs after vanilla answered it. */
+    public static void onUseBlock(ClientPlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (player == null || hit == null) {
+            return;
+        }
+        AnchorOptimizer.onUseBlock(player, player.clientWorld, hit, hand);
+    }
+
+    /**
+     * Vanilla {@code EndCrystalItem#useOnBlock} just accepted a placement on this client: spawn the
+     * stand-in crystal so the placement is visible immediately.
+     */
+    public static void onCrystalItemUsed(ItemUsageContext context) {
+        if (context == null || context.getWorld() == null || !context.getWorld().isClient()) {
+            return;
+        }
+        MinecraftClient client = MinecraftClient.getInstance();
+        ClientPlayerEntity player = client.player;
+        ClientWorld world = client.world;
+        if (player == null || world == null) {
+            return;
+        }
+        ClientCrystalManager.onCrystalPlaced(player, world, context.getBlockPos());
+    }
+
+    /** Left click on an entity. Vanilla still sends its attack packet right after this hook. */
+    public static void onAttackEntity(ClientPlayerEntity player, Entity target) {
+        if (!(target instanceof EndCrystalEntity crystal) || !isLocalPlayer(player)) {
+            return;
+        }
+        ClientCrystalManager.onAttack(player, crystal);
+    }
+
+    /** The server spawned an entity; fold it into an existing prediction if it is a crystal. */
+    public static void onCrystalSpawnPacket(EntitySpawnS2CPacket packet) {
+        if (packet == null || packet.getEntityTypeId() != EntityType.END_CRYSTAL) {
+            return;
+        }
+        ClientWorld world = MinecraftClient.getInstance().world;
+        if (world == null) {
+            return;
+        }
+        Entity entity = world.getEntityById(packet.getId());
+        if (entity instanceof EndCrystalEntity crystal && !(entity instanceof ClientCrystalEntity)) {
+            ClientCrystalManager.adoptServerCrystal(crystal);
         }
     }
 
-    private void processEntityRemoval() {
-        if (!this.client.options.attackKey.isPressed()) {
-            return;
-        }
-
-        Entity target = this.getValidTarget(this.client.crosshairTarget);
-        if (target != null) {
-            if (this.hitCount >= 1) {
-                target.setRemoved(Entity.RemovalReason.KILLED);
-            }
-            this.hitCount++;
-        }
-    }
-
-    private void processCrystalPlacement() {
-        if (!this.client.options.useKey.isPressed()) {
-            return;
-        }
-        if (!this.client.player.getMainHandStack().isOf(Items.END_CRYSTAL)) {
-            return;
-        }
-        BlockHitResult hit = Raycast.cast(client, 4.5);
-        if (hit == null) {
-            return;
-        }
-        BlockPos pos = hit.getBlockPos();
-        if (WorldContext.isObsidianOrBedrock(this.client.world, pos)) {
-            this.client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, hit);
-
-            if (WorldContext.canPlaceCrystal(client.world, pos)) {
-                this.client.player.swingHand(Hand.MAIN_HAND);
-            }
-        }
-    }
-
-    private Entity getValidTarget(HitResult hitResult) {
-        if (hitResult instanceof EntityHitResult entityHit) {
-            Entity e = entityHit.getEntity();
-            if (e instanceof EndCrystalEntity || e instanceof SlimeEntity || e instanceof MagmaCubeEntity) {
-                return e;
-            }
-        }
-        return null;
-    }
-
-    public boolean stopItemUse(ItemStack stack) {
-        if (!stack.isOf(Items.END_CRYSTAL)) {
+    /**
+     * A server sent explosion. When this client already played it, the duplicate sound and particles
+     * are dropped but the effects we still need (knockback and instant block removal) are applied the
+     * same way vanilla would have.
+     */
+    public static boolean handleServerExplosion(ExplosionS2CPacket packet) {
+        if (packet == null) {
             return false;
         }
-        return this.hitCount < this.getPacketLimit();
-    }
-
-    //I don't even remember what this does...
-    private int getPacketLimit() {
-        int ping = this.getPing();
-        return (ping < 50) ? 1 : 2;
-    }
-
-    //probably taken from meteor
-    private int getPing() {
-        if (client.getNetworkHandler() == null || this.client.player == null) {
-            return 0;
+        // NetworkThreadUtils re-runs the whole handler on the main thread, so this hook fires once on
+        // the netty thread and once on the render thread. Only the main thread may touch the world.
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!client.isOnThread()) {
+            return false;
         }
-        PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
-        return entry != null ? entry.getLatency() : 0;
+        Vec3d centre = new Vec3d(packet.getX(), packet.getY(), packet.getZ());
+        if (!ClientCrystalManager.isExpectedExplosion(centre)) {
+            return false;
+        }
+        ClientWorld world = client.world;
+        ClientPlayerEntity player = client.player;
+        if (world == null || player == null) {
+            return true;
+        }
+        player.setVelocity(player.getVelocity().add(
+                packet.getPlayerVelocityX(), packet.getPlayerVelocityY(), packet.getPlayerVelocityZ()));
+        for (BlockPos pos : packet.getAffectedBlocks()) {
+            if (!world.getBlockState(pos).isAir()) {
+                world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
+            }
+        }
+        return true;
+    }
+
+    /** A block update is about to be applied, the server's state wins over any prediction. */
+    public static void beforeBlockUpdate(BlockPos pos) {
+        GhostWorld.reconcile(pos);
+    }
+
+    /** The server gave us the real block state for this position. */
+    public static void onBlockUpdate(BlockPos pos) {
+        if (pos == null) {
+            return;
+        }
+        ClientCrystalManager.onBlockUpdate(MinecraftClient.getInstance().world, pos);
+    }
+
+    /** Disconnect or world switch, throw every prediction away. */
+    public static void onDisconnect() {
+        GhostWorld.reset();
+        ClientCrystalManager.reset();
     }
 }
