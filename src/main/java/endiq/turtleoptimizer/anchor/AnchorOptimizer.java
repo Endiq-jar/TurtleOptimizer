@@ -16,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 import endiq.turtleoptimizer.OptimizerConfig;
+import endiq.turtleoptimizer.OptimizerFeature;
 import endiq.turtleoptimizer.crystal.ClientCrystalManager;
 import endiq.turtleoptimizer.world.GhostWorld;
 
@@ -38,7 +39,7 @@ public final class AnchorOptimizer {
      * server is going to explode the block too.
      */
     public static void onUseBlock(ClientPlayerEntity player, ClientWorld world, BlockHitResult hit, Hand hand) {
-        if (!OptimizerConfig.anchorOptimizer || player == null || world == null || hit == null) {
+        if (!OptimizerConfig.isEnabled(OptimizerFeature.ANCHOR) || player == null || world == null || hit == null) {
             return;
         }
         BlockPos pos = hit.getBlockPos();

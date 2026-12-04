@@ -10,6 +10,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.Vec3d;
 
 import endiq.turtleoptimizer.OptimizerConfig;
+import endiq.turtleoptimizer.OptimizerFeature;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -45,7 +46,7 @@ public final class ProjectileManager {
     /** Predict a throw of {@code kind} from the player's current look direction. */
     public static void predictThrow(ClientPlayerEntity player, ProjectileKind kind, double speed,
                                     ItemStack stack, double roll) {
-        if (!OptimizerConfig.projectileOptimizer || player == null || kind == null) {
+        if (!OptimizerConfig.isEnabled(OptimizerFeature.PROJECTILE) || player == null || kind == null) {
             return;
         }
         Vec3d velocity = ProjectileLaunch.velocity(player, player.getPitch(), player.getYaw(),
@@ -56,7 +57,7 @@ public final class ProjectileManager {
     /** Predict an arrow, bolt or trident launched with an already resolved velocity. */
     public static void predict(ClientPlayerEntity player, ProjectileKind kind, Vec3d velocity,
                                ItemStack stack) {
-        if (!OptimizerConfig.projectileOptimizer || player == null || kind == null || velocity == null) {
+        if (!OptimizerConfig.isEnabled(OptimizerFeature.PROJECTILE) || player == null || kind == null || velocity == null) {
             return;
         }
         ClientWorld world = player.clientWorld;

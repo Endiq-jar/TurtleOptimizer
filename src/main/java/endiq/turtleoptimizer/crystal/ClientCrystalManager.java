@@ -16,6 +16,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 import endiq.turtleoptimizer.OptimizerConfig;
+import endiq.turtleoptimizer.OptimizerFeature;
 import endiq.turtleoptimizer.world.GhostWorld;
 
 import java.util.ArrayList;
@@ -53,7 +54,7 @@ public final class ClientCrystalManager {
 
     /** Called when the client placed a crystal through vanilla's item logic. */
     public static void onCrystalPlaced(ClientPlayerEntity player, ClientWorld world, BlockPos base) {
-        if (!OptimizerConfig.crystalOptimizer || player == null || world == null || base == null) {
+        if (!OptimizerConfig.isEnabled(OptimizerFeature.CRYSTAL) || player == null || world == null || base == null) {
             return;
         }
         if (!isBase(world, base)) {
@@ -82,7 +83,7 @@ public final class ClientCrystalManager {
      * invisible. If we already broke it, hide the late spawn.
      */
     public static void adoptServerCrystal(EndCrystalEntity serverCrystal) {
-        if (serverCrystal == null || !OptimizerConfig.crystalOptimizer || serverCrystal.world.isClient == false) {
+        if (serverCrystal == null || !OptimizerConfig.isEnabled(OptimizerFeature.CRYSTAL) || serverCrystal.world.isClient == false) {
             return;
         }
         BlockPos base = baseOf(serverCrystal.getX(), serverCrystal.getY(), serverCrystal.getZ());
@@ -110,7 +111,7 @@ public final class ClientCrystalManager {
 
     /** Client attack prediction: the crystal is gone and has exploded before the server knows. */
     public static void onAttack(ClientPlayerEntity player, EndCrystalEntity target) {
-        if (!OptimizerConfig.crystalOptimizer || player == null || target == null || target.isRemoved()) {
+        if (!OptimizerConfig.isEnabled(OptimizerFeature.CRYSTAL) || player == null || target == null || target.isRemoved()) {
             return;
         }
         if (!(target.world instanceof ClientWorld clientWorld)) {
@@ -161,7 +162,7 @@ public final class ClientCrystalManager {
      * client already played that explosion.
      */
     public static boolean isExpectedExplosion(Vec3d position) {
-        if (position == null || !OptimizerConfig.crystalOptimizer) {
+        if (position == null || !OptimizerConfig.isEnabled(OptimizerFeature.CRYSTAL)) {
             return false;
         }
         purgeExpiredExplosions();

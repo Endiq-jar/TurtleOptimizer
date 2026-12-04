@@ -16,9 +16,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 import endiq.turtleoptimizer.anchor.AnchorOptimizer;
+import endiq.turtleoptimizer.anchor.BedOptimizer;
+import endiq.turtleoptimizer.anchor.BlockClips;
 import endiq.turtleoptimizer.crystal.ClientCrystalEntity;
 import endiq.turtleoptimizer.crystal.ClientCrystalManager;
 import endiq.turtleoptimizer.projectile.ProjectileManager;
+import endiq.turtleoptimizer.totem.TotemOptimizer;
 import endiq.turtleoptimizer.world.GhostWorld;
 
 /**
@@ -40,6 +43,8 @@ public final class Optimizer {
         ClientWorld world = MinecraftClient.getInstance().world;
         ClientCrystalManager.tick(world);
         ProjectileManager.tick(world);
+        BlockClips.tick();
+        TotemOptimizer.tick();
     }
 
     /** Client side prediction for a right click on a block, runs after vanilla answered it. */
@@ -48,6 +53,7 @@ public final class Optimizer {
             return;
         }
         AnchorOptimizer.onUseBlock(player, player.clientWorld, hit, hand);
+        BedOptimizer.onUseBlock(player, player.clientWorld, hit.getBlockPos());
     }
 
     /**
@@ -134,6 +140,8 @@ public final class Optimizer {
         if (pos == null) {
             return;
         }
+        // The server has the real state now, so a clipped block becomes solid again.
+        BlockClips.removeClip(pos);
         ClientCrystalManager.onBlockUpdate(MinecraftClient.getInstance().world, pos);
     }
 
@@ -157,5 +165,7 @@ public final class Optimizer {
         GhostWorld.reset();
         ClientCrystalManager.reset();
         ProjectileManager.reset(null);
+        BlockClips.reset();
+        TotemOptimizer.reset();
     }
 }

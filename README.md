@@ -10,14 +10,20 @@ actions feel like you are playing on 0 ms.
 
 ## What it optimizes
 
-| Feature | Vanilla behaviour | With this mod |
-| --- | --- | --- |
-| **Respawn anchor** | Charging is predicted, but the explosion is server only, so the anchor stays on screen for a full ping. | The anchor turns to air, explodes and plays its sound/particles the instant you click. The server's late confirmation is swallowed. |
-| **Crystal placement** | `EndCrystalItem` only spawns the entity in the server branch, so nothing is visible until the spawn packet arrives. | A client crystal appears immediately and the real one adopts its animation when it arrives. |
-| **Crystal breaking** | The crystal and its explosion wait for the server. | Crystal vanishes and explodes locally at once; the attack packet is still sent. |
-| **Ender pearl** | Invisible flight, then a teleport a ping later. | The pearl flies locally with vanilla's exact physics and plays its landing burst where it will land. |
-| **Snowball / egg / bottle / potion** | Invisible until the spawn packet. | Thrown locally the moment you right click. |
-| **Bow / crossbow / trident** | Arrow appears after the round trip. | Arrow, bolt and trident launch on release using the exact draw progress. |
+| Optimizer | What becomes instant |
+| --- | --- |
+| **Anchor** | Respawn anchors explode the moment you click; bed explosions in the nether/end too, both halves removed and the blast played locally. |
+| **Crystal** | Crystals place, break and detonate with no round trip. |
+| **Projectile** | Pearls, snowballs, eggs, potions, arrows, bolts and tridents fly instantly with vanilla physics. |
+| **XP bottle** | The bottle flies at once and splashes where it will land, on the exact tick it gets there. |
+| **Potion** | Splash and lingering potions burst with the server's own world event at the predicted landing spot. |
+| **Consumable** | Food finishes on the client tick it runs out: the item leaves your hand and the hunger bar moves immediately. |
+| **Totem** | The pop (particles, chime, floating totem) plays the moment the health packet confirms it, and the consumed stack leaves your hotbar right then. |
+| **Totem anti-ghost** | Extra movement updates after a pop so the server cannot briefly re-show a totem you already used. |
+| **Hit** | The target is re-picked on the mouse press with vanilla's own raycast and reach, so a click never misses because the crosshair was a frame old. |
+| **PvP** | The client's 10 tick local anti-spam cooldown can no longer swallow a swing. Reach and the server's attack strength are untouched. |
+| **Mace** | Smash attacks: the fall state is synced before the attack so a crit is not lost to the server thinking you were on the ground. |
+| **Input** | Movement is reported twenty times sooner, so the server's copy of you is not a tick behind. |
 
 ## How the prediction stays in sync
 
@@ -35,13 +41,36 @@ after 10 seconds, on world change, or when the server contradicts them.
 `.minecraft/config/turtleoptimizer.properties` is created on first launch:
 
 ```properties
+aggressive=false
 anchorOptimizer=true
 crystalOptimizer=true
 projectileOptimizer=true
+xpBottleOptimizer=true
+potionOptimizer=true
+consumableOptimizer=true
+totemOptimizer=true
+totemAntiGhost=true
+hitOptimizer=true
+pvpOptimizer=true
+maceOptimizer=true
+inputOptimizer=true
 debugLogging=false
 ```
 
+`aggressive` is the master switch: when it is `false` nothing predicts at all. Individual flags choose
+which optimizers run when it is `true`.
+
 Set `debugLogging=true` to log every predicted action.
+
+## About the mace
+
+Minecraft 1.19.2 **does not have a mace**. The item was added in 1.21 with the trial chambers, and it
+does not exist in this version's registry, so there is nothing here for a 1.19.2 mod to speed up. The
+Mace optimizer therefore implements the part of a mace that 1.19.2 does have: a **smash attack**, i.e. a
+critical hit landed while falling. A crit is decided from your fall distance and on-ground state at the
+moment the attack packet is processed, so on a 100 ms connection the server frequently still thinks you
+were standing and the crit (and 50% of your damage) is lost. Syncing the fall state immediately before
+the attack is what makes it land reliably.
 
 ## Known limits
 

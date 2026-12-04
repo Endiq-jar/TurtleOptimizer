@@ -5,6 +5,7 @@ import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.packet.s2c.play.EntitiesDestroyS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import endiq.turtleoptimizer.Optimizer;
 import endiq.turtleoptimizer.projectile.ProjectileOptimizer;
+import endiq.turtleoptimizer.totem.TotemOptimizer;
 
 /**
  * Watches the packets that confirm (or contradict) a prediction: a crystal or projectile this client
@@ -48,6 +50,26 @@ public abstract class ClientPlayNetworkHandlerMixin {
     @Inject(method = "onExplosion", at = @At("HEAD"), cancellable = true)
     private void turtle$onExplosion(ExplosionS2CPacket packet, CallbackInfo ci) {
         if (Optimizer.handleServerExplosion(packet)) {
+            ci.cancel();
+        }
+    }
+
+    /**
+     * A totem pop this client already played is dropped here: the particles, the chime and the
+     * floating item all ran the moment the health packet confirmed the pop, so replaying them a ping
+     * later is what makes a totem look like it fired twice.
+     */
+    @Inject(method = "onEntityStatus", at = @At("HEAD"), cancellable = true)
+    private void turtle$onEntityStatus(EntityStatusS2CPacket packet, CallbackInfo ci) {
+        if (packet == null) {
+            return;
+        }
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world == null) {
+            return;
+        }
+        Entity entity = packet.getEntity(client.world);
+        if (TotemOptimizer.handleServerTotemStatus(entity, packet.getStatus())) {
             ci.cancel();
         }
     }

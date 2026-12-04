@@ -13,6 +13,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.UseAction;
 
 import endiq.turtleoptimizer.OptimizerConfig;
+import endiq.turtleoptimizer.OptimizerFeature;
 
 /**
  * Turns vanilla item use into a local projectile.
@@ -42,7 +43,7 @@ public final class ProjectileOptimizer {
      * instantly is predicted here.
      */
     public static void onItemUsed(ClientPlayerEntity player, Hand hand) {
-        if (!OptimizerConfig.projectileOptimizer || player == null || hand == null) {
+        if (!OptimizerConfig.isEnabled(OptimizerFeature.PROJECTILE) || player == null || hand == null) {
             return;
         }
         ItemStack stack = player.getStackInHand(hand);
@@ -70,7 +71,7 @@ public final class ProjectileOptimizer {
      * to {@code onStoppedUsing}, so the predicted speed matches the arrow or trident that really spawns.
      */
     public static void onItemReleased(ClientPlayerEntity player, ItemStack stack, int remainingUseTicks) {
-        if (!OptimizerConfig.projectileOptimizer || player == null || stack == null || stack.isEmpty()) {
+        if (!OptimizerConfig.isEnabled(OptimizerFeature.PROJECTILE) || player == null || stack == null || stack.isEmpty()) {
             return;
         }
         UseAction action = stack.getUseAction();
@@ -106,7 +107,7 @@ public final class ProjectileOptimizer {
      * flight continues from where the client already drew it instead of snapping back to the hand.
      */
     public static void onServerProjectile(Entity entity) {
-        if (!OptimizerConfig.projectileOptimizer || entity == null) {
+        if (!OptimizerConfig.isEnabled(OptimizerFeature.PROJECTILE) || entity == null) {
             return;
         }
         if (entity instanceof PersistentProjectileEntity || entity instanceof ThrownEntity) {
