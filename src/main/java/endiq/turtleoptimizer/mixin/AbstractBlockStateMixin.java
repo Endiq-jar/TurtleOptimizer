@@ -1,12 +1,11 @@
 package endiq.turtleoptimizer.mixin;
 
 import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.EntityShapeContext;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.Shapes;
+import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -45,7 +44,7 @@ public abstract class AbstractBlockStateMixin {
         if (!BlockClips.shouldClip(pos)) {
             return;
         }
-        cir.setReturnValue(Shapes.empty());
+        cir.setReturnValue(VoxelShapes.empty());
     }
 
     /**
@@ -61,6 +60,6 @@ public abstract class AbstractBlockStateMixin {
         if (!BlockClips.shouldClip(pos)) {
             return;
         }
-        cir.setReturnValue(Shapes.empty());
+        cir.setReturnValue(VoxelShapes.empty());
     }
 }
