@@ -95,6 +95,22 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Annotations are the ONE failure channel that reaches the API, because they are created through
+      # the API rather than served as a log file. Budget them: GitHub allows ~10 per step.
+      - name: Annotate first errors
+        if: failure()
+        working-directory: v26.4
+        run: |
+          i=0
+          grep -E '\.java:[0-9]+: error:' build-output.txt | head -8 | while IFS= read -r line; do
+            i=$((i+1))
+            echo "::error title=javac::${line}"
+          done
+          grep -E 'Could not resolve|No matching variant|Unsupported class file|What went wrong' build-output.txt | head -4 | while IFS= read -r line; do
+            echo "::error title=gradle::${line}"
+          done
+          exit 0
+
       # Publish the log as a Gist. The Actions job log, step summary and artifact downloads all resolve
       # to hosts outside the allowlist of the environment this repo is maintained from, so a compile
       # failure was invisible beyond "exit code 1". A gist body is readable through api.github.com.
