@@ -49,10 +49,9 @@ jobs:
           grep -E '\.java:[0-9]+: (error|warning):' build-output.txt \
             | sed -E 's/^(.+)\.java:([0-9]+): (error|warning): (.*)$/::\3 file=\1.java,line=\2::\4/' \
             || true
-          # The line after a javac error names the symbol/expectation detail; surface it too.
-          grep -A2 -E '\.java:[0-9]+: error:' build-output.txt \
-            | grep -E '^\s{2,}(symbol|location|required|found|reason)' \
-            | head -40 \
+          # javac prints the offending symbol a few lines below the error; surface it so a
+          # failure can be understood without downloading the log.
+          grep -E '^\s{2,}(symbol|location):' build-output.txt | head -60 \
             | sed -E 's/^\s+/::error title=javac detail::/' \
             || true
           {
