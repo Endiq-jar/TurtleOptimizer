@@ -30,6 +30,11 @@ actions feel like you are playing on 0 ms.
 
 ## CPvP frame time
 
+> **On the 60 fps target:** this reduces a real per-frame cost, but it is not a renderer and it cannot
+> promise a number. Frame rate in a fight is dominated by render distance, simulation distance, entity
+> distance and shaders, with particle work on top. If you are still short after this, those settings are
+> where the next win is - not another hook.
+
 The optimizers above remove latency. This one is about the frame budget, because latency is cold comfort
 at 40 fps.
 
