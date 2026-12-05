@@ -3,7 +3,6 @@
   "package": "endiq.turtleoptimizer.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
-    "AbstractBlockStateMixin",
     "ClientPlayNetworkHandlerHealthMixin",
     "ClientPlayNetworkHandlerMixin",
     "ClientPlayerEntityMixin",

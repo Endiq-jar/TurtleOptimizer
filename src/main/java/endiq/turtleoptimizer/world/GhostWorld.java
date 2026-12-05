@@ -56,9 +56,9 @@ public final class GhostWorld {
         if (reportAs != null) {
             entry.reportAs = reportAs.toImmutable();
         }
-        if (!world.getBlockState(key).equals(state)) {
-            world.setBlockState(key, state, 3);
-        }
+        // Cheap write: this is a guess the server will confirm, so it must not pay for a full
+        // lighting + neighbour update pass that will be repeated when the real state arrives.
+        LocalBlockWriter.set(world, key, state);
     }
 
     /** Where the server should think we clicked when the client clicked {@code pos}. */
@@ -104,7 +104,7 @@ public final class GhostWorld {
         while (iterator.hasNext()) {
             Map.Entry<BlockPos, Entry> mapEntry = iterator.next();
             if (now - mapEntry.getValue().touched > Aggression.ghostExpiryMillis()) {
-                world.setBlockState(mapEntry.getKey(), mapEntry.getValue().original, 3);
+                LocalBlockWriter.set(world, mapEntry.getKey(), mapEntry.getValue().original);
                 iterator.remove();
             }
         }

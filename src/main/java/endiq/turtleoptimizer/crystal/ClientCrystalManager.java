@@ -44,6 +44,15 @@ public final class ClientCrystalManager {
     private static final double MAX_PLACE_DISTANCE_SQ = 36.0D;
     /** Crystal explosions are a 12x12x12 box, we only need to recognise the centre. */
     private static final double EXPLOSION_MATCH_RADIUS_SQ = 4.0D;
+    /**
+     * The emitter particle is registered with {@code alwaysSpawn = true}, so it ignores the client's
+     * particle limit and each one costs 48 large explosion particles over its life. In crystal PvP you
+     * can break several per second, so the predictions are throttled to this many milliseconds apart.
+     * The sound is never throttled; only the visual is, because that is the part that costs frames.
+     */
+    private static final long MIN_PARTICLE_INTERVAL_MS = 40L;
+
+    private static long lastParticleMillis;
 
     private static final Map<BlockPos, ClientCrystalEntity> CRYSTALS = new LinkedHashMap<>();
     /** Explosion positions whose sound and particles this client already played. */
@@ -144,9 +153,28 @@ public final class ClientCrystalManager {
     /** Play the crystal explosion locally and remember it for the server's copy. */
     private static void playExplosion(ClientWorld world, Vec3d centre) {
         expectExplosionAt(centre);
+        playExplosionEffects(world, centre);
+    }
+
+    /**
+     * Play the blast the way vanilla does, but rate limit the part that costs frames.
+     *
+     * <p>The sound is cheap and positional, so it always plays. The emitter particle is the expensive
+     * one: it is exempt from the particle limit and spawns 48 large particles, so breaking crystals in
+     * quick succession could otherwise stack several emitters and visibly hitch.</p>
+     */
+    public static void playExplosionEffects(ClientWorld world, Vec3d centre) {
+        if (world == null || centre == null) {
+            return;
+        }
         world.playSound(null, centre.x, centre.y, centre.z, SoundEvents.ENTITY_GENERIC_EXPLODE,
                 SoundCategory.BLOCKS, 4.0F,
                 (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F);
+        long now = System.currentTimeMillis();
+        if (now - lastParticleMillis < MIN_PARTICLE_INTERVAL_MS) {
+            return;
+        }
+        lastParticleMillis = now;
         world.addParticle(ParticleTypes.EXPLOSION_EMITTER, centre.x, centre.y, centre.z, 1.0D, 0.0D, 0.0D);
     }
 
@@ -162,7 +190,16 @@ public final class ClientCrystalManager {
      * client already played that explosion.
      */
     public static boolean isExpectedExplosion(Vec3d position) {
-        if (position == null || !OptimizerConfig.isEnabled(OptimizerFeature.CRYSTAL)) {
+        if (position == null) {
+            return false;
+        }
+        // Deliberately NOT gated on the crystal optimizer. Anchors and beds register their explosions
+        // here too, so checking CRYSTAL meant that with crystals switched off every anchor blast played
+        // its particles twice - once locally, once from the server - which is exactly the stutter this
+        // class exists to remove.
+        // Fast path first: this runs for every explosion packet in the world, including other players'
+        // blasts, so the common case (nothing predicted) must not touch the map at all.
+        if (EXPECTED_EXPLOSIONS.isEmpty()) {
             return false;
         }
         purgeExpiredExplosions();
@@ -202,6 +239,10 @@ public final class ClientCrystalManager {
 
     /** Runs every client tick so predictions cannot pile up or outlive their block. */
     public static void tick(ClientWorld world) {
+        if (EXPECTED_EXPLOSIONS.isEmpty() && CRYSTALS.isEmpty() && world != null) {
+            // Nothing predicted: do not touch the world or the maps this tick.
+            return;
+        }
         purgeExpiredExplosions();
         if (world == null) {
             CRYSTALS.clear();
@@ -238,6 +279,9 @@ public final class ClientCrystalManager {
     }
 
     private static void purgeExpiredExplosions() {
+        if (EXPECTED_EXPLOSIONS.isEmpty()) {
+            return;
+        }
         long now = System.currentTimeMillis();
         EXPECTED_EXPLOSIONS.entrySet().removeIf(entry -> entry.getValue() < now);
     }

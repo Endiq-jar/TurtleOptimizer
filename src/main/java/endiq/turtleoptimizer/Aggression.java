@@ -28,15 +28,6 @@ public final class Aggression {
         };
     }
 
-    /** How long a clipped block stays non solid if the server never sends its state. */
-    public static long clipLifetimeMillis() {
-        return switch (OptimizerConfig.level) {
-            case OptimizerConfig.NORMAL -> 5_000L;
-            case OptimizerConfig.AGGRESSIVE -> 8_000L;
-            default -> 12_000L;
-        };
-    }
-
     /** How long a predicted projectile is allowed to exist without being confirmed by the server. */
     public static long projectileLifetimeMillis() {
         return switch (OptimizerConfig.level) {

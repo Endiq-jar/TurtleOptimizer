@@ -5,9 +5,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.BedPart;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -64,18 +61,16 @@ public final class BedOptimizer {
                 ? facing.getOpposite()
                 : facing);
 
+        // Both halves are set to air, which already removes their collision; a clip on top would only
+        // add map traffic for a block that no longer exists.
         GhostWorld.set(world, pos, GhostWorld.air(), pos);
-        BlockClips.addClip(pos);
         if (world.getBlockState(other).getBlock() instanceof BedBlock) {
             GhostWorld.set(world, other, GhostWorld.air(), other);
-            BlockClips.addClip(other);
         }
 
         Vec3d centre = Vec3d.ofCenter(pos);
-        world.playSound(null, centre.x, centre.y, centre.z, SoundEvents.ENTITY_GENERIC_EXPLODE,
-                SoundCategory.BLOCKS, 4.0F,
-                (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F);
-        world.addParticle(ParticleTypes.EXPLOSION_EMITTER, centre.x, centre.y, centre.z, 1.0D, 0.0D, 0.0D);
+        // Sound always, particles rate limited; see ClientCrystalManager#playExplosionEffects.
+        ClientCrystalManager.playExplosionEffects(world, centre);
 
         ClientCrystalManager.expectExplosionAt(centre);
         OptimizerConfig.debug("predicted bed explosion at {} (other half {})", pos, other);

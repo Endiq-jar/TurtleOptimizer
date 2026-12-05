@@ -7,9 +7,6 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -81,10 +78,8 @@ public final class AnchorOptimizer {
                 state.get(RespawnAnchorBlock.CHARGES));
 
         Vec3d centre = Vec3d.ofCenter(pos);
-        world.playSound(null, centre.x, centre.y, centre.z, SoundEvents.ENTITY_GENERIC_EXPLODE,
-                SoundCategory.BLOCKS, 4.0F,
-                (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F);
-        world.addParticle(ParticleTypes.EXPLOSION_EMITTER, centre.x, centre.y, centre.z, 1.0D, 0.0D, 0.0D);
+        // Sound always, particles rate limited; see ClientCrystalManager#playExplosionEffects.
+        ClientCrystalManager.playExplosionEffects(world, centre);
         // The server sends its own explosion packet for this anchor a ping later; drop that effect.
         ClientCrystalManager.expectExplosionAt(centre);
     }

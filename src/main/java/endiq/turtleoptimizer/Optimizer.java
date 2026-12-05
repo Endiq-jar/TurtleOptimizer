@@ -1,6 +1,5 @@
 package endiq.turtleoptimizer;
 
-import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
@@ -17,13 +16,13 @@ import net.minecraft.util.math.Vec3d;
 
 import endiq.turtleoptimizer.anchor.AnchorOptimizer;
 import endiq.turtleoptimizer.anchor.BedOptimizer;
-import endiq.turtleoptimizer.anchor.BlockClips;
 import endiq.turtleoptimizer.crystal.ClientCrystalEntity;
 import endiq.turtleoptimizer.crystal.ClientCrystalManager;
 import endiq.turtleoptimizer.projectile.FireworkOptimizer;
 import endiq.turtleoptimizer.projectile.ProjectileManager;
 import endiq.turtleoptimizer.totem.TotemOptimizer;
 import endiq.turtleoptimizer.world.GhostWorld;
+import endiq.turtleoptimizer.world.LocalBlockWriter;
 
 /**
  * Central place every mixin reports to. Keeps the mixins tiny and the prediction logic in one place.
@@ -44,7 +43,6 @@ public final class Optimizer {
         ClientWorld world = MinecraftClient.getInstance().world;
         ClientCrystalManager.tick(world);
         ProjectileManager.tick(world);
-        BlockClips.tick();
         TotemOptimizer.tick();
         FireworkOptimizer.tick();
     }
@@ -124,10 +122,20 @@ public final class Optimizer {
         }
         player.setVelocity(player.getVelocity().add(
                 packet.getPlayerVelocityX(), packet.getPlayerVelocityY(), packet.getPlayerVelocityZ()));
+
+        // Remove the destroyed blocks, but cheaply.
+        //
+        // Vanilla's own path constructs an Explosion and calls affectWorld(true), which runs a full
+        // setBlockState per destroyed block: a lighting check, neighbour updates and a block-entity
+        // hook. Because this hook cancels the packet (that is how the duplicate sound and particle
+        // burst are suppressed), skipping the block removal entirely would leave the blast standing.
+        //
+        // So the blocks are still removed here, through LocalBlockWriter, which keeps only the
+        // "re-render the section" flag and deliberately does not ask for lighting or neighbour updates.
+        // Those were the expensive parts, and they are redundant: the server sends the same blocks again
+        // as an ordinary delta chunk update, and that path fixes up lighting at the normal cost.
         for (BlockPos pos : packet.getAffectedBlocks()) {
-            if (!world.getBlockState(pos).isAir()) {
-                world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
-            }
+            LocalBlockWriter.clear(world, pos);
         }
         return true;
     }
@@ -142,8 +150,6 @@ public final class Optimizer {
         if (pos == null) {
             return;
         }
-        // The server has the real state now, so a clipped block becomes solid again.
-        BlockClips.removeClip(pos);
         ClientCrystalManager.onBlockUpdate(MinecraftClient.getInstance().world, pos);
     }
 
@@ -167,7 +173,6 @@ public final class Optimizer {
         GhostWorld.reset();
         ClientCrystalManager.reset();
         ProjectileManager.reset(null);
-        BlockClips.reset();
         TotemOptimizer.reset();
         FireworkOptimizer.reset();
     }
