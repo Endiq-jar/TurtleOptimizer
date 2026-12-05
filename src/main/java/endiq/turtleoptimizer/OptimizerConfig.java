@@ -71,6 +71,9 @@ public final class OptimizerConfig {
      */
     public static int level = EXTREME;
 
+    /** Print every predicted action to the game log. */
+    public static boolean debugLogging = false;
+
     private static boolean loaded;
 
     private OptimizerConfig() {
