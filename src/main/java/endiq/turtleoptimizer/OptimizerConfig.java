@@ -179,6 +179,15 @@ public final class OptimizerConfig {
         return level >= AGGRESSIVE;
     }
 
+    /**
+     * Change one optimizer's stored preference. Used by the in-game screen.
+     *
+     * <p>Does not save on its own; the caller decides when to persist, so a screen can batch changes.</p>
+     */
+    public static void setPreference(OptimizerFeature feature, boolean value) {
+        set(feature, value);
+    }
+
     private static void set(OptimizerFeature feature, boolean value) {
         switch (feature) {
             case ANCHOR -> anchorOptimizer = value;
