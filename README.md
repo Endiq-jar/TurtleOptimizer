@@ -26,34 +26,37 @@ actions feel like you are playing on 0 ms.
 | **Mace** | Smash attacks: the fall state is synced before the attack so a crit is not lost to the server thinking you were on the ground. |
 | **Input** | Movement is reported twenty times sooner, so the server's copy of you is not a tick behind. |
 | **Item use** | The client's 4 tick local repeat can no longer swallow a right click (extreme level only). |
-| **Render (CPvP)** | Frame time: decorative particles are never created, so the per-frame particle tick and draw work drops in a fight. Gameplay particles are untouched. |
+| **Render (CPvP)** | Frame time: the decorative particle tail is bounded (600 alive, 16 blocks). `alwaysShow` particles - blasts, totems, crits, damage - are never touched. |
 
 ## CPvP frame time
 
 The optimizers above remove latency. This one is about the frame budget, because latency is cold comfort
 at 40 fps.
 
-In a fight, particles - not geometry - are usually what costs frames. Each one is ticked on the client
-thread, collision checked, and submitted as its own draw call inside its texture sheet, so the cost scales
-with the particle count rather than with how many pixels are covered. Vanilla's cap is 16,384 particles and
-4,096 per group, which is far more than a fight can usefully show.
+Every live particle is ticked on the client thread, checked against the world, and rebuilt into a vertex
+buffer whenever its sheet is flushed - every frame, visible or not. Particles are batched per texture
+sheet, so what this saves is per-particle CPU work, not draw call count. Vanilla's cap is 16,384 particles
+and 4,096 per group, far more than a fight can usefully show.
 
-The filter uses `ParticleType#shouldAlwaysSpawn()`, which is the game's own statement about which particles
-must appear even when the player has turned particle mode down. That flag is set on exactly the types that
-carry information - explosions and their smoke, totem pops, crits, damage indicators - and those are never
-touched, at any distance. Everything else (ambient smoke, block dust, drips, splashes, embers) is
-decoration, and decoration beyond 32 blocks is skipped entirely.
+**A type filter alone barely helps in a 1v1, and it is worth saying so.** A CPvP fight happens inside a few
+blocks, and most of what fills the screen - explosion smoke, crystal blasts, totem pops - is flagged
+`alwaysShow` and therefore exempt by design. So the optimizer does two things:
 
-Two obvious optimisations are deliberately **not** done:
+- **Never creates `alwaysShow`-exempt particles differently.** Explosions, totems, crits, damage and sweep
+  indicators are kept at any distance, always. The filter reads `ParticleType#shouldAlwaysSpawn()`, which
+  is the game's own statement about what must be visible even with particles turned down.
+- **Bounds the long tail.** Decoration (smoke, block dust, crit sparks, drips, splashes) is refused once
+  600 of them are alive, and refused beyond 16 blocks. That tail is what actually piles up in a fight,
+  and it is what this exists to keep bounded during a raid, a fire, or crystal spam.
+
+Two easy wins are deliberately **not** taken:
 
 - **Shortening particle lifetimes.** A truncated lifetime on the wrong type makes a totem pop or a damage
   indicator vanish before you can read it.
-- **Capping particles per group.** A group that only gets busy at the moment it matters would be the one
-  starved.
+- **Cutting the always-show particles.** They are the blast and the totem. Losing them is losing the
+  information that tells you to move.
 
-Trading information for frames is how this kind of mod gets people killed.
-
-If you disagree with the judgement call, `renderOptimizer=false` turns it off and changes nothing else.
+`renderOptimizer=false` turns the whole thing off and changes nothing else.
 
 ## How the prediction stays in sync
 

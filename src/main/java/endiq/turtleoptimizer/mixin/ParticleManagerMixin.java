@@ -15,8 +15,8 @@ import endiq.turtleoptimizer.render.RenderOptimizer;
  *
  * <p>{@code createParticle} is the single point every particle type goes through, so cancelling here costs
  * nothing beyond the decision itself - the factory is never invoked, no {@link Particle} object is
- * constructed, and nothing is queued for a tick or a draw call. Hooking the render path instead would be
- * too late: the particle would already have been allocated and ticked.</p>
+ * constructed, and nothing is queued for a tick or a geometry rebuild. Hooking the render path instead
+ * would be too late: the particle would already have been allocated and ticked.</p>
  *
  * <p>Only particles the game does not consider essential are candidates; see {@link RenderOptimizer}.</p>
  */

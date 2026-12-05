@@ -13,6 +13,7 @@
     "MinecraftClientAttackMixin",
     "MinecraftClientItemUseMixin",
     "MinecraftClientMixin",
+    "ParticleManagerAccessorMixin",
     "ParticleManagerMixin"
   ],
   "injectors": {

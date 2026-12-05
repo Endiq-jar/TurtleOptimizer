@@ -8,44 +8,44 @@ import endiq.turtleoptimizer.OptimizerConfig;
 import endiq.turtleoptimizer.OptimizerFeature;
 
 /**
- * Frame time work for CPvP: keeps the particles that carry information and drops the ones that do not.
+ * Frame time work for CPvP: bounds how many decorative particles the client keeps alive.
  *
- * <h2>Why particles</h2>
+ * <h2>Where the cost actually is</h2>
  *
- * <p>In a fight, particles - not geometry - are usually what costs frames. Every particle is ticked on the
- * client thread, collision checked, and then submitted as its own draw call within its texture sheet. The
- * cost therefore scales with the particle count, not with how many pixels are covered. Vanilla's own cap
- * is 16384 particles and 4096 per group, which is far more than a fight can usefully show.</p>
+ * <p>Every live particle is ticked on the client thread, checked against the world for collisions, and
+ * rebuilt into a vertex buffer whenever its sheet is flushed - every frame, visible or not. Particles are
+ * batched per texture sheet, so the saving here is not draw call count; it is per-particle CPU work.
+ * Vanilla's cap is 16384 particles with 4096 per group, far more than a fight can usefully show.</p>
  *
- * <h2>What is dropped, and what is never dropped</h2>
+ * <h2>Why a budget and not just a filter</h2>
  *
- * <p>Rather than a hand written list of types that looked expensive, this uses
- * {@link ParticleType#shouldAlwaysSpawn()}. That flag is the game's own statement about which particles
- * must appear even when the player has turned particles down, and it is set on exactly the ones that carry
- * information: explosions and their smoke, totem pops, crits, damage indicators. Those are never touched.
- * Everything else - ambient smoke, block dust, drips, splashes, embers - is decoration, and dropping
- * decoration cannot hide something you would act on.</p>
+ * <p>A pure type filter barely helps in a CPvP 1v1, and it is worth being honest about that: a fight
+ * happens inside a few blocks, and most of what fills the screen - explosion smoke, crystal blasts, totem
+ * pops - is flagged {@code alwaysShow} and therefore exempt. What a fight does produce is a long tail of
+ * smoke, block dust and crit sparks, each alive for a second or more. That tail is what this bounds.</p>
  *
- * <p>Distance is the second filter. Decoration beyond {@link #FAR_DECORATION_SQ} is not worth a particle
- * slot; information is kept at any distance. Near the player and near your opponent, everything survives.</p>
- *
- * <h2>What is deliberately not done</h2>
- *
- * <p>Shortening particle lifetimes, and capping how many particles a single group may hold. Both are easy
- * wins on paper, but a shortened lifetime on the wrong type makes a totem pop or a damage indicator
- * disappear before you can read it, and a per-group cap can silently starve a group that only becomes
- * busy at the exact moment it matters. Trading information for frames is how this kind of mod gets people
- * killed, so this one only removes particles that never told you anything.</p>
+ * <p>The budget only ever refuses <em>new</em> decoration. It never touches a particle of a type the game
+ * considers essential, and it never shortens a lifetime, so nothing that was already going to tell you
+ * something gets cut short.</p>
  */
 public final class RenderOptimizer {
 
     /**
-     * Squared distance past which decoration is skipped.
+     * Distance past which decorative particles are skipped, squared.
      *
-     * <p>32 blocks is roughly the distance at which a decorative particle is a single pixel. Vanilla's
-     * render distance already fades entity nametags and outlines around here.</p>
+     * <p>Deliberately tight. A 1v1 happens within a few blocks, so this only catches decoration far from
+     * the action, and no information particle is ever subject to it.</p>
      */
-    private static final double FAR_DECORATION_SQ = 32.0D * 32.0D;
+    private static final double FAR_DECORATION_SQ = 16.0D * 16.0D;
+
+    /**
+     * How many decorative particles may be alive at once before new ones are refused.
+     *
+     * <p>Always-show particles are not counted against this. Chosen to sit comfortably above what a busy
+     * fight produces, so in normal play you should never notice it - it exists to stop a pile-up (a raid,
+     * a fire, someone spamming crystals) from turning a frame budget into a slideshow.</p>
+     */
+    private static final int DECORATION_BUDGET = 600;
 
     private RenderOptimizer() {
     }
@@ -59,8 +59,8 @@ public final class RenderOptimizer {
      * Decide whether a particle is worth creating.
      *
      * <p>Called for every particle the client tries to spawn, including block break dust and ambient
-     * effects, so it does no allocation, no map lookup and no world queries. The only state it reads is a
-     * few doubles off the local player.</p>
+     * effects, so it avoids allocation and world queries. The budget count is read from the particle
+     * manager itself, which is a handful of O(1) queue sizes.</p>
      *
      * @return {@code true} when the particle should be created
      */
@@ -70,7 +70,7 @@ public final class RenderOptimizer {
         }
         ParticleType<?> type = effect.getType();
         if (type == null || type.shouldAlwaysSpawn()) {
-            // Explosions, totems, crits, damage indicators: always kept, at any distance.
+            // Explosions, totems, crits, damage and sweep indicators: always kept, never budgeted.
             return true;
         }
         MinecraftClient client = MinecraftClient.getInstance();
@@ -80,6 +80,9 @@ public final class RenderOptimizer {
         double dx = x - client.player.getX();
         double dy = y - client.player.getY();
         double dz = z - client.player.getZ();
-        return dx * dx + dy * dy + dz * dz <= FAR_DECORATION_SQ;
+        if (dx * dx + dy * dy + dz * dz > FAR_DECORATION_SQ) {
+            return false;
+        }
+        return ParticleCounts.count(client) < DECORATION_BUDGET;
     }
 }
