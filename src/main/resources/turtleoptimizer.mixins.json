@@ -12,7 +12,8 @@
     "LivingEntityMixin",
     "MinecraftClientAttackMixin",
     "MinecraftClientItemUseMixin",
-    "MinecraftClientMixin"
+    "MinecraftClientMixin",
+    "ParticleManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

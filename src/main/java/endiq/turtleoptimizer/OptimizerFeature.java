@@ -23,7 +23,14 @@ public enum OptimizerFeature {
     MACE("maceOptimizer", "smash attacks land instantly (see README: no mace in 1.19.2)"),
     INPUT("inputOptimizer", "your movement is sent to the server sooner"),
     /** Item use is not throttled by the client's 4 tick local repeat. */
-    ITEM_USE("itemUseOptimizer", "using items is not throttled by the client's local repeat delay");
+    ITEM_USE("itemUseOptimizer", "using items is not throttled by the client's local repeat delay"),
+    /**
+     * Frame time: decorative particles are dropped, informational ones are kept.
+     *
+     * <p>Unlike every other optimizer this one is about the frame budget rather than latency, which is
+     * why it is the last entry and why it is the only one that changes what you see.</p>
+     */
+    RENDER("renderOptimizer", "CPvP frame time: decorative particles are dropped, gameplay ones are kept");
 
     private final String configKey;
     private final String description;

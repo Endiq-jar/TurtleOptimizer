@@ -52,6 +52,13 @@ public final class OptimizerConfig {
     public static boolean inputOptimizer = true;
     /** Do not let the client's 4 tick item use repeat swallow a click. */
     public static boolean itemUseOptimizer = true;
+    /**
+     * CPvP frame time: drop decorative particles, keep the ones that carry information.
+     *
+     * <p>This is the only optimizer that changes what you see, so it is also the only one worth switching
+     * off if you disagree with its judgement about which particles matter.</p>
+     */
+    public static boolean renderOptimizer = true;
 
     /** Nothing predicts. */
     public static final int OFF = 0;
@@ -127,6 +134,8 @@ public final class OptimizerConfig {
             case INPUT -> inputOptimizer;
             // The item use guard is a client-only pacing decision, so it only goes at the top tier.
             case ITEM_USE -> itemUseOptimizer && atLeast(EXTREME);
+            // Frame time work, useful at every level including normal.
+            case RENDER -> renderOptimizer;
         };
     }
 
@@ -153,6 +162,7 @@ public final class OptimizerConfig {
             case MACE -> maceOptimizer;
             case INPUT -> inputOptimizer;
             case ITEM_USE -> itemUseOptimizer;
+            case RENDER -> renderOptimizer;
         };
     }
 
@@ -185,6 +195,7 @@ public final class OptimizerConfig {
             case MACE -> maceOptimizer = value;
             case INPUT -> inputOptimizer = value;
             case ITEM_USE -> itemUseOptimizer = value;
+            case RENDER -> renderOptimizer = value;
         }
     }
 

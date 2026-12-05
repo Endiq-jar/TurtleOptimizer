@@ -26,6 +26,34 @@ actions feel like you are playing on 0 ms.
 | **Mace** | Smash attacks: the fall state is synced before the attack so a crit is not lost to the server thinking you were on the ground. |
 | **Input** | Movement is reported twenty times sooner, so the server's copy of you is not a tick behind. |
 | **Item use** | The client's 4 tick local repeat can no longer swallow a right click (extreme level only). |
+| **Render (CPvP)** | Frame time: decorative particles are never created, so the per-frame particle tick and draw work drops in a fight. Gameplay particles are untouched. |
+
+## CPvP frame time
+
+The optimizers above remove latency. This one is about the frame budget, because latency is cold comfort
+at 40 fps.
+
+In a fight, particles - not geometry - are usually what costs frames. Each one is ticked on the client
+thread, collision checked, and submitted as its own draw call inside its texture sheet, so the cost scales
+with the particle count rather than with how many pixels are covered. Vanilla's cap is 16,384 particles and
+4,096 per group, which is far more than a fight can usefully show.
+
+The filter uses `ParticleType#shouldAlwaysSpawn()`, which is the game's own statement about which particles
+must appear even when the player has turned particle mode down. That flag is set on exactly the types that
+carry information - explosions and their smoke, totem pops, crits, damage indicators - and those are never
+touched, at any distance. Everything else (ambient smoke, block dust, drips, splashes, embers) is
+decoration, and decoration beyond 32 blocks is skipped entirely.
+
+Two obvious optimisations are deliberately **not** done:
+
+- **Shortening particle lifetimes.** A truncated lifetime on the wrong type makes a totem pop or a damage
+  indicator vanish before you can read it.
+- **Capping particles per group.** A group that only gets busy at the moment it matters would be the one
+  starved.
+
+Trading information for frames is how this kind of mod gets people killed.
+
+If you disagree with the judgement call, `renderOptimizer=false` turns it off and changes nothing else.
 
 ## How the prediction stays in sync
 
@@ -96,6 +124,12 @@ were standing and the crit (and 50% of your damage) is lost. Syncing the fall st
 the attack is what makes it land reliably.
 
 ## Known limits
+
+Particle filtering reduces a real per-frame cost, but it is not a renderer. If you are still short of your
+frame target, the remaining cost is almost always geometry and shaders - render distance, simulation
+distance, entity distance, and whatever shader pack is loaded. Those are settings, not something a
+prediction mod can fix.
+
 
 * The small divergence cone on a thrown item (~0.017 blocks per axis) cannot be reproduced exactly,
   because the server rolls it with its own random seed. It is far below what is visible.
