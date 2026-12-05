@@ -72,6 +72,29 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # The job log is not always retrievable through the API, so on failure the interesting parts are
+      # committed to the run summary as well. This is how a compile error gets read back without the log.
+      - name: Explain failure
+        if: failure()
+        working-directory: v26.4
+        run: |
+          {
+            echo '## 26.4 build diagnostics'
+            echo ''
+            echo '### javac errors'
+            echo '```'
+            grep -E '\.java:[0-9]+: error:' build-output.txt | head -60 || echo '(none found)'
+            echo '```'
+            echo '### gradle errors'
+            echo '```'
+            grep -E 'Could not|Caused by|What went wrong|FAILURE|No matching|Unresolved|Unsupported' build-output.txt | head -40 || echo '(none)'
+            echo '```'
+            echo '### tail'
+            echo '```'
+            tail -60 build-output.txt || echo '(no log)'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Collect jar
         if: success()
         working-directory: v26.4
