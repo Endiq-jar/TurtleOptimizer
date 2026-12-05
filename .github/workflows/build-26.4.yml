@@ -95,6 +95,17 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Always upload the raw build log. Neither the job log nor the step summary is reliably readable
+      # through the API from a restricted network, but artifacts are.
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log-26.4
+          path: v26.4/build-output.txt
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Collect jar
         if: success()
         working-directory: v26.4
