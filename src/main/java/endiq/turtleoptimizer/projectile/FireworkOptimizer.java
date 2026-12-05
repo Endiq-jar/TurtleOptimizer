@@ -9,6 +9,10 @@ import net.minecraft.item.Items;
 import endiq.turtleoptimizer.OptimizerConfig;
 import endiq.turtleoptimizer.OptimizerFeature;
 
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
 /**
  * Firework optimizer: the elytra boost starts the moment you use the rocket.
  *
@@ -24,6 +28,15 @@ import endiq.turtleoptimizer.OptimizerFeature;
  * rocket does not double up or restart.</p>
  */
 public final class FireworkOptimizer {
+
+    /**
+     * Rockets this client spawned itself, kept so the server's own spawn for the same use can replace
+     * them instead of leaving two rockets boosting the player.
+     */
+    private static final List<FireworkRocketEntity> LOCAL_ROCKETS = new ArrayList<>();
+
+    /** Two rockets further apart than this are not the same use. */
+    private static final double MATCH_DISTANCE_SQ = 64.0D;
 
     private FireworkOptimizer() {
     }
@@ -46,8 +59,60 @@ public final class FireworkOptimizer {
             return;
         }
         // The exact vanilla construction, so the rocket's flight, boost and lifetime are the real ones.
-        FireworkRocketEntity rocket = new FireworkRocketEntity(world, stack, player);
+        FireworkRocketEntity rocket = new FireworkRocketEntity(world, stack.copy(), player);
         world.addEntity(rocket.getId(), rocket);
+        LOCAL_ROCKETS.add(rocket);
         OptimizerConfig.debug("spawned the elytra rocket locally");
+    }
+
+    /**
+     * The server spawned a rocket. When this client already made one for the same use, the local copy is
+     * dropped so the two do not both boost the player.
+     *
+     * @param serverRocket the entity the server just spawned
+     */
+    public static void adoptServerRocket(FireworkRocketEntity serverRocket) {
+        if (serverRocket == null || LOCAL_ROCKETS.isEmpty()) {
+            return;
+        }
+        FireworkRocketEntity best = null;
+        double bestDistance = MATCH_DISTANCE_SQ;
+        for (FireworkRocketEntity local : LOCAL_ROCKETS) {
+            if (local == serverRocket || local.isRemoved()) {
+                continue;
+            }
+            double distance = local.squaredDistanceTo(serverRocket);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = local;
+            }
+        }
+        if (best == null) {
+            return;
+        }
+        // Keep the rocket exactly where it is visually; the server's copy is authoritative from here.
+        serverRocket.setPosition(best.getX(), best.getY(), best.getZ());
+        serverRocket.setVelocity(best.getVelocity());
+        LOCAL_ROCKETS.remove(best);
+        best.discard();
+        OptimizerConfig.debug("server rocket replaced the local one");
+    }
+
+    /** Drop rockets whose entity is gone, so the list cannot grow. Called once per client tick. */
+    public static void tick() {
+        if (LOCAL_ROCKETS.isEmpty()) {
+            return;
+        }
+        Iterator<FireworkRocketEntity> iterator = LOCAL_ROCKETS.iterator();
+        while (iterator.hasNext()) {
+            FireworkRocketEntity rocket = iterator.next();
+            if (rocket.isRemoved()) {
+                iterator.remove();
+            }
+        }
+    }
+
+    public static void reset() {
+        LOCAL_ROCKETS.clear();
     }
 }

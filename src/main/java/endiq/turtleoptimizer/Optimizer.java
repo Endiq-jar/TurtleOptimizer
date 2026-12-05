@@ -20,6 +20,7 @@ import endiq.turtleoptimizer.anchor.BedOptimizer;
 import endiq.turtleoptimizer.anchor.BlockClips;
 import endiq.turtleoptimizer.crystal.ClientCrystalEntity;
 import endiq.turtleoptimizer.crystal.ClientCrystalManager;
+import endiq.turtleoptimizer.projectile.FireworkOptimizer;
 import endiq.turtleoptimizer.projectile.ProjectileManager;
 import endiq.turtleoptimizer.totem.TotemOptimizer;
 import endiq.turtleoptimizer.world.GhostWorld;
@@ -45,6 +46,7 @@ public final class Optimizer {
         ProjectileManager.tick(world);
         BlockClips.tick();
         TotemOptimizer.tick();
+        FireworkOptimizer.tick();
     }
 
     /** Client side prediction for a right click on a block, runs after vanilla answered it. */
@@ -167,5 +169,6 @@ public final class Optimizer {
         ProjectileManager.reset(null);
         BlockClips.reset();
         TotemOptimizer.reset();
+        FireworkOptimizer.reset();
     }
 }

@@ -4,6 +4,7 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.projectile.FireworkRocketEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.thrown.ThrownEntity;
 import net.minecraft.item.CrossbowItem;
@@ -125,6 +126,11 @@ public final class ProjectileOptimizer {
         }
         if (entity instanceof PersistentProjectileEntity || entity instanceof ThrownEntity) {
             ProjectileManager.adoptServerProjectile(entity);
+            return;
+        }
+        // Rockets are spawned as the real entity rather than a prediction, so they adopt on their own.
+        if (entity instanceof FireworkRocketEntity rocket) {
+            FireworkOptimizer.adoptServerRocket(rocket);
         }
     }
 }
