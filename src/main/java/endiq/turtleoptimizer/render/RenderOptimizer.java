@@ -1,5 +1,6 @@
 package endiq.turtleoptimizer.render;
 
+import endiq.turtleoptimizer.Aggression;
 import endiq.turtleoptimizer.OptimizerConfig;
 import endiq.turtleoptimizer.OptimizerFeature;
 
@@ -37,19 +38,24 @@ public final class RenderOptimizer {
     /**
      * Distance past which decorative particles are skipped, squared.
      *
-     * <p>Deliberately tight. A 1v1 happens within a few blocks, so this only catches decoration far from
-     * the action. No information particle is ever subject to it.</p>
+     * <p>Scales with the aggression level. Deliberately tight at the top tier: a 1v1 happens within a
+     * few blocks, so this only catches decoration far from the action. No information particle is ever
+     * subject to it.</p>
      */
-    public static final double FAR_DECORATION_SQ = 16.0D * 16.0D;
+    public static double farDecorationSq() {
+        return Aggression.decorationDistanceSq();
+    }
 
     /**
      * How many particles may be alive at once before new decoration is refused.
      *
-     * <p>{@code alwaysShow} particles are never subject to this. The figure sits comfortably above what a
-     * busy fight produces, so in normal play it should not be noticeable - it exists to stop a pile-up (a
-     * raid, a fire, someone spamming crystals) from turning a frame budget into a slideshow.</p>
+     * <p>Scales with the aggression level: 1200 at normal through to 500 at extreme. {@code alwaysShow}
+     * particles are never subject to it, so a blast or a totem is never refused. It exists to stop a
+     * pile-up (a raid, a fire, someone spamming crystals) from turning a frame budget into a slideshow.</p>
      */
-    public static final int DECORATION_BUDGET = 600;
+    public static int decorationBudget() {
+        return Aggression.decorationBudget();
+    }
 
     private RenderOptimizer() {
     }

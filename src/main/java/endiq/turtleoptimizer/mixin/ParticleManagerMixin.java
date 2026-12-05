@@ -62,11 +62,11 @@ public class ParticleManagerMixin {
         double dx = x - client.player.getX();
         double dy = y - client.player.getY();
         double dz = z - client.player.getZ();
-        if (dx * dx + dy * dy + dz * dz > RenderOptimizer.FAR_DECORATION_SQ) {
+        if (dx * dx + dy * dy + dz * dz > RenderOptimizer.farDecorationSq()) {
             cir.setReturnValue(null);
             return;
         }
-        if (liveParticles() >= RenderOptimizer.DECORATION_BUDGET) {
+        if (liveParticles() >= RenderOptimizer.decorationBudget()) {
             cir.setReturnValue(null);
         }
     }

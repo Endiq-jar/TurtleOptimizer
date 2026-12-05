@@ -50,8 +50,6 @@ public final class ClientCrystalManager {
      * can break several per second, so the predictions are throttled to this many milliseconds apart.
      * The sound is never throttled; only the visual is, because that is the part that costs frames.
      */
-    private static final long MIN_PARTICLE_INTERVAL_MS = 40L;
-
     private static long lastParticleMillis;
 
     private static final Map<BlockPos, ClientCrystalEntity> CRYSTALS = new LinkedHashMap<>();
@@ -171,7 +169,7 @@ public final class ClientCrystalManager {
                 SoundCategory.BLOCKS, 4.0F,
                 (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F);
         long now = System.currentTimeMillis();
-        if (now - lastParticleMillis < MIN_PARTICLE_INTERVAL_MS) {
+        if (now - lastParticleMillis < Aggression.blastParticleIntervalMillis()) {
             return;
         }
         lastParticleMillis = now;

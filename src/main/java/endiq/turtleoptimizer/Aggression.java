@@ -83,6 +83,50 @@ public final class Aggression {
         };
     }
 
+    /**
+     * How many particles may be alive before new decoration is refused.
+     *
+     * <p>This is the frame-time knob. Because it moves in the same direction as everything else, turning
+     * the level up means fewer decorative particles, which is the trade this tier system is for: the
+     * higher levels spend a little visual richness to buy latency and frames back.</p>
+     */
+    public static int decorationBudget() {
+        return switch (OptimizerConfig.level) {
+            case OptimizerConfig.NORMAL -> 1200;
+            case OptimizerConfig.AGGRESSIVE -> 800;
+            default -> 500;
+        };
+    }
+
+    /**
+     * How far decoration may still appear, squared.
+     *
+     * <p>Never applies to a particle the game considers essential, so shrinking this cannot hide a blast
+     * or a totem - only scenery.</p>
+     */
+    public static double decorationDistanceSq() {
+        return switch (OptimizerConfig.level) {
+            case OptimizerConfig.NORMAL -> 24.0D * 24.0D;
+            case OptimizerConfig.AGGRESSIVE -> 20.0D * 20.0D;
+            default -> 12.0D * 12.0D;
+        };
+    }
+
+    /**
+     * Minimum gap between blast particles, in milliseconds.
+     *
+     * <p>The sound always plays; only the visual is throttled. At normal the gap is small enough to be
+     * invisible, and at extreme it is deliberately wide because in crystal PvP the blast visual is the
+     * thing most likely to cost frames.</p>
+     */
+    public static long blastParticleIntervalMillis() {
+        return switch (OptimizerConfig.level) {
+            case OptimizerConfig.NORMAL -> 20L;
+            case OptimizerConfig.AGGRESSIVE -> 30L;
+            default -> 50L;
+        };
+    }
+
     /** How long a totem pop is remembered so the server's echo is not replayed. */
     public static long totemMemoryMillis() {
         return switch (OptimizerConfig.level) {

@@ -26,7 +26,7 @@ actions feel like you are playing on 0 ms.
 | **Mace** | Smash attacks: the fall state is synced before the attack so a crit is not lost to the server thinking you were on the ground. |
 | **Input** | Movement is reported twenty times sooner, so the server's copy of you is not a tick behind. |
 | **Item use** | The client's 4 tick local repeat can no longer swallow a right click (extreme level only). |
-| **Render (CPvP)** | Frame time: the decorative particle tail is bounded (600 alive, 16 blocks). `alwaysShow` particles - blasts, totems, crits, damage - are never touched. |
+| **Render (CPvP)** | Frame time: the decorative particle tail is bounded, and the bound tightens as the level rises (1200/24 blocks at normal, 500/12 at extreme). `alwaysShow` particles - blasts, totems, crits, damage - are never touched. |
 
 ## CPvP frame time
 
@@ -51,8 +51,16 @@ blocks, and most of what fills the screen - explosion smoke, crystal blasts, tot
   indicators are kept at any distance, always. The filter reads `ParticleType#shouldAlwaysSpawn()`, which
   is the game's own statement about what must be visible even with particles turned down.
 - **Bounds the long tail.** Decoration (smoke, block dust, crit sparks, drips, splashes) is refused once
-  600 of them are alive, and refused beyond 16 blocks. That tail is what actually piles up in a fight,
-  and it is what this exists to keep bounded during a raid, a fire, or crystal spam.
+  the budget is full, and refused past a distance. Both scale with the aggression level:
+
+  | Level | Decoration alive | Decoration distance |
+  | --- | --- | --- |
+  | 1 normal | 1200 | 24 blocks |
+  | 2 aggressive | 800 | 20 blocks |
+  | 3 extreme | 500 | 12 blocks |
+
+  That tail is what actually piles up in a fight, and it is what this exists to keep bounded during a
+  raid, a fire, or crystal spam.
 
 Two easy wins are deliberately **not** taken:
 
@@ -75,6 +83,13 @@ about, so a follow-up click is reported against a block the server actually has.
 after 10 seconds, on world change, or when the server contradicts them.
 
 ## Configuration
+
+**In game:** bind **Options > Controls > Turtle Optimizer > Turtle Optimizer settings** to any key, then
+press it. The screen cycles the aggression level and toggles each optimizer individually. It saves on
+every click, needs no reload, and is safe to open mid-fight.
+
+**On disk:** `config/turtleoptimizer.properties`. The screen and the file edit the same values, so you can
+use either.
 
 `.minecraft/config/turtleoptimizer.properties` is created on first launch:
 
@@ -106,7 +121,7 @@ debugLogging=false
 | 0 | off | Nothing predicts. Your per-optimizer choices are kept, so setting it back restores them. |
 | 1 | normal | Every optimizer, with conservative windows: vanilla's own movement threshold, 10 s ghost expiry, 24 live predictions. |
 | 2 | aggressive | Tighter movement reporting, 20 s ghost expiry, 48 live predictions, 10 s projectile life, plus the PvP cooldown clear. |
-| 3 | extreme | Movement reported on any change at all, 30 s ghost expiry, 96 live predictions, 15 s projectile life, 6 extra totem updates, and the item use repeat removed. |
+| 3 | extreme | Movement reported on any change at all, 30 s ghost expiry, 96 live predictions, 15 s projectile life, 6 extra totem updates, the item use repeat removed, 500 decorative particles within 12 blocks, and blast particles limited to one per 50 ms. |
 
 Every knob in `Aggression` changes only **how long the client waits** or **how often it talks to the
 server**. None of them changes *what* is predicted, so raising the level can make predictions live
