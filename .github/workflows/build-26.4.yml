@@ -41,8 +41,12 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      # Both, and inside the subproject: the build step runs with working-directory v26.4, so its
+      # ./gradlew is the one that has to be executable. The 1.19.2 build chmods the root one.
       - name: Make gradlew executable
-        run: chmod +x gradlew
+        run: |
+          chmod +x gradlew
+          chmod +x v26.4/gradlew
 
       - name: Build
         working-directory: v26.4
