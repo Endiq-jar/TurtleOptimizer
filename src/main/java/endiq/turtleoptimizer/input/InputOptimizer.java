@@ -1,6 +1,7 @@
 package endiq.turtleoptimizer.input;
 
 
+import endiq.turtleoptimizer.Aggression;
 import endiq.turtleoptimizer.OptimizerConfig;
 import endiq.turtleoptimizer.OptimizerFeature;
 
@@ -20,9 +21,7 @@ import endiq.turtleoptimizer.OptimizerFeature;
  */
 public final class InputOptimizer {
 
-    /** Vanilla's threshold is {@code square(2.0E-4)} = 4.0E-8; this is twenty times tighter. */
-    private static final double TIGHT_THRESHOLD = 2.0E-9;
-    /** Vanilla's own threshold, so the fallback path can reproduce it exactly. */
+    /** Vanilla's threshold is {@code square(2.0E-4)} = 4.0E-8. */
     public static final double VANILLA_THRESHOLD = 4.0E-8;
 
     private InputOptimizer() {
@@ -37,6 +36,6 @@ public final class InputOptimizer {
      * and is never touched.</p>
      */
     public static double squaredThreshold() {
-        return OptimizerConfig.isEnabled(OptimizerFeature.INPUT) ? TIGHT_THRESHOLD : VANILLA_THRESHOLD;
+        return OptimizerConfig.isEnabled(OptimizerFeature.INPUT) ? Aggression.movementThresholdSq() : VANILLA_THRESHOLD;
     }
 }

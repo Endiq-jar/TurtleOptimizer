@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.Vec3d;
 
+import endiq.turtleoptimizer.Aggression;
 import endiq.turtleoptimizer.OptimizerConfig;
 import endiq.turtleoptimizer.OptimizerFeature;
 
@@ -27,14 +28,10 @@ import java.util.Map;
  */
 public final class ProjectileManager {
 
-    /** Two throws of the same item can look identical, so keep a short window of predictions. */
-    private static final int MAX_LIVE = 24;
     /** Two entities further apart than this are not the same throw. */
     private static final double MATCH_DISTANCE_SQ = 64.0D;
     /** Below this delta the server's own position is already good enough to keep. */
     private static final double SNAP_THRESHOLD_SQ = 0.04D;
-    /** A prediction older than this is dead regardless of its flight time. */
-    private static final long MAX_LIFETIME_MS = 5_000L;
 
     private static final Map<Entity, Long> PREDICTIONS = new LinkedHashMap<>();
     /** Where the most recent pearl is going to land, so callers can react before the server answers. */
@@ -57,20 +54,37 @@ public final class ProjectileManager {
     /** Predict an arrow, bolt or trident launched with an already resolved velocity. */
     public static void predict(ClientPlayerEntity player, ProjectileKind kind, Vec3d velocity,
                                ItemStack stack) {
+        predict(player, kind, velocity, stack, false);
+    }
+
+    /**
+     * As {@link #predict(ClientPlayerEntity, ProjectileKind, Vec3d, ItemStack)}, but carries whether the
+     * shot is a critical. A fully drawn bow sets {@code setCritical(true)} in vanilla, and the critical
+     * arrow renders with its own particle trail and does more damage - drawing it wrong makes the
+     * prediction visibly different from the arrow that replaces it.
+     */
+    public static void predict(ClientPlayerEntity player, ProjectileKind kind, Vec3d velocity,
+                               ItemStack stack, boolean critical) {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.PROJECTILE) || player == null || kind == null || velocity == null) {
             return;
         }
         ClientWorld world = player.clientWorld;
-        if (world == null || PREDICTIONS.size() >= MAX_LIVE) {
+        if (world == null || PREDICTIONS.size() >= Aggression.maxLiveProjectiles()) {
             return;
         }
         Vec3d position = ProjectileLaunch.spawnPosition(player);
         Entity prediction = switch (kind) {
-            case ARROW, CROSSBOW_ARROW -> new ClientArrowProjectile(kind, world, position, velocity);
+            case ARROW, CROSSBOW_ARROW -> {
+                ClientArrowProjectile arrow = new ClientArrowProjectile(kind, world, position, velocity);
+                if (critical) {
+                    arrow.setCritical(true);
+                }
+                yield arrow;
+            }
             case TRIDENT -> new ClientTridentProjectile(kind, world, position, velocity, stack);
             default -> new ClientItemProjectile(kind, world, position, velocity, stack);
         };
-        PREDICTIONS.put(prediction, System.currentTimeMillis() + MAX_LIFETIME_MS);
+        PREDICTIONS.put(prediction, System.currentTimeMillis() + Aggression.projectileLifetimeMillis());
         world.addEntity(prediction.getId(), prediction);
         if (kind == ProjectileKind.ENDER_PEARL) {
             predictedPearlLanding = ProjectilePredictor.predictPearlDestination(world, position, velocity);

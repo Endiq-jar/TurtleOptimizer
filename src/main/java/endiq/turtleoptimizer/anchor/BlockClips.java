@@ -4,6 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;
 
+import endiq.turtleoptimizer.Aggression;
 import endiq.turtleoptimizer.OptimizerConfig;
 import endiq.turtleoptimizer.OptimizerFeature;
 
@@ -24,9 +25,6 @@ import java.util.Map;
  */
 public final class BlockClips {
 
-    /** How long a clip survives without server confirmation. */
-    private static final long CLIP_LIFETIME_MS = 5_000L;
-
     private static final Map<BlockPos, Long> CLIPS = new LinkedHashMap<>();
 
     private BlockClips() {
@@ -37,7 +35,7 @@ public final class BlockClips {
         if (pos == null || !OptimizerConfig.isEnabled(OptimizerFeature.ANCHOR)) {
             return;
         }
-        CLIPS.put(pos.toImmutable(), System.currentTimeMillis() + CLIP_LIFETIME_MS);
+        CLIPS.put(pos.toImmutable(), System.currentTimeMillis() + Aggression.clipLifetimeMillis());
         OptimizerConfig.debug("clipped collision at {}", pos);
     }
 

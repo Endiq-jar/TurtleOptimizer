@@ -30,7 +30,9 @@ public final class OptimizerConfig {
     public static boolean crystalOptimizer = true;
     /** Fly pearls, snowballs, eggs, bottles, potions, arrows and tridents the moment you throw them. */
     public static boolean projectileOptimizer = true;
-    /** Experience bottles: instant flight and an immediate orb burst at the landing spot. */
+    /** Elytra fireworks: spawn the rocket locally so the boost starts immediately. */
+    public static boolean fireworkOptimizer = true;
+    /** Experience bottles: instant flight and an immediate splash at the landing spot. */
     public static boolean xpBottleOptimizer = true;
     /** Splash and lingering potions burst where they will land, the moment they are thrown. */
     public static boolean potionOptimizer = true;
@@ -48,14 +50,26 @@ public final class OptimizerConfig {
     public static boolean maceOptimizer = true;
     /** Send movement packets sooner after your input instead of on vanilla's cadence. */
     public static boolean inputOptimizer = true;
+    /** Do not let the client's 4 tick item use repeat swallow a click. */
+    public static boolean itemUseOptimizer = true;
+
     /**
-     * Every optimizer in one switch. On by default: this mod exists to be aggressive, and every
-     * individual optimizer can still be turned off below, or everything at once by setting this to
-     * false.
+     * How hard the mod pushes. {@link #NORMAL} is the safe tier; {@link #AGGRESSIVE} additionally
+     * spends bandwidth on extra updates and keeps predictions alive longer; {@link #EXTREME} also drops
+     * the client-only guards that vanilla uses for pacing rather than fairness.
+     *
+     * <p>Written to the config as the number, so editing it by hand is just {@code level=2}.</p>
      */
-    public static boolean aggressive = true;
-    /** Print every predicted action to the game log. */
-    public static boolean debugLogging = false;
+    public static int level = EXTREME;
+
+    /** Nothing predicts. */
+    public static final int OFF = 0;
+    /** Every optimizer, with conservative reconciliation windows. */
+    public static final int NORMAL = 1;
+    /** Extra network updates, longer prediction life, tighter input thresholds. */
+    public static final int AGGRESSIVE = 2;
+    /** Also drops client-only pacing guards (item use repeat, attack cooldown). */
+    public static final int EXTREME = 3;
 
     private static boolean loaded;
 
@@ -77,31 +91,51 @@ public final class OptimizerConfig {
         for (OptimizerFeature feature : OptimizerFeature.values()) {
             set(feature, read(feature.configKey(), isEnabled(feature)));
         }
-        aggressive = read("aggressive", aggressive);
+        level = clampLevel(readInt("level", level));
+        // Migration: older configs only had the boolean.
+        if (VALUES.getProperty("level") == null && VALUES.getProperty("aggressive") != null) {
+            level = Boolean.parseBoolean(VALUES.getProperty("aggressive").trim()) && level != OFF ? EXTREME : OFF;
+        }
         debugLogging = read("debugLogging", debugLogging);
         save();
         LOGGER.info("Loaded: {}", summary());
     }
 
-    /** True when the given optimizer should run. {@code aggressive} is a global kill switch. */
+    /** True when the given optimizer should run at the current level. */
     public static boolean isEnabled(OptimizerFeature feature) {
-        if (!aggressive) {
+        if (level == OFF) {
             return false;
         }
         return switch (feature) {
             case ANCHOR -> anchorOptimizer;
             case CRYSTAL -> crystalOptimizer;
             case PROJECTILE -> projectileOptimizer;
+            case FIREWORK -> fireworkOptimizer;
             case XP_BOTTLE -> xpBottleOptimizer;
             case POTION -> potionOptimizer;
             case CONSUMABLE -> consumableOptimizer;
             case TOTEM -> totemOptimizer;
             case TOTEM_ANTI_GHOST -> totemAntiGhost;
             case HIT -> hitOptimizer;
-            case PVP -> pvpOptimizer;
+            case PVP -> pvpOptimizer && atLeast(AGGRESSIVE);
             case MACE -> maceOptimizer;
             case INPUT -> inputOptimizer;
+            // The item use guard is a client-only pacing decision, so it only goes at the top tier.
+            case ITEM_USE -> itemUseOptimizer && atLeast(EXTREME);
         };
+    }
+
+    /** True when the configured level is at least {@code wanted}. */
+    public static boolean atLeast(int wanted) {
+        return level >= wanted;
+    }
+
+    public static boolean extreme() {
+        return level >= EXTREME;
+    }
+
+    public static boolean aggressive() {
+        return level >= AGGRESSIVE;
     }
 
     private static void set(OptimizerFeature feature, boolean value) {
@@ -109,6 +143,7 @@ public final class OptimizerConfig {
             case ANCHOR -> anchorOptimizer = value;
             case CRYSTAL -> crystalOptimizer = value;
             case PROJECTILE -> projectileOptimizer = value;
+            case FIREWORK -> fireworkOptimizer = value;
             case XP_BOTTLE -> xpBottleOptimizer = value;
             case POTION -> potionOptimizer = value;
             case CONSUMABLE -> consumableOptimizer = value;
@@ -118,6 +153,7 @@ public final class OptimizerConfig {
             case PVP -> pvpOptimizer = value;
             case MACE -> maceOptimizer = value;
             case INPUT -> inputOptimizer = value;
+            case ITEM_USE -> itemUseOptimizer = value;
         }
     }
 
@@ -125,25 +161,40 @@ public final class OptimizerConfig {
         for (OptimizerFeature feature : OptimizerFeature.values()) {
             VALUES.setProperty(feature.configKey(), Boolean.toString(isEnabled(feature)));
         }
-        VALUES.setProperty("aggressive", Boolean.toString(aggressive));
+        VALUES.setProperty("level", Integer.toString(level));
         VALUES.setProperty("debugLogging", Boolean.toString(debugLogging));
         try {
             Files.createDirectories(PATH.getParent());
             try (OutputStream out = Files.newOutputStream(PATH)) {
-                VALUES.store(out, "Turtle Optimizer - every optimizer, on or off");
+                VALUES.store(out, "Turtle Optimizer - level 0=off 1=normal 2=aggressive 3=extreme");
             }
         } catch (IOException e) {
             LOGGER.warn("Could not write {}", PATH, e);
         }
     }
 
+    public static void setLevel(int value) {
+        level = clampLevel(value);
+        save();
+    }
+
     /** One line describing the whole config, used for the startup log. */
     public static String summary() {
-        StringBuilder builder = new StringBuilder("aggressive=").append(aggressive);
+        StringBuilder builder = new StringBuilder("level=").append(level)
+                .append(" (").append(levelName()).append(')');
         for (OptimizerFeature feature : OptimizerFeature.values()) {
             builder.append(", ").append(feature.configKey()).append('=').append(isEnabled(feature));
         }
         return builder.toString();
+    }
+
+    public static String levelName() {
+        return switch (level) {
+            case OFF -> "off";
+            case NORMAL -> "normal";
+            case AGGRESSIVE -> "aggressive";
+            default -> "extreme";
+        };
     }
 
     public static void debug(String message, Object... args) {
@@ -152,8 +203,24 @@ public final class OptimizerConfig {
         }
     }
 
+    private static int clampLevel(int value) {
+        return Math.max(OFF, Math.min(EXTREME, value));
+    }
+
     private static boolean read(String key, boolean fallback) {
         String raw = VALUES.getProperty(key);
         return raw == null ? fallback : Boolean.parseBoolean(raw.trim());
+    }
+
+    private static int readInt(String key, int fallback) {
+        String raw = VALUES.getProperty(key);
+        if (raw == null) {
+            return fallback;
+        }
+        try {
+            return Integer.parseInt(raw.trim());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 }

@@ -12,6 +12,7 @@
     "EndCrystalItemMixin",
     "LivingEntityMixin",
     "MinecraftClientAttackMixin",
+    "MinecraftClientItemUseMixin",
     "MinecraftClientMixin"
   ],
   "injectors": {

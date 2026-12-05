@@ -15,6 +15,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
+import endiq.turtleoptimizer.Aggression;
 import endiq.turtleoptimizer.OptimizerConfig;
 import endiq.turtleoptimizer.OptimizerFeature;
 import endiq.turtleoptimizer.world.GhostWorld;
@@ -39,7 +40,6 @@ import java.util.Map;
 public final class ClientCrystalManager {
 
     /** How long a predicted explosion suppresses the server's delayed effect. */
-    private static final long EXPLOSION_TIMEOUT_MS = 5_000L;
     /** Placing a crystal is only predicted for blocks you could actually reach. */
     private static final double MAX_PLACE_DISTANCE_SQ = 36.0D;
     /** Crystal explosions are a 12x12x12 box, we only need to recognise the centre. */
@@ -153,7 +153,7 @@ public final class ClientCrystalManager {
     /** This client exploded something here, swallow the server's copy of that explosion. */
     public static void expectExplosionAt(Vec3d centre) {
         if (centre != null) {
-            EXPECTED_EXPLOSIONS.put(centre, System.currentTimeMillis() + EXPLOSION_TIMEOUT_MS);
+            EXPECTED_EXPLOSIONS.put(centre, System.currentTimeMillis() + Aggression.explosionMemoryMillis());
         }
     }
 

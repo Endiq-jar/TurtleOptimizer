@@ -8,6 +8,7 @@ import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.thrown.ThrownEntity;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.TridentItem;
 import net.minecraft.util.Hand;
 import net.minecraft.util.UseAction;
@@ -57,6 +58,11 @@ public final class ProjectileOptimizer {
             ProjectileManager.predictThrow(player, kind, kind.speed(), visual, kind.roll());
             return;
         }
+        // An elytra firework is a different kind of prediction: the real entity is spawned locally.
+        if (stack.getItem() == Items.FIREWORK_ROCKET) {
+            FireworkOptimizer.onItemUsed(player, stack);
+            return;
+        }
         // Unlike the bow, a charged crossbow fires on the initial right click.
         if (stack.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(stack)) {
             ProjectileManager.predict(player, ProjectileKind.CROSSBOW_ARROW,
@@ -81,10 +87,17 @@ public final class ProjectileOptimizer {
             if (progress < MIN_BOW_PROGRESS) {
                 return;
             }
+            // Vanilla refuses to shoot without ammo unless the player is creative or the bow has
+            // Infinity. Predicting an arrow there would be a guaranteed ghost.
+            boolean infinite = player.getAbilities().creativeMode
+                    || EnchantmentHelper.getLevel(Enchantments.INFINITY, stack) > 0;
+            if (!infinite && player.getArrowType(stack).isEmpty()) {
+                return;
+            }
             ProjectileManager.predict(player, ProjectileKind.ARROW,
                     ProjectileLaunch.velocity(player, player.getPitch(), player.getYaw(), 0.0F,
                             progress * ProjectileKind.BOW_SPEED),
-                    ProjectileManager.arrowStack(player));
+                    ProjectileManager.arrowStack(player), progress >= 1.0F);
             return;
         }
         if (action == UseAction.SPEAR && stack.getItem() instanceof TridentItem) {

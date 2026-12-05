@@ -11,6 +11,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 
+import endiq.turtleoptimizer.Aggression;
 import endiq.turtleoptimizer.OptimizerConfig;
 import endiq.turtleoptimizer.OptimizerFeature;
 
@@ -35,9 +36,6 @@ import endiq.turtleoptimizer.OptimizerFeature;
  * swallowed instead of replaying the effects a second time.</p>
  */
 public final class TotemOptimizer {
-
-    /** How long a local pop is remembered so the server's echo can be matched to it. */
-    private static final long POP_MEMORY_MS = 4000L;
 
     private static long lastPopMillis = Long.MIN_VALUE;
     private static int lastPopSlot = -1;
@@ -80,9 +78,9 @@ public final class TotemOptimizer {
         playEffects(player);
         lastPopMillis = System.currentTimeMillis();
         if (OptimizerConfig.isEnabled(OptimizerFeature.TOTEM_ANTI_GHOST)) {
-            // Send a few extra movement packets so the server has a fresh position for us before its
-            // own inventory sync lands. This is what stops the totem flickering back into the hotbar.
-            remainingPops = 3;
+            // Send extra movement packets so the server has a fresh position for us before its own
+            // inventory sync lands. This is what stops the totem flickering back into the hotbar.
+            remainingPops = Aggression.totemExtraUpdates();
         }
         OptimizerConfig.debug("totem popped locally from slot {}", slot);
     }
@@ -124,7 +122,7 @@ public final class TotemOptimizer {
     }
 
     public static boolean isRecentPop() {
-        return System.currentTimeMillis() - lastPopMillis <= POP_MEMORY_MS;
+        return System.currentTimeMillis() - lastPopMillis <= Aggression.totemMemoryMillis();
     }
 
     /** Reset on world change so a pop from one server never leaks into the next. */

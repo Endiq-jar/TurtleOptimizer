@@ -6,6 +6,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;
 
+import endiq.turtleoptimizer.Aggression;
+
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -17,12 +19,10 @@ import java.util.Map;
  * <p>Vanilla only removes a respawn anchor on the server, so the block stays visible for a whole
  * round trip after you blow it up. The anchor optimizer writes the predicted state here, and
  * everything is restored when the server catches up, when we leave the world, or as a safety net
- * after {@link #EXPIRY_MS} milliseconds.</p>
+ * after the expiry in {@link Aggression#ghostExpiryMillis()} milliseconds.</p>
  */
 public final class GhostWorld {
 
-    /** Safety valve: predictions should always be confirmed by the server long before this. */
-    private static final long EXPIRY_MS = 10_000L;
 
     private static ClientWorld trackedWorld;
     private static final Map<BlockPos, Entry> ENTRIES = new HashMap<>();
@@ -103,7 +103,7 @@ public final class GhostWorld {
         Iterator<Map.Entry<BlockPos, Entry>> iterator = ENTRIES.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<BlockPos, Entry> mapEntry = iterator.next();
-            if (now - mapEntry.getValue().touched > EXPIRY_MS) {
+            if (now - mapEntry.getValue().touched > Aggression.ghostExpiryMillis()) {
                 world.setBlockState(mapEntry.getKey(), mapEntry.getValue().original, 3);
                 iterator.remove();
             }
