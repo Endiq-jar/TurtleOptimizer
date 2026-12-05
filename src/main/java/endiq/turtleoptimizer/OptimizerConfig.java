@@ -53,15 +53,6 @@ public final class OptimizerConfig {
     /** Do not let the client's 4 tick item use repeat swallow a click. */
     public static boolean itemUseOptimizer = true;
 
-    /**
-     * How hard the mod pushes. {@link #NORMAL} is the safe tier; {@link #AGGRESSIVE} additionally
-     * spends bandwidth on extra updates and keeps predictions alive longer; {@link #EXTREME} also drops
-     * the client-only guards that vanilla uses for pacing rather than fairness.
-     *
-     * <p>Written to the config as the number, so editing it by hand is just {@code level=2}.</p>
-     */
-    public static int level = EXTREME;
-
     /** Nothing predicts. */
     public static final int OFF = 0;
     /** Every optimizer, with conservative reconciliation windows. */
@@ -70,6 +61,15 @@ public final class OptimizerConfig {
     public static final int AGGRESSIVE = 2;
     /** Also drops client-only pacing guards (item use repeat, attack cooldown). */
     public static final int EXTREME = 3;
+
+    /**
+     * How hard the mod pushes. {@link #NORMAL} is the safe tier; {@link #AGGRESSIVE} additionally
+     * spends bandwidth on extra updates and keeps predictions alive longer; {@link #EXTREME} also drops
+     * the client-only guards that vanilla uses for pacing rather than fairness.
+     *
+     * <p>Written to the config as the number, so editing it by hand is just {@code level=2}.</p>
+     */
+    public static int level = EXTREME;
 
     private static boolean loaded;
 
@@ -88,13 +88,15 @@ public final class OptimizerConfig {
                 LOGGER.warn("Could not read {}", PATH, e);
             }
         }
-        for (OptimizerFeature feature : OptimizerFeature.values()) {
-            set(feature, read(feature.configKey(), isEnabled(feature)));
-        }
+        // The level has to be resolved first: isEnabled() consults it, so reading the per-feature
+        // flags before it would evaluate them against the default level instead of the user's.
         level = clampLevel(readInt("level", level));
-        // Migration: older configs only had the boolean.
+        // Migration: an older config only had the boolean master switch.
         if (VALUES.getProperty("level") == null && VALUES.getProperty("aggressive") != null) {
-            level = Boolean.parseBoolean(VALUES.getProperty("aggressive").trim()) && level != OFF ? EXTREME : OFF;
+            level = Boolean.parseBoolean(VALUES.getProperty("aggressive").trim()) ? EXTREME : OFF;
+        }
+        for (OptimizerFeature feature : OptimizerFeature.values()) {
+            set(feature, read(feature.configKey(), preference(feature)));
         }
         debugLogging = read("debugLogging", debugLogging);
         save();
@@ -122,6 +124,32 @@ public final class OptimizerConfig {
             case INPUT -> inputOptimizer;
             // The item use guard is a client-only pacing decision, so it only goes at the top tier.
             case ITEM_USE -> itemUseOptimizer && atLeast(EXTREME);
+        };
+    }
+
+    /**
+     * The player's stored choice for one optimizer, ignoring the level.
+     *
+     * <p>{@link #isEnabled(OptimizerFeature)} is what the prediction code asks; this is what the config
+     * file stores. Keeping them separate is what lets someone switch the whole mod off without losing
+     * which optimizers they had chosen.</p>
+     */
+    public static boolean preference(OptimizerFeature feature) {
+        return switch (feature) {
+            case ANCHOR -> anchorOptimizer;
+            case CRYSTAL -> crystalOptimizer;
+            case PROJECTILE -> projectileOptimizer;
+            case FIREWORK -> fireworkOptimizer;
+            case XP_BOTTLE -> xpBottleOptimizer;
+            case POTION -> potionOptimizer;
+            case CONSUMABLE -> consumableOptimizer;
+            case TOTEM -> totemOptimizer;
+            case TOTEM_ANTI_GHOST -> totemAntiGhost;
+            case HIT -> hitOptimizer;
+            case PVP -> pvpOptimizer;
+            case MACE -> maceOptimizer;
+            case INPUT -> inputOptimizer;
+            case ITEM_USE -> itemUseOptimizer;
         };
     }
 
@@ -158,8 +186,10 @@ public final class OptimizerConfig {
     }
 
     public static void save() {
+        // Persist the player's preference, not the effective value: saving while the level is OFF must
+        // not wipe the per-optimizer choices they made.
         for (OptimizerFeature feature : OptimizerFeature.values()) {
-            VALUES.setProperty(feature.configKey(), Boolean.toString(isEnabled(feature)));
+            VALUES.setProperty(feature.configKey(), Boolean.toString(preference(feature)));
         }
         VALUES.setProperty("level", Integer.toString(level));
         VALUES.setProperty("debugLogging", Boolean.toString(debugLogging));

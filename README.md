@@ -15,6 +15,7 @@ actions feel like you are playing on 0 ms.
 | **Anchor** | Respawn anchors explode the moment you click; bed explosions in the nether/end too, both halves removed and the blast played locally. |
 | **Crystal** | Crystals place, break and detonate with no round trip. |
 | **Projectile** | Pearls, snowballs, eggs, potions, arrows, bolts and tridents fly instantly with vanilla physics. |
+| **Firework** | Elytra fireworks: the rocket exists locally the instant you use it, so the boost starts immediately. |
 | **XP bottle** | The bottle flies at once and splashes where it will land, on the exact tick it gets there. |
 | **Potion** | Splash and lingering potions burst with the server's own world event at the predicted landing spot. |
 | **Consumable** | Food finishes on the client tick it runs out: the item leaves your hand and the hunger bar moves immediately. |
@@ -24,6 +25,7 @@ actions feel like you are playing on 0 ms.
 | **PvP** | The client's 10 tick local anti-spam cooldown can no longer swallow a swing. Reach and the server's attack strength are untouched. |
 | **Mace** | Smash attacks: the fall state is synced before the attack so a crit is not lost to the server thinking you were on the ground. |
 | **Input** | Movement is reported twenty times sooner, so the server's copy of you is not a tick behind. |
+| **Item use** | The client's 4 tick local repeat can no longer swallow a right click (extreme level only). |
 
 ## How the prediction stays in sync
 
@@ -41,10 +43,11 @@ after 10 seconds, on world change, or when the server contradicts them.
 `.minecraft/config/turtleoptimizer.properties` is created on first launch:
 
 ```properties
-aggressive=true
+level=3
 anchorOptimizer=true
 crystalOptimizer=true
 projectileOptimizer=true
+fireworkOptimizer=true
 xpBottleOptimizer=true
 potionOptimizer=true
 consumableOptimizer=true
@@ -54,14 +57,33 @@ hitOptimizer=true
 pvpOptimizer=true
 maceOptimizer=true
 inputOptimizer=true
+itemUseOptimizer=true
 debugLogging=false
 ```
 
-`aggressive` is the master switch and is **on by default**: every optimizer runs. Turn individual flags
-off to taste, or set `aggressive=false` to disable all prediction while keeping your per-optimizer
-choices for later.
+### Aggression levels
+
+`level` sets how hard the mod pushes. It is `3` (extreme) by default.
+
+| Level | Name | What changes |
+| --- | --- | --- |
+| 0 | off | Nothing predicts. Your per-optimizer choices are kept, so setting it back restores them. |
+| 1 | normal | Every optimizer, with conservative windows: vanilla's own movement threshold, 10 s ghost expiry, 24 live predictions. |
+| 2 | aggressive | Tighter movement reporting, 20 s ghost expiry, 48 live predictions, 10 s projectile life, plus the PvP cooldown clear. |
+| 3 | extreme | Movement reported on any change at all, 30 s ghost expiry, 96 live predictions, 15 s projectile life, 6 extra totem updates, and the item use repeat removed. |
+
+Every knob in `Aggression` changes only **how long the client waits** or **how often it talks to the
+server**. None of them changes *what* is predicted, so raising the level can make predictions live
+longer and updates more frequent, but it can never make the mod predict something the server will not
+do.
 
 Set `debugLogging=true` to log every predicted action.
+
+### Switching everything off
+
+Setting `level=0` disables all prediction but does **not** rewrite your per-optimizer flags, so going
+back to `level=3` restores exactly the set you had chosen. The file stores your preference; the level
+decides whether that preference is applied.
 
 ## About the mace
 
