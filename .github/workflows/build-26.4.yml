@@ -1,0 +1,88 @@
+name: Build 26.4
+
+# Separate workflow from the 1.19.2 build on purpose.
+#
+# The two targets cannot share a toolchain: 26.4 needs Java 25, Gradle 9.8.2 and Loom 1.19 with no
+# mappings, while the 1.19.2 module needs Java 17, Gradle 7.4.2 and Yarn. Keeping them apart means a
+# failure in one never masks or breaks the other, and the 1.19.2 jar keeps building exactly as before.
+#
+# This build is the only way these sources get compiled. There is no JDK in the development sandbox, so
+# every claim about the 26.4 names is either verified against Fabric API's own 26.4 branch or it is a
+# guess that this job will catch.
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'v26.4/**'
+      - '.github/workflows/build-26.4.yml'
+  pull_request:
+    paths:
+      - 'v26.4/**'
+      - '.github/workflows/build-26.4.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build 26.4 jar
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # 26.1 and later require Java 25. A 26.x jar on Java 21 will not even start.
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build
+        working-directory: v26.4
+        run: |
+          set -o pipefail
+          ./gradlew build --no-daemon --stacktrace 2>&1 | tee build-output.txt
+
+      - name: Report compile errors
+        if: failure()
+        working-directory: v26.4
+        run: |
+          grep -E '\.java:[0-9]+: (error|warning):' build-output.txt \
+            | sed -E 's/^(.+)\.java:([0-9]+): (error|warning): (.*)$/::\3 file=v26.4\/\1.java,line=\2::\4/' \
+            || true
+          grep -E '^\s{2,}(symbol|location):' build-output.txt | head -60 \
+            | sed -E 's/^\s+/::error title=javac detail::/' \
+            || true
+          {
+            echo '### 26.4 build failed'
+            echo ''
+            echo '```'
+            grep -E 'error:|FAILURE:|What went wrong|Caused by|BUILD FAILED|Could not' build-output.txt | head -40
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect jar
+        if: success()
+        working-directory: v26.4
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \;
+          ls -l dist
+          test -n "$(ls -A dist)"
+
+      - name: Upload artifact
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: turtleoptimizer-26.4
+          path: v26.4/dist/*.jar
+          if-no-files-found: error
+          retention-days: 90
