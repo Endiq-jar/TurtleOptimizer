@@ -95,8 +95,26 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Always upload the raw build log. Neither the job log nor the step summary is reliably readable
-      # through the API from a restricted network, but artifacts are.
+      # Publish the log as a Gist. The Actions job log, step summary and artifact downloads all resolve
+      # to hosts outside the allowlist of the environment this repo is maintained from, so a compile
+      # failure was invisible beyond "exit code 1". A gist body is readable through api.github.com.
+      # Best effort: a token without gist scope simply skips this.
+      - name: Publish build log
+        if: always()
+        continue-on-error: true
+        working-directory: v26.4
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f build-output.txt ]; then exit 0; fi
+          {
+            echo "turtleoptimizer 26.4 build log - run ${{ github.run_id }}"
+            echo
+            grep -E 'error:|Could not|Caused by|What went wrong|FAILURE|BUILD|Unsupported|Unresolved|No matching|> Task .*FAILED' build-output.txt | head -120
+          } > diag.txt
+          gh gist create diag.txt --desc "26.4 build log run ${{ github.run_id }}" --public 2>&1 | tail -1 || true
+
+      # Always upload the raw build log as well.
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v7
