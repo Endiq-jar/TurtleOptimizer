@@ -12,8 +12,6 @@ plugins {
 // The sources live in ../v1.21.1-26.2/src and are copied in by the workflow, so there is exactly one
 // copy of the code and the two versions cannot drift apart.
 
-sourceCompatibility = JavaVersion.VERSION_21
-targetCompatibility = JavaVersion.VERSION_21
 
 archivesBaseName = "turtleoptimizer-1.21.1"
 version = project.mod_version
@@ -24,6 +22,11 @@ dependencies {
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
 }
 
 processResources {

@@ -23,9 +23,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Loom 1.19 requires a Java 25 JVM to run at all, even when the mod targets a Java 21 game.
+          # The 1.21.1 jar is still compiled for release 21 via the java{} block in its build.gradle,
+          # so it loads on a Java 21 client.
           - target: 1.21.1
             dir: build-1.21.1
-            java: '21'
+            java: '25'
           - target: 26.2
             dir: build-26.2
             java: '25'

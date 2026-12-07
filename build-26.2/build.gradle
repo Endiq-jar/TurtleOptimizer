@@ -12,8 +12,6 @@ plugins {
 // handful of places where 26.x renamed something are handled with a thin shim rather than by forking
 // the whole mod.
 
-sourceCompatibility = JavaVersion.VERSION_25
-targetCompatibility = JavaVersion.VERSION_25
 
 archivesBaseName = "turtleoptimizer-26.2"
 version = project.mod_version
@@ -23,6 +21,11 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 processResources {
