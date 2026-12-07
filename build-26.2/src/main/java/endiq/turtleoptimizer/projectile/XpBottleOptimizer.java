@@ -4,6 +4,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.LevelEvent;
 
@@ -37,7 +38,7 @@ public final class XpBottleOptimizer {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.XP_BOTTLE) || world == null || pos == null) {
             return;
         }
-        BlockPos blockPos = new BlockPos(net.minecraft.world.phys.Mth.floor(pos.x), net.minecraft.world.phys.Mth.floor(pos.y), net.minecraft.world.phys.Mth.floor(pos.z));
+        BlockPos blockPos = new BlockPos(Mth.floor(pos.x), Mth.floor(pos.y), Mth.floor(pos.z));
         world.levelEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, PotionContents.getColor(Potions.WATER));
         OptimizerConfig.debug("xp bottle splash at {}", blockPos);
     }

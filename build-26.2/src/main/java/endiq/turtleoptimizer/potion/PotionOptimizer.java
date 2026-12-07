@@ -4,6 +4,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.LevelEvent;
 
@@ -41,7 +42,7 @@ public final class PotionOptimizer {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.POTION) || world == null || pos == null) {
             return;
         }
-        BlockPos blockPos = new BlockPos(net.minecraft.world.phys.Mth.floor(pos.x), net.minecraft.world.phys.Mth.floor(pos.y), net.minecraft.world.phys.Mth.floor(pos.z));
+        BlockPos blockPos = new BlockPos(Mth.floor(pos.x), Mth.floor(pos.y), Mth.floor(pos.z));
         int color = stack.getOrDefault(net.minecraft.component.DataComponents.POTION_CONTENTS,
                 PotionContents.DEFAULT).getColor();
         world.levelEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, color);

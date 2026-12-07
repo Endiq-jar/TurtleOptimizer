@@ -245,6 +245,7 @@ FQ_RENAMES = [
      r'net.minecraft.network.protocol.game.\1'),
     (r'net\.minecraft\.server\.network\.([A-Z]\w*)', r'net.minecraft.server.level.\1'),
     (r'net\.minecraft\.block\.([A-Z]\w*)', r'net.minecraft.world.level.block.\1'),
+    (r'net\.minecraft\.util\.math\.Mth', 'net.minecraft.util.Mth'),
     (r'net\.minecraft\.util\.math\.Vec3i', 'net.minecraft.core.Vec3i'),
     (r'net\.minecraft\.util\.math\.([A-Z]\w*)', r'net.minecraft.world.phys.\1'),
     (r'net\.minecraft\.util\.Hand', 'net.minecraft.world.InteractionHand'),

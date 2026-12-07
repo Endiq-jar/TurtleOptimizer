@@ -294,8 +294,8 @@ public final class ClientCrystalManager {
      * occupies the two blocks above it. Predicted crystals are ignored.
      */
     public static boolean isSpawnPositionClear(ClientLevel world, BlockPos base) {
-        BlockPos up = base.up();
-        if (!GhostWorld.serverState(world, up).isEmptyBlock()) {
+        BlockPos up = base.above();
+        if (!GhostWorld.serverState(world, up).isAir()) {
             return false;
         }
         AABB box = new AABB(up.getX(), up.getY(), up.getZ(),

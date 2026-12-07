@@ -19,13 +19,18 @@ import net.minecraft.world.level.Level;
  */
 public class ClientCrystalEntity extends EndCrystal {
 
+    /** 26.2 has no static EntityType constants; the type is resolved from the registry once. */
+    private static final EntityType<?> CRYSTAL_TYPE =
+            net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(
+                    net.minecraft.resources.Identifier.withDefaultNamespace("end_crystal"));
+
     private final BlockPos basePos;
 
     public ClientCrystalEntity(Level world, double x, double y, double z, BlockPos basePos) {
-        super(EntityType.END_CRYSTAL, world);
-        this.basePos = basePos.toImmutable();
+        super(CRYSTAL_TYPE, world);
+        this.basePos = basePos.immutable();
         this.setShowBottom(false);
-        this.setPosition(x, y, z);
+        this.setPos(x, y, z);
     }
 
     /** The obsidian or bedrock block the crystal floats above. */
@@ -39,7 +44,7 @@ public class ClientCrystalEntity extends EndCrystal {
      */
     @Override
     public void tick() {
-        this.endCrystalAge++;
+        this.time++;
     }
 
     /**
@@ -48,7 +53,7 @@ public class ClientCrystalEntity extends EndCrystal {
      * lookups stay behind.
      */
     public void removeFromWorld(Level world) {
-        if (world instanceof net.minecraft.client.level.ClientLevel clientLevel
+        if (world instanceof net.minecraft.client.multiplayer.ClientLevel clientLevel
                 && clientLevel.getEntity(this.getId()) == this) {
             clientLevel.removeEntity(this.getId(), Entity.RemovalReason.DISCARDED);
         } else {
