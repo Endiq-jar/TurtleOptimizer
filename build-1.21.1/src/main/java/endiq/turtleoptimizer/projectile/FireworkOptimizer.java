@@ -60,7 +60,7 @@ public final class FireworkOptimizer {
         }
         // The exact vanilla construction, so the rocket's flight, boost and lifetime are the real ones.
         FireworkRocketEntity rocket = new FireworkRocketEntity(world, stack.copy(), player);
-        world.addEntity(rocket.getId(), rocket);
+        world.addEntity(rocket);
         LOCAL_ROCKETS.add(rocket);
         OptimizerConfig.debug("spawned the elytra rocket locally");
     }

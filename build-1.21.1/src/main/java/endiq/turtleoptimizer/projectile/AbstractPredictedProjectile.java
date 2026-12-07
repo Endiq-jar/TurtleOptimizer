@@ -60,7 +60,7 @@ public abstract class AbstractPredictedProjectile extends ProjectileEntity {
      * has to. Predictions track nothing in the data tracker.
      */
     @Override
-    protected void initDataTracker() {
+    protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder) {
     }
 
     /** Predictions never need to round-trip through NBT. */
@@ -77,7 +77,8 @@ public abstract class AbstractPredictedProjectile extends ProjectileEntity {
      * plain spawn packet built from this entity's own state.
      */
     @Override
-    public net.minecraft.network.Packet<?> createSpawnPacket(net.minecraft.server.network.EntityTrackerEntry tracker) {
+    public net.minecraft.network.packet.Packet<?> createSpawnPacket(
+            net.minecraft.server.network.EntityTrackerEntry tracker) {
         return new net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket(this, tracker);
     }
 
@@ -100,7 +101,7 @@ public abstract class AbstractPredictedProjectile extends ProjectileEntity {
         }
         this.setVelocity(velocity);
 
-        if (nextY < this.world.getBottomY() - 16) {
+        if (nextY < this.getWorld().getBottomY() - 16) {
             this.discard();
             return;
         }

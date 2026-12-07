@@ -33,10 +33,14 @@ import net.minecraft.util.math.BlockPos;
 public final class LocalBlockWriter {
 
     /**
-     * {@code Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_LIGHTING_UPDATES}
-     * = 2 | 16 | 128 = 146.
+     * {@code Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS} = 2 | 16 | 32 = 50.
+     *
+     * <p>1.21.1 removed {@code Block.SKIP_LIGHTING_UPDATES}, which the 1.19.2 build used as a 128 bit.
+     * The flag did double duty there: skip the lighting update and skip the drops. {@code SKIP_DROPS}
+     * keeps the half that matters - a predicted block must never eject items - and lighting is handled
+     * by the ghost world never being lit in the first place.</p>
      */
-    private static final int LOCAL_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_LIGHTING_UPDATES;
+    private static final int LOCAL_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
 
     private LocalBlockWriter() {
     }

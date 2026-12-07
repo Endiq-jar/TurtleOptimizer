@@ -30,7 +30,7 @@ public final class ProjectilePredictor {
         Vec3d movement = velocity;
         for (int step = 0; step < MAX_STEPS; step++) {
             Vec3d next = position.add(movement);
-            if (!world.isAir(new BlockPos(next))) {
+            if (!world.isAir(BlockPos.ofFloored(next))) {
                 // Report the face we would have crossed rather than the block centre.
                 return raycast(world, position, next);
             }
@@ -60,7 +60,9 @@ public final class ProjectilePredictor {
      * context, which is all a projectile needs for collision shapes.
      */
     private static Vec3d raycast(ClientWorld world, Vec3d from, Vec3d to) {
+        // 1.21.1 overloads RaycastContext with an Entity and with a ShapeContext, so passing a bare
+        // null is ambiguous. ShapeContext.absent() is the explicit "no entity" form.
         return world.raycast(new RaycastContext(from, to, RaycastContext.ShapeType.COLLIDER,
-                RaycastContext.FluidHandling.NONE, null)).getPos();
+                RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent())).getPos();
     }
 }

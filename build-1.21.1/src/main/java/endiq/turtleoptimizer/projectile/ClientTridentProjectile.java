@@ -59,7 +59,7 @@ public class ClientTridentProjectile extends TridentEntity {
         this.setPosition(nextX, nextY, nextZ);
         this.updateRotation();
 
-        if (nextY < this.world.getBottomY() - 16) {
+        if (nextY < this.getWorld().getBottomY() - 16) {
             this.discard();
         }
     }

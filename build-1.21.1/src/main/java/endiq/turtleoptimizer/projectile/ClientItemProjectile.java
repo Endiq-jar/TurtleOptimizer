@@ -40,7 +40,7 @@ public class ClientItemProjectile extends AbstractPredictedProjectile implements
     @Override
     public void tick() {
         super.tick();
-        if (this.landingPlayed || this.predictionAge < 2 || !(this.world instanceof ClientWorld clientWorld)) {
+        if (this.landingPlayed || this.predictionAge < 2 || !(this.getWorld() instanceof ClientWorld clientWorld)) {
             return;
         }
         // Pearls, bottles and potions all do their thing on the server the tick they stop flying. The
@@ -79,7 +79,7 @@ public class ClientItemProjectile extends AbstractPredictedProjectile implements
         }
         // Pearl: the same portal burst ClientPlayNetworkHandler plays when the server confirms it.
         for (int i = 0; i < 32; i++) {
-            this.world.addParticle(ParticleTypes.PORTAL,
+            this.getWorld().addParticle(ParticleTypes.PORTAL,
                     this.getX(), this.getY() + this.random.nextDouble() * 2.0D, this.getZ(),
                     this.random.nextGaussian(), 0.0D, this.random.nextGaussian());
         }
