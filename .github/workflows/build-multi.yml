@@ -1,0 +1,111 @@
+name: Build 1.21.1 - 26.2
+
+# Builds the mod for every supported version and uploads one jar per target.
+#
+# 1.21.1 and 26.2 need different toolchains: Java 21 + remapping Loom against 1.21.1, Java 25 +
+# non-remapping Loom against 26.2. The Java source is identical for both - it is copied out of
+# v1.21.1-26.2/src into each module before building, so there is exactly one copy of the code.
+#
+# The 1.19.2 build in build.yml is untouched and independent.
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'v1.21.1-26.2/**'
+      - 'build-1.21.1/**'
+      - 'build-26.2/**'
+      - '.github/workflows/build-multi.yml'
+  pull_request:
+    paths:
+      - 'v1.21.1-26.2/**'
+      - 'build-1.21.1/**'
+      - 'build-26.2/**'
+      - '.github/workflows/build-multi.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: 1.21.1
+            dir: build-1.21.1
+            java: '21'
+          - target: 26.2
+            dir: build-26.2
+            java: '25'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # The sources are shared; copy them into the module so both targets compile the same Java.
+      - name: Sync sources
+        run: |
+          rm -rf ${{ matrix.dir }}/src
+          cp -r v1.21.1-26.2/src ${{ matrix.dir }}/src
+          chmod +x ${{ matrix.dir }}/gradlew
+
+      - name: Build
+        working-directory: ${{ matrix.dir }}
+        run: |
+          set -o pipefail
+          ./gradlew build --no-daemon --stacktrace 2>&1 | tee build-output.txt
+
+      # Annotations are the only failure channel that reaches the API from the environment this repo is
+      # maintained from - logs, summaries and artifact zips all live on hosts outside its allowlist.
+      - name: Annotate errors
+        if: failure()
+        working-directory: ${{ matrix.dir }}
+        run: |
+          grep -E '\.java:[0-9]+: error:' build-output.txt | head -8 | while IFS= read -r line; do
+            echo "::error title=javac ${{ matrix.target }}::${line}"
+          done
+          grep -E 'Could not resolve|No matching variant|Unsupported class|What went wrong|Could not find' build-output.txt \
+            | head -6 | while IFS= read -r line; do
+            echo "::error title=gradle ${{ matrix.target }}::${line}"
+          done
+          exit 0
+
+      - name: Collect jar
+        if: success()
+        working-directory: ${{ matrix.dir }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          find build/libs -maxdepth 1 -type f -name '*.jar' \
+            ! -name '*-sources.jar' ! -name '*-dev.jar' -exec cp {} dist/ \;
+          ls -l dist
+          test -n "$(ls -A dist)"
+
+      - name: Upload artifact
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: turtleoptimizer-${{ matrix.target }}
+          path: ${{ matrix.dir }}/dist/*.jar
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log-${{ matrix.target }}
+          path: ${{ matrix.dir }}/build-output.txt
+          if-no-files-found: warn
+          retention-days: 7
