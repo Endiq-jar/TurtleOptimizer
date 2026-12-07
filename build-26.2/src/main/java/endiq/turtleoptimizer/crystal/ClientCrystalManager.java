@@ -121,7 +121,7 @@ public final class ClientCrystalManager {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.CRYSTAL) || player == null || target == null || target.isRemoved()) {
             return;
         }
-        if (!(target.level() instanceof ClientLevel clientWorld)) {
+        if (!(target.level() instanceof ClientLevel clientLevel)) {
             return;
         }
         if (target instanceof ClientCrystalEntity) {
@@ -130,7 +130,7 @@ public final class ClientCrystalManager {
             ClientCrystalEntity predicted = (ClientCrystalEntity) target;
             BlockPos base = predicted.getBasePos();
             CRYSTALS.remove(base);
-            predicted.removeFromWorld(clientWorld);
+            predicted.removeFromWorld(clientLevel);
             OptimizerConfig.debug("dropped predicted crystal at {}", base);
             return;
         }
@@ -139,12 +139,12 @@ public final class ClientCrystalManager {
         if (base != null) {
             ClientCrystalEntity predicted = CRYSTALS.remove(base);
             if (predicted != null) {
-                predicted.removeFromWorld(clientWorld);
+                predicted.removeFromWorld(clientLevel);
             }
         }
         Vec3 centre = target.position();
-        clientWorld.removeEntity(target.getId(), Entity.RemovalReason.KILLED);
-        playExplosion(clientWorld, centre);
+        clientLevel.removeEntity(target.getId(), Entity.RemovalReason.KILLED);
+        playExplosion(clientLevel, centre);
         OptimizerConfig.debug("predicted crystal break at {}", base);
     }
 

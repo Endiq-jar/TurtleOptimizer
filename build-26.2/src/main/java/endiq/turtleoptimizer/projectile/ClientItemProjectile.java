@@ -40,21 +40,21 @@ public class ClientItemProjectile extends AbstractPredictedProjectile implements
     @Override
     public void tick() {
         super.tick();
-        if (this.landingPlayed || this.predictionAge < 2 || !(this.level() instanceof ClientLevel clientWorld)) {
+        if (this.landingPlayed || this.predictionAge < 2 || !(this.level() instanceof ClientLevel clientLevel)) {
             return;
         }
         // Pearls, bottles and potions all do their thing on the server the tick they stop flying. The
         // prediction knows where that is, so the effect can be played on the exact tick it arrives there.
         if (this.getKind() == ProjectileKind.ENDER_PEARL) {
-            this.playLanding(clientWorld, ProjectilePredictor.predictPearlDestination(
-                    clientWorld, this.getOrigin(), this.getDeltaMovement()));
+            this.playLanding(clientLevel, ProjectilePredictor.predictPearlDestination(
+                    clientLevel, this.getOrigin(), this.getDeltaMovement()));
         } else if (this.getKind() == ProjectileKind.EXPERIENCE_BOTTLE) {
-            this.playLanding(clientWorld, ProjectilePredictor.predictLanding(
-                    clientWorld, this.getOrigin(), this.getDeltaMovement(), this.getKind()));
+            this.playLanding(clientLevel, ProjectilePredictor.predictLanding(
+                    clientLevel, this.getOrigin(), this.getDeltaMovement(), this.getKind()));
         } else if (this.getKind() == ProjectileKind.SPLASH_POTION
                 || this.getKind() == ProjectileKind.LINGERING_POTION) {
-            this.playLanding(clientWorld, ProjectilePredictor.predictLanding(
-                    clientWorld, this.getOrigin(), this.getDeltaMovement(), this.getKind()));
+            this.playLanding(clientLevel, ProjectilePredictor.predictLanding(
+                    clientLevel, this.getOrigin(), this.getDeltaMovement(), this.getKind()));
         }
     }
 
@@ -63,18 +63,18 @@ public class ClientItemProjectile extends AbstractPredictedProjectile implements
      *
      * @param landing where the flight ends, or {@code null} when the prediction hit nothing
      */
-    private void playLanding(ClientLevel clientWorld, Vec3 landing) {
+    private void playLanding(ClientLevel clientLevel, Vec3 landing) {
         if (landing == null || this.squaredDistanceTo(landing) > 1.0D) {
             return;
         }
         this.landingPlayed = true;
         if (this.getKind() == ProjectileKind.EXPERIENCE_BOTTLE) {
-            XpBottleOptimizer.playLanding(clientWorld, landing);
+            XpBottleOptimizer.playLanding(clientLevel, landing);
             return;
         }
         if (this.getKind() == ProjectileKind.SPLASH_POTION
                 || this.getKind() == ProjectileKind.LINGERING_POTION) {
-            PotionOptimizer.playSplash(clientWorld, landing, this.stack);
+            PotionOptimizer.playSplash(clientLevel, landing, this.stack);
             return;
         }
         // Pearl: the same portal burst ClientPacketListener plays when the server confirms it.

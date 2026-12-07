@@ -163,7 +163,6 @@ RENAMES = [
     (r'\bDataTracker\b', 'SynchedEntityData'),
     (r'\bRaycastContext\b', 'ClipContext'),
     (r'\bShapeContext\b', 'CollisionContext'),
-    (r'\bProperties\b', 'BlockStateProperties'),
     # members
     (r'\bisClient\b', 'isClientSide'),
     (r'\bgetEntityById\b', 'getEntity'),
@@ -204,7 +203,7 @@ RENAMES = [
     (r'\bgetDefaultStack\(\)', 'getDefaultInstance()'),
     (r'\bgetMaxCount\(\)', 'getMaxStackSize()'),
     (r'\bconsumeClick\(\)', 'consumeClick()'),
-    (r'\bcurrentScreen\b', 'screen'),
+    (r'\bclientWorld\b', 'clientLevel'),
     (r'\binteractionManager\b', 'gameMode'),
     (r'\bparticleManager\b', 'particleEngine'),
     (r'\bgetInstance\(\)', 'getInstance()'),
@@ -312,14 +311,28 @@ def translate(path):
     return False
 
 
+# Files that are already written in 26.2 terms (no Minecraft API), or that were
+# hand-written for 26.2 and would only be damaged by a mechanical pass.
+NATIVE = {
+    'OptimizerConfig.java', 'Aggression.java', 'OptimizerFeature.java',
+    'TurtleOptimizer.java', 'OptimizerScreen.java', 'ParticleEngineMixin.java',
+    'RenderOptimizer.java',
+}
+
+
 def main():
     changed = 0
+    skipped = 0
     for dp, _, fs in os.walk(ROOT):
         for f in fs:
-            if f.endswith('.java'):
-                if translate(os.path.join(dp, f)):
-                    changed += 1
-    print('translated %d files' % changed)
+            if not f.endswith('.java'):
+                continue
+            if f in NATIVE:
+                skipped += 1
+                continue
+            if translate(os.path.join(dp, f)):
+                changed += 1
+    print('translated %d files, skipped %d native' % (changed, skipped))
 
 
 if __name__ == '__main__':

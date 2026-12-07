@@ -68,7 +68,7 @@ public final class ProjectileManager {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.PROJECTILE) || player == null || kind == null || velocity == null) {
             return;
         }
-        ClientLevel world = player.clientWorld;
+        ClientLevel world = player.clientLevel;
         if (world == null || PREDICTIONS.size() >= Aggression.maxLiveProjectiles()) {
             return;
         }

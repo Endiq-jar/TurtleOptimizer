@@ -44,7 +44,7 @@ public final class HitOptimizer {
             return null;
         }
         Minecraft client = Minecraft.getInstance();
-        if (client.gameMode == null || player.clientWorld == null) {
+        if (client.gameMode == null || player.clientLevel == null) {
             return null;
         }
         // 1.21.1 deleted getReachDistance/hasExtendedReach from the interaction manager: reach is an

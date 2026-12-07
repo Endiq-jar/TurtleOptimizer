@@ -56,7 +56,7 @@ public final class BedOptimizer {
      * swallowed rather than replayed.
      */
     private static void explode(ClientLevel world, BlockPos pos, BlockState state) {
-        Direction facing = state.get(BlockStateProperties.HORIZONTAL_FACING);
+        Direction facing = state.get(Properties.HORIZONTAL_FACING);
         BlockPos other = pos.offset(state.get(BedBlock.PART) == BedPart.HEAD
                 ? facing.getOpposite()
                 : facing);

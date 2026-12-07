@@ -52,8 +52,8 @@ public final class Optimizer {
         if (player == null || hit == null) {
             return;
         }
-        AnchorOptimizer.onUseBlock(player, player.clientWorld, hit, hand);
-        BedOptimizer.onUseBlock(player, player.clientWorld, hit.getBlockPos());
+        AnchorOptimizer.onUseBlock(player, player.clientLevel, hit, hand);
+        BedOptimizer.onUseBlock(player, player.clientLevel, hit.getBlockPos());
     }
 
     /**

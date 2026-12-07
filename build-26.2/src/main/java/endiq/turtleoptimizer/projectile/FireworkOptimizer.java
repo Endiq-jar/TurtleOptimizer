@@ -54,7 +54,7 @@ public final class FireworkOptimizer {
         if (!stack.isOf(Items.FIREWORK_ROCKET) || !player.isFallFlying()) {
             return;
         }
-        ClientLevel world = player.clientWorld;
+        ClientLevel world = player.clientLevel;
         if (world == null) {
             return;
         }

@@ -153,7 +153,7 @@ public final class TotemOptimizer {
      */
     private static void playEffects(LocalPlayer player) {
         Minecraft client = Minecraft.getInstance();
-        ClientLevel world = player.clientWorld;
+        ClientLevel world = player.clientLevel;
         if (world == null) {
             return;
         }
