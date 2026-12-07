@@ -139,6 +139,7 @@ RENAMES = [
     (r'\bBox\b', 'AABB'),
     (r'\bMathHelper\b', 'Mth'),
     (r'\bNbtCompound\b', 'CompoundTag'),
+    (r'\bRandom\b', 'RandomSource'),
     (r'\bParticleEffect\b', 'ParticleOptions'),
     (r'\bParticleTextureSheet\b', 'ParticleRenderType'),
     (r'\bItemUsageContext\b', 'UseOnContext'),
@@ -161,6 +162,7 @@ RENAMES = [
     (r'\bEntityTrackerEntry\b', 'ServerEntity'),
     (r'\bDataTracker\b', 'SynchedEntityData'),
     (r'\bRaycastContext\b', 'ClipContext'),
+    (r'\bShapeContext\b', 'CollisionContext'),
     (r'\bProperties\b', 'BlockStateProperties'),
     # members
     (r'\bisClient\b', 'isClientSide'),
@@ -228,6 +230,32 @@ DROP_IMPORTS = {
 }
 
 
+
+# Fully-qualified package rewrites, applied after the identifier table.
+FQ_RENAMES = [
+    (r'net\.minecraft\.item\.([A-Z]\w*)', r'net.minecraft.world.item.\1'),
+    (r'net\.minecraft\.entity\.data\.([A-Z]\w*)', r'net.minecraft.network.syncher.\1'),
+    (r'net\.minecraft\.network\.packet\.s2c\.play\.([A-Z]\w*)',
+     r'net.minecraft.network.protocol.game.\1'),
+    (r'net\.minecraft\.network\.packet\.([A-Z]\w*)', r'net.minecraft.network.protocol.\1'),
+    (r'net\.minecraft\.network\.listener\.([A-Z]\w*)',
+     r'net.minecraft.network.protocol.game.\1'),
+    (r'net\.minecraft\.server\.network\.([A-Z]\w*)', r'net.minecraft.server.level.\1'),
+    (r'net\.minecraft\.block\.([A-Z]\w*)', r'net.minecraft.world.level.block.\1'),
+    (r'net\.minecraft\.util\.math\.Vec3i', 'net.minecraft.core.Vec3i'),
+    (r'net\.minecraft\.util\.math\.([A-Z]\w*)', r'net.minecraft.world.phys.\1'),
+    (r'net\.minecraft\.util\.Hand', 'net.minecraft.world.InteractionHand'),
+    (r'net\.minecraft\.util\.([A-Z]\w*)', r'net.minecraft.util.\1'),
+    (r'net\.minecraft\.entity\.projectile\.arrow\.([A-Z]\w*)',
+     r'net.minecraft.world.entity.projectile.arrow.\1'),
+    (r'net\.minecraft\.entity\.projectile\.([A-Z]\w*)',
+     r'net.minecraft.world.entity.projectile.\1'),
+    (r'net\.minecraft\.entity\.([A-Z]\w*)', r'net.minecraft.world.entity.\1'),
+    (r'net\.minecraft\.nbt\.([A-Z]\w*)', r'net.minecraft.nbt.\1'),
+    (r'net\.minecraft\.world\.phys\.shapes\.CollisionContext',
+     'net.minecraft.world.phys.shapes.CollisionContext'),
+]
+
 def rewrite_import(line):
     """Map a whole Yarn import path to its 26.2 path, or leave it alone."""
     m = re.match(r'import (?:static )?(net\.minecraft\.[\w.]+);', line)
@@ -270,6 +298,12 @@ def translate(path):
     # 3) identifiers. \b keeps these off dotted paths because a dot is not a word
     #    character, so "net.minecraft.Level" cannot be produced from a package name.
     for pat, rep in RENAMES:
+        src = re.sub(pat, rep, src)
+
+    # 4) fully-qualified references with no import, e.g. "net.minecraft.item.ItemStack".
+    #    Step 3 could not touch these: a dot is a word boundary, so no identifier
+    #    pattern matches across a package path. Rewrite known package prefixes.
+    for pat, rep in FQ_RENAMES:
         src = re.sub(pat, rep, src)
 
     if src != orig:

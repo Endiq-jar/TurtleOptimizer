@@ -53,14 +53,14 @@ public abstract class AbstractPredictedProjectile extends Projectile {
      * The item this prediction is drawn with. Not marked {@code @Override}: {@code Projectile} does
      * not declare it, only {@code ItemSupplier} does, and only the item projectile implements that.
      */
-    public abstract net.minecraft.item.ItemStack getItem();
+    public abstract net.minecraft.world.item.ItemStack getItem();
 
     /**
      * {@code Projectile} never implements this, so every concrete projectile subclass in vanilla
      * has to. Predictions track nothing in the data tracker.
      */
     @Override
-    protected void initDataTracker(net.minecraft.entity.data.SynchedEntityData.Builder builder) {
+    protected void initDataTracker(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
     }
 
     /** Predictions never need to round-trip through NBT. */
@@ -77,9 +77,9 @@ public abstract class AbstractPredictedProjectile extends Projectile {
      * plain spawn packet built from this entity's own state.
      */
     @Override
-    public net.minecraft.network.packet.Packet<net.minecraft.network.listener.ClientGamePacketListener> createSpawnPacket(
-            net.minecraft.server.network.ServerEntity tracker) {
-        return new net.minecraft.network.packet.s2c.play.ClientboundAddEntityPacket(this, tracker);
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> createSpawnPacket(
+            net.minecraft.server.level.ServerEntity tracker) {
+        return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(this, tracker);
     }
 
     @Override

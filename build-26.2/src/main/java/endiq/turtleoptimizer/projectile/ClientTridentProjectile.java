@@ -18,7 +18,7 @@ public class ClientTridentProjectile extends ThrownTrident {
 
     public ClientTridentProjectile(ProjectileKind kind, Level world, Vec3 position, Vec3 velocity,
                                    ItemStack stack) {
-        super(net.minecraft.entity.EntityType.TRIDENT, world);
+        super(net.minecraft.world.entity.EntityType.TRIDENT, world);
         this.kind = kind;
         this.stack = stack == null ? ItemStack.EMPTY : stack;
         this.setPosition(position.x, position.y, position.z);

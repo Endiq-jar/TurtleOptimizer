@@ -60,9 +60,9 @@ public final class ProjectilePredictor {
      * context, which is all a projectile needs for collision shapes.
      */
     private static Vec3 raycast(ClientLevel world, Vec3 from, Vec3 to) {
-        // 1.21.1 overloads ClipContext with an Entity and with a ShapeContext, so passing a bare
-        // null is ambiguous. ShapeContext.absent() is the explicit "no entity" form.
+        // 1.21.1 overloads ClipContext with an Entity and with a CollisionContext, so passing a bare
+        // null is ambiguous. CollisionContext.absent() is the explicit "no entity" form.
         return world.raycast(new ClipContext(from, to, ClipContext.ShapeType.COLLIDER,
-                ClipContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent())).position();
+                ClipContext.FluidHandling.NONE, net.minecraft.world.level.block.CollisionContext.absent())).position();
     }
 }

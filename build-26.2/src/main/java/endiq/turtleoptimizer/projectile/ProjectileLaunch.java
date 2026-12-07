@@ -23,7 +23,7 @@ public final class ProjectileLaunch {
      * The server's own randomness is not shared with the client, so the small divergence cone cannot
      * be reproduced exactly. At 0.017 blocks per axis it is far below what you can see.
      */
-    private static final Random JITTER = Random.create();
+    private static final RandomSource JITTER = RandomSource.create();
 
     private ProjectileLaunch() {
     }

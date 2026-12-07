@@ -23,10 +23,10 @@ public class ClientArrowProjectile extends Arrow {
         this.kind = kind;
         this.setDeltaMovement(velocity);
         // Arrows are drawn along their pitch/yaw, set them the same way the server does on spawn.
-        this.setYRot((float) (net.minecraft.util.math.Mth.atan2(velocity.x, velocity.z)
+        this.setYRot((float) (net.minecraft.world.phys.Mth.atan2(velocity.x, velocity.z)
                 * 180.0F / (float) Math.PI));
         double horizontal = velocity.horizontalLength();
-        this.setXRot((float) (net.minecraft.util.math.Mth.atan2(velocity.y, horizontal)
+        this.setXRot((float) (net.minecraft.world.phys.Mth.atan2(velocity.y, horizontal)
                 * 180.0F / (float) Math.PI));
         this.yRotO = this.getYRot();
         this.xRotO = this.getXRot();
