@@ -46,7 +46,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
             return hitResult;
         }
         BlockPos origin = hitResult.getBlockPos();
-        BlockPos logical = endiq.turtleoptimizer.world.GhostWorld.logicalPos(player.clientLevel, origin);
+        BlockPos logical = endiq.turtleoptimizer.world.GhostWorld.logicalPos(player.level(), origin);
         if (logical.equals(origin)) {
             return hitResult;
         }

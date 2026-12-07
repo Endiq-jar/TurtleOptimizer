@@ -37,7 +37,7 @@ public final class ConsumableOptimizer {
         if (stack.isEmpty() || !stack.contains(net.minecraft.component.DataComponents.FOOD)) {
             return;
         }
-        ClientLevel world = player.clientLevel;
+        ClientLevel world = player.level();
         if (world == null) {
             return;
         }

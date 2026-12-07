@@ -63,8 +63,8 @@ public final class Optimizer {
         if (player == null || hit == null) {
             return;
         }
-        AnchorOptimizer.onUseBlock(player, player.clientLevel, hit, hand);
-        BedOptimizer.onUseBlock(player, player.clientLevel, hit.getBlockPos());
+        AnchorOptimizer.onUseBlock(player, player.level(), hit, hand);
+        BedOptimizer.onUseBlock(player, player.level(), hit.getBlockPos());
     }
 
     /**
@@ -72,7 +72,7 @@ public final class Optimizer {
      * stand-in crystal so the placement is visible immediately.
      */
     public static void onCrystalItemUsed(UseOnContext context) {
-        if (context == null || context.level() == null || !context.level().isClientSide()) {
+        if (context == null || context.getLevel() == null || !context.getLevel().isClientSide()) {
             return;
         }
         Minecraft client = Minecraft.getInstance();
@@ -122,7 +122,7 @@ public final class Optimizer {
         if (!client.isSameThread()) {
             return false;
         }
-        Vec3 centre = packet.getPosition();
+        Vec3 centre = packet.center();
         if (!ClientCrystalManager.isExpectedExplosion(centre)) {
             return false;
         }
@@ -131,8 +131,9 @@ public final class Optimizer {
         if (world == null || player == null) {
             return true;
         }
-        player.setDeltaMovement(player.getDeltaMovement().add(
-                packet.getPlayerVelocityX(), packet.getPlayerVelocityY(), packet.getPlayerVelocityZ()));
+        // 26.2 exposes the knockback as an Optional<Vec3>: a knockback-less explosion is legal.
+        packet.playerKnockback().ifPresent(knockback ->
+                player.setDeltaMovement(player.getDeltaMovement().add(knockback)));
 
         // Remove the destroyed blocks, but cheaply.
         //
@@ -145,7 +146,7 @@ public final class Optimizer {
         // "re-render the section" flag and deliberately does not ask for lighting or neighbour updates.
         // Those were the expensive parts, and they are redundant: the server sends the same blocks again
         // as an ordinary delta chunk update, and that path fixes up lighting at the normal cost.
-        for (BlockPos pos : packet.getAffectedBlocks()) {
+        for (BlockPos pos : packet.destroyedBlocks()) {
             LocalBlockWriter.clear(world, pos);
         }
         return true;
