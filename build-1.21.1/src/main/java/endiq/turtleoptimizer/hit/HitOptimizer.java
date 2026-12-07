@@ -47,13 +47,15 @@ public final class HitOptimizer {
         if (client.interactionManager == null || player.clientWorld == null) {
             return null;
         }
-        double reach = client.interactionManager.getReachDistance();
+        // 1.21.1 deleted getReachDistance/hasExtendedReach from the interaction manager: reach is an
+        // attribute now, and the player exposes the resolved value directly.
+        double reach = player.getEntityInteractionRange();
         if (reach <= 0.0D) {
             return null;
         }
         // Same 3.0 block survival limit vanilla uses, so this can never extend reach.
-        boolean limited = !client.interactionManager.hasExtendedReach() && reach > 3.0D;
-        double effectiveReach = client.interactionManager.hasExtendedReach() ? 6.0D : reach;
+        boolean limited = reach > 3.0D;
+        double effectiveReach = reach;
 
         Vec3d camera = player.getCameraPosVec(tickDelta);
         Vec3d rotation = player.getRotationVec(1.0F);

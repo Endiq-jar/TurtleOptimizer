@@ -85,7 +85,7 @@ public final class ProjectileManager {
             default -> new ClientItemProjectile(kind, world, position, velocity, stack);
         };
         PREDICTIONS.put(prediction, System.currentTimeMillis() + Aggression.projectileLifetimeMillis());
-        world.addEntity(prediction.getId(), prediction);
+        world.addEntity(prediction);
         if (kind == ProjectileKind.ENDER_PEARL) {
             predictedPearlLanding = ProjectilePredictor.predictPearlDestination(world, position, velocity);
             OptimizerConfig.debug("predicted pearl landing at {}", predictedPearlLanding);

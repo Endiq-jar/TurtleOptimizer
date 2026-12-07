@@ -41,7 +41,7 @@ public final class PotionOptimizer {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.POTION) || world == null || pos == null) {
             return;
         }
-        BlockPos blockPos = new BlockPos(pos.x, pos.y, pos.z);
+        BlockPos blockPos = new BlockPos(net.minecraft.util.math.MathHelper.floor(pos.x), net.minecraft.util.math.MathHelper.floor(pos.y), net.minecraft.util.math.MathHelper.floor(pos.z));
         int color = stack.getOrDefault(net.minecraft.component.DataComponentTypes.POTION_CONTENTS,
                 PotionContentsComponent.DEFAULT).getColor();
         world.syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, color);

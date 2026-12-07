@@ -36,7 +36,7 @@ public abstract class ClientPlayNetworkHandlerMixin {
         if (client.world == null) {
             return;
         }
-        Entity entity = client.world.getEntityById(packet.getId());
+        Entity entity = client.world.getEntityById(packet.getEntityId());
         if (entity != null) {
             ProjectileOptimizer.onServerProjectile(entity);
         }
