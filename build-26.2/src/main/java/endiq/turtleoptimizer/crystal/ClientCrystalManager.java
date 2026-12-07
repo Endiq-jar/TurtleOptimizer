@@ -264,7 +264,7 @@ public final class ClientCrystalManager {
 
     /** Called when the client disconnects or the world changes. */
     public static void reset() {
-        ClientLevel world = Minecraft.getInstance().world;
+        ClientLevel world = Minecraft.getInstance().level;
         for (ClientCrystalEntity crystal : new ArrayList<>(CRYSTALS.values())) {
             crystal.removeFromWorld(world);
         }

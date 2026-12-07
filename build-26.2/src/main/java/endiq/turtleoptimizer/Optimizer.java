@@ -40,7 +40,7 @@ public final class Optimizer {
     /** Runs once per client tick. */
     public static void tick() {
         GhostWorld.tick();
-        ClientLevel world = Minecraft.getInstance().world;
+        ClientLevel world = Minecraft.getInstance().level;
         ClientCrystalManager.tick(world);
         ProjectileManager.tick(world);
         TotemOptimizer.tick();
@@ -66,7 +66,7 @@ public final class Optimizer {
         }
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
-        ClientLevel world = client.world;
+        ClientLevel world = client.level;
         if (player == null || world == null) {
             return;
         }
@@ -86,7 +86,7 @@ public final class Optimizer {
         if (packet == null || packet.getType() != EntityType.END_CRYSTAL) {
             return;
         }
-        ClientLevel world = Minecraft.getInstance().world;
+        ClientLevel world = Minecraft.getInstance().level;
         if (world == null) {
             return;
         }
@@ -115,7 +115,7 @@ public final class Optimizer {
         if (!ClientCrystalManager.isExpectedExplosion(centre)) {
             return false;
         }
-        ClientLevel world = client.world;
+        ClientLevel world = client.level;
         LocalPlayer player = client.player;
         if (world == null || player == null) {
             return true;
@@ -150,7 +150,7 @@ public final class Optimizer {
         if (pos == null) {
             return;
         }
-        ClientCrystalManager.onBlockUpdate(Minecraft.getInstance().world, pos);
+        ClientCrystalManager.onBlockUpdate(Minecraft.getInstance().level, pos);
     }
 
     /**
@@ -158,7 +158,7 @@ public final class Optimizer {
      * rejected throw cannot leave a ghost flying forever.
      */
     public static void onEntityDestroyed(int entityId) {
-        ClientLevel world = Minecraft.getInstance().world;
+        ClientLevel world = Minecraft.getInstance().level;
         if (world == null) {
             return;
         }

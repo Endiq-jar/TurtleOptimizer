@@ -33,10 +33,10 @@ public abstract class ClientPlayNetworkHandlerMixin {
             return;
         }
         Minecraft client = Minecraft.getInstance();
-        if (client.world == null) {
+        if (client.level == null) {
             return;
         }
-        Entity entity = client.world.getEntity(packet.getId());
+        Entity entity = client.level.getEntity(packet.getId());
         if (entity != null) {
             ProjectileOptimizer.onServerProjectile(entity);
         }
@@ -65,10 +65,10 @@ public abstract class ClientPlayNetworkHandlerMixin {
             return;
         }
         Minecraft client = Minecraft.getInstance();
-        if (client.world == null) {
+        if (client.level == null) {
             return;
         }
-        Entity entity = packet.getEntity(client.world);
+        Entity entity = packet.getEntity(client.level);
         if (TotemOptimizer.handleServerTotemStatus(entity, packet.getStatus())) {
             ci.cancel();
         }

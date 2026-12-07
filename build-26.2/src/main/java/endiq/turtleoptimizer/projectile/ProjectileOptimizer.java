@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 
 import endiq.turtleoptimizer.OptimizerConfig;
 import endiq.turtleoptimizer.OptimizerFeature;
@@ -81,8 +81,8 @@ public final class ProjectileOptimizer {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.PROJECTILE) || player == null || stack == null || stack.isEmpty()) {
             return;
         }
-        UseAnim action = stack.getUseAnimation();
-        if (action == UseAnim.BOW) {
+        ItemUseAnimation action = stack.getUseAnimation();
+        if (action == ItemUseAnimation.BOW) {
             int used = stack.getUseDuration(player) - remainingUseTicks;
             float progress = ProjectileLaunch.pullProgress(used);
             if (progress < MIN_BOW_PROGRESS) {
@@ -101,7 +101,7 @@ public final class ProjectileOptimizer {
                     ProjectileManager.arrowStack(player), progress >= 1.0F);
             return;
         }
-        if (action == UseAnim.SPEAR && stack.getItem() instanceof TridentItem) {
+        if (action == ItemUseAnimation.SPEAR && stack.getItem() instanceof TridentItem) {
             int used = stack.getUseDuration(player) - remainingUseTicks;
             if (used < MIN_TRIDENT_CHARGE) {
                 return;

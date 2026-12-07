@@ -48,7 +48,7 @@ public class ClientCrystalEntity extends EndCrystal {
      * lookups stay behind.
      */
     public void removeFromWorld(Level world) {
-        if (world instanceof net.minecraft.client.world.ClientLevel clientLevel
+        if (world instanceof net.minecraft.client.level.ClientLevel clientLevel
                 && clientLevel.getEntity(this.getId()) == this) {
             clientLevel.removeEntity(this.getId(), Entity.RemovalReason.DISCARDED);
         } else {

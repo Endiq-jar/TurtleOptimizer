@@ -94,7 +94,7 @@ public final class GhostWorld {
 
     /** Called every client tick: drops predictions the server never confirmed. */
     public static void tick() {
-        ClientLevel world = Minecraft.getInstance().world;
+        ClientLevel world = Minecraft.getInstance().level;
         syncWorld(world);
         if (world == null || ENTRIES.isEmpty()) {
             return;

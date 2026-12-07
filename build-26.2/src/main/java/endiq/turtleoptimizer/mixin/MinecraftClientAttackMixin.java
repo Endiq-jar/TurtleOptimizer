@@ -41,7 +41,7 @@ public abstract class MinecraftClientAttackMixin {
     private void turtle$beforeAttack(CallbackInfoReturnable<Boolean> cir) {
         Minecraft client = (Minecraft) (Object) this;
         LocalPlayer player = client.player;
-        if (player == null || client.world == null) {
+        if (player == null || client.level == null) {
             return;
         }
         // Re-pick what the player is looking at right now, before vanilla reads crosshairTarget.

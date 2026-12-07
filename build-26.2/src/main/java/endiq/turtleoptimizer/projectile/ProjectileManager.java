@@ -203,7 +203,7 @@ public final class ProjectileManager {
 
     /** The client instance, kept out of call sites for readability. */
     public static ClientLevel world() {
-        return Minecraft.getInstance().world;
+        return Minecraft.getInstance().level;
     }
 
     private static ProjectileKind kindOf(Entity prediction) {
