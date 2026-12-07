@@ -13,7 +13,10 @@ plugins {
 // the whole mod.
 
 
-archivesBaseName = "turtleoptimizer-26.2"
+// Gradle 9 removed the archivesBaseName project property; the name now lives on the base extension.
+base {
+	archivesName = "turtleoptimizer-26.2"
+}
 version = project.mod_version
 group = project.maven_group
 
