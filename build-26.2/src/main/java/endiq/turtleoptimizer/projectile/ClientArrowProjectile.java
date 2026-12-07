@@ -58,7 +58,7 @@ public class ClientArrowProjectile extends Arrow {
         double nextY = this.getY() + velocity.y;
         double nextZ = this.getZ() + velocity.z;
 
-        velocity = velocity.multiply(this.kind.drag());
+        velocity = velocity.multiply(this.kind.drag(), this.kind.drag(), this.kind.drag());
         if (!this.isNoGravity()) {
             velocity = new Vec3(velocity.x, velocity.y - this.kind.gravity(), velocity.z);
         }

@@ -141,16 +141,16 @@ public final class ProjectileOptimizer {
      * enchanted", which is the safe direction: it suppresses a prediction rather than inventing one.
      */
     private static boolean hasEnchantment(LocalPlayer player, String id, ItemStack stack) {
-        net.minecraft.registry.DynamicRegistryManager registries = player.level().getRegistryManager();
+        net.minecraft.core.RegistryAccess registries = player.level().registryAccess();
         if (registries == null) {
             return false;
         }
-        var registry = registries.get(net.minecraft.registry.RegistryKeys.ENCHANTMENT);
+        var registry = registries.get(net.minecraft.core.registries.Registries.ENCHANTMENT);
         if (registry == null) {
             return false;
         }
-        return registry.getEntry(net.minecraft.registry.RegistryKey.of(
-                        net.minecraft.registry.RegistryKeys.ENCHANTMENT, net.minecraft.util.Identifier.ofVanilla(id)))
+        return registry.getEntry(net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.core.registries.Registries.ENCHANTMENT, net.minecraft.resources.Identifier.withDefaultNamespace(id)))
                 .map(entry -> EnchantmentHelper.getLevel(entry, stack) > 0)
                 .orElse(false);
     }
