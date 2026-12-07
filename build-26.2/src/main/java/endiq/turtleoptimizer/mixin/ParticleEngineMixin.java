@@ -22,8 +22,8 @@ import endiq.turtleoptimizer.render.RenderOptimizer;
 /**
  * Drops decorative particles before they are ever allocated, and bounds the decorative tail.
  *
- * <p>26.4 names: {@code ParticleManager} is {@code ParticleEngine}, {@code ParticleEffect} is
- * {@code ParticleOptions}, {@code ParticleTextureSheet} is {@code ParticleRenderType}. The
+ * <p>26.4 names: {@code ParticleEngine} is {@code ParticleEngine}, {@code ParticleOptions} is
+ * {@code ParticleOptions}, {@code ParticleRenderType} is {@code ParticleRenderType}. The
  * {@code particles} field and {@code createParticle} both survive under the same names, which is why
  * this is the one piece of the 1.19.2 mod that ports without a redesign.</p>
  *

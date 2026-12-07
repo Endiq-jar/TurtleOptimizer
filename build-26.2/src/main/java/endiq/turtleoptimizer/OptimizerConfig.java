@@ -9,7 +9,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Properties;
+import java.util.BlockStateProperties;
 
 /**
  * Tiny dependency-free config.
@@ -22,7 +22,7 @@ public final class OptimizerConfig {
     public static final Logger LOGGER = LoggerFactory.getLogger("turtleoptimizer");
 
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("turtleoptimizer.properties");
-    private static final Properties VALUES = new Properties();
+    private static final BlockStateProperties VALUES = new BlockStateProperties();
 
     public static boolean anchorOptimizer = true;
     public static boolean crystalOptimizer = true;

@@ -12,7 +12,7 @@ import endiq.turtleoptimizer.gui.OptimizerScreen;
  * Mod entrypoint for 26.4.
  *
  * <p>26.4 renames: {@code KeyBinding} is {@code KeyMapping}, {@code KeyBindingHelper} is
- * {@code KeyMappingHelper}, {@code InputUtil} is {@code InputConstants}, {@code MinecraftClient} is
+ * {@code KeyMappingHelper}, {@code InputUtil} is {@code InputConstants}, {@code Minecraft} is
  * {@code Minecraft}. The construction call is byte-for-byte the same shape, which is why the build
  * config is the hard part of this port rather than the mod code.</p>
  */
