@@ -11,17 +11,7 @@ name: Build 1.21.1 - 26.2
 on:
   push:
     branches: ['**']
-    paths:
-      - 'v1.21.1-26.2/**'
-      - 'build-1.21.1/**'
-      - 'build-26.2/**'
-      - '.github/workflows/build-multi.yml'
   pull_request:
-    paths:
-      - 'v1.21.1-26.2/**'
-      - 'build-1.21.1/**'
-      - 'build-26.2/**'
-      - '.github/workflows/build-multi.yml'
   workflow_dispatch:
 
 jobs:
