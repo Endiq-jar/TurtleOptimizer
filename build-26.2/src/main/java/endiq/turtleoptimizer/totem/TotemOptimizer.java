@@ -61,7 +61,7 @@ public final class TotemOptimizer {
         if (player == null || health > 0.0F) {
             return;
         }
-        if (player.isDead() || !player.isAlive()) {
+        if (!player.isAlive()) {
             return;
         }
         int slot = findTotemSlot(player);
@@ -70,10 +70,10 @@ public final class TotemOptimizer {
         }
         // The server already consumed it (it sent the health packet that got us here), so mirror that
         // locally: drop the stack now instead of waiting for the inventory update.
-        ItemStack stack = player.getInventory().getStack(slot);
+        ItemStack stack = player.getInventory().getItem(slot);
         poppedStack = stack.copy();
         poppedStack.setCount(1);
-        stack.decrement(1);
+        stack.shrink(1);
         lastPopSlot = slot;
         playEffects(player);
         lastPopMillis = System.currentTimeMillis();
@@ -90,7 +90,7 @@ public final class TotemOptimizer {
      * particle burst and sound are dropped so the totem cannot appear to pop twice.
      */
     public static boolean handleServerTotemStatus(Entity entity, byte status) {
-        if (status != EntityEvent.USE_TOTEM_OF_UNDYING) {
+        if (status != net.minecraft.world.entity.EntityEvent.USE_TOTEM_OF_UNDYING) {
             return false;
         }
         if (!OptimizerConfig.isEnabled(OptimizerFeature.TOTEM)) {
@@ -140,7 +140,7 @@ public final class TotemOptimizer {
             return selected;
         }
         for (int slot = 0; slot < 9; slot++) {
-            if (player.getInventory().getStack(slot).isOf(Items.TOTEM_OF_UNDYING)) {
+            if (player.getInventory().getItem(slot).isOf(Items.TOTEM_OF_UNDYING)) {
                 return slot;
             }
         }

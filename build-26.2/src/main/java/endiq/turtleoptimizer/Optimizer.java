@@ -63,8 +63,12 @@ public final class Optimizer {
         if (player == null || hit == null) {
             return;
         }
-        AnchorOptimizer.onUseBlock(player, player.level(), hit, hand);
-        BedOptimizer.onUseBlock(player, player.level(), hit.getBlockPos());
+        // player.level() is declared as Level; these predictors need the client world.
+        if (!(player.level() instanceof ClientLevel clientWorld)) {
+            return;
+        }
+        AnchorOptimizer.onUseBlock(player, clientWorld, hit, hand);
+        BedOptimizer.onUseBlock(player, clientWorld, hit.getBlockPos());
     }
 
     /**

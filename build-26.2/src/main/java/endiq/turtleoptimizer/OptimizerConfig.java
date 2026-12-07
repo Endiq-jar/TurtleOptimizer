@@ -228,4 +228,10 @@ public final class OptimizerConfig {
         String raw = VALUES.getProperty(key);
         return raw == null ? fallback : Boolean.parseBoolean(raw.trim());
     }
+    public static void debug(String message, Object... args) {
+        if (debugLogging) {
+            LOGGER.info("[optimizer] " + message, args);
+        }
+    }
+
 }
