@@ -65,7 +65,12 @@ jobs:
           grep -E '\.java:[0-9]+: error:' build-output.txt | head -8 | while IFS= read -r line; do
             echo "::error title=javac ${{ matrix.target }}::${line}"
           done
-          grep -E 'Could not resolve|No matching variant|Unsupported class|What went wrong|Could not find' build-output.txt \
+          # The headline causes, plus the "What went wrong" block with its following lines, which is
+          # where Gradle puts the actual reason (repository unreachable, bad coordinate, bad JDK).
+          awk '/What went wrong/{f=1} f{print; n++} n>8{exit}' build-output.txt | head -8 | while IFS= read -r line; do
+            echo "::error title=why ${{ matrix.target }}::${line}"
+          done
+          grep -E 'Could not GET|Connection|timed out|PKIX|Received status code|No matching variant|Unsupported class' build-output.txt \
             | head -6 | while IFS= read -r line; do
             echo "::error title=gradle ${{ matrix.target }}::${line}"
           done
