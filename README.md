@@ -162,6 +162,14 @@ prediction mod can fix.
   landing burst and destination are shown locally, but the camera move arrives with the server.
 * Client side block breaking is already instant in vanilla, so it is not touched.
 
+## Other Minecraft versions
+
+1.19.2 is the complete build. Partial builds exist for **1.21.1** and **26.2** - they contain the CPvP
+particle optimizer, the settings screen and the keybind, but not the fourteen prediction optimizers yet.
+
+See **[VERSIONS.md](VERSIONS.md)** for which jar to download, where to get it from Actions, and exactly
+what each version contains.
+
 ## Building
 
 Locally, with JDK 17:
