@@ -83,7 +83,7 @@ public final class ProjectileOptimizer {
         }
         UseAction action = stack.getUseAction();
         if (action == UseAction.BOW) {
-            int used = stack.getMaxUseTime() - remainingUseTicks;
+            int used = stack.getMaxUseTime(player) - remainingUseTicks;
             float progress = ProjectileLaunch.pullProgress(used);
             if (progress < MIN_BOW_PROGRESS) {
                 return;
@@ -91,8 +91,8 @@ public final class ProjectileOptimizer {
             // Vanilla refuses to shoot without ammo unless the player is creative or the bow has
             // Infinity. Predicting an arrow there would be a guaranteed ghost.
             boolean infinite = player.getAbilities().creativeMode
-                    || EnchantmentHelper.getLevel(Enchantments.INFINITY, stack) > 0;
-            if (!infinite && player.getArrowType(stack).isEmpty()) {
+                    || hasEnchantment(player, "infinity", stack);
+            if (!infinite && player.getProjectileType(stack).isEmpty()) {
                 return;
             }
             ProjectileManager.predict(player, ProjectileKind.ARROW,
@@ -102,12 +102,12 @@ public final class ProjectileOptimizer {
             return;
         }
         if (action == UseAction.SPEAR && stack.getItem() instanceof TridentItem) {
-            int used = stack.getMaxUseTime() - remainingUseTicks;
+            int used = stack.getMaxUseTime(player) - remainingUseTicks;
             if (used < MIN_TRIDENT_CHARGE) {
                 return;
             }
             // A riptide trident launches the player instead of the trident, so there is nothing to throw.
-            if (EnchantmentHelper.getLevel(Enchantments.RIPTIDE, stack) > 0) {
+            if (hasEnchantment(player, "riptide", stack)) {
                 return;
             }
             ProjectileManager.predict(player, ProjectileKind.TRIDENT,
@@ -132,5 +132,26 @@ public final class ProjectileOptimizer {
         if (entity instanceof FireworkRocketEntity rocket) {
             FireworkOptimizer.adoptServerRocket(rocket);
         }
+    }
+
+    /**
+     * Enchantments stopped being constants in 1.21.1: they are registry entries now, and there is no
+     * {@code Enchantments.INFINITY} field to read. Look the entry up through the world's registry
+     * manager - the same route Fabric's own testmod uses - and treat a missing registry as "not
+     * enchanted", which is the safe direction: it suppresses a prediction rather than inventing one.
+     */
+    private static boolean hasEnchantment(ClientPlayerEntity player, String id, ItemStack stack) {
+        net.minecraft.registry.DynamicRegistryManager registries = player.getWorld().getRegistryManager();
+        if (registries == null) {
+            return false;
+        }
+        var registry = registries.get(net.minecraft.registry.RegistryKeys.ENCHANTMENT);
+        if (registry == null) {
+            return false;
+        }
+        return registry.getEntry(net.minecraft.registry.RegistryKey.of(
+                        net.minecraft.registry.RegistryKeys.ENCHANTMENT, net.minecraft.util.Identifier.ofVanilla(id)))
+                .map(entry -> EnchantmentHelper.getLevel(entry, stack) > 0)
+                .orElse(false);
     }
 }

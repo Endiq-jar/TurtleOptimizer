@@ -17,7 +17,9 @@ public class ClientArrowProjectile extends ArrowEntity {
     private int predictionAge;
 
     public ClientArrowProjectile(ProjectileKind kind, World world, Vec3d position, Vec3d velocity) {
-        super(world, position.x, position.y, position.z);
+        // 1.21.1 added two ItemStack arguments to this constructor (the weapon and the ammo stack).
+        // Neither affects flight, so they are the plain arrow item - the prediction is drawn, not fired.
+        super(world, position.x, position.y, position.z, new ItemStack(Items.ARROW), new ItemStack(Items.ARROW));
         this.kind = kind;
         this.setVelocity(velocity);
         // Arrows are drawn along their pitch/yaw, set them the same way the server does on spawn.
