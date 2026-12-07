@@ -2,7 +2,7 @@ package endiq.turtleoptimizer.potion;
 
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemStack;
-import net.minecraft.potion.PotionUtil;
+import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldEvents;
@@ -42,7 +42,8 @@ public final class PotionOptimizer {
             return;
         }
         BlockPos blockPos = new BlockPos(pos.x, pos.y, pos.z);
-        int color = PotionUtil.getColor(stack);
+        int color = stack.getOrDefault(net.minecraft.component.DataComponentTypes.POTION_CONTENTS,
+                PotionContentsComponent.DEFAULT).getColor();
         world.syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, color);
         OptimizerConfig.debug("potion splash at {} (color {})", blockPos, color);
     }

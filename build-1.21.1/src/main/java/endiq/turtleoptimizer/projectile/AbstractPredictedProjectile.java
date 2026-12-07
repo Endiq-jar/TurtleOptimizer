@@ -77,8 +77,8 @@ public abstract class AbstractPredictedProjectile extends ProjectileEntity {
      * plain spawn packet built from this entity's own state.
      */
     @Override
-    public net.minecraft.network.Packet<?> createSpawnPacket() {
-        return new net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket(this);
+    public net.minecraft.network.Packet<?> createSpawnPacket(net.minecraft.server.network.EntityTrackerEntry tracker) {
+        return new net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket(this, tracker);
     }
 
     @Override

@@ -83,14 +83,14 @@ public final class Optimizer {
 
     /** The server spawned an entity; fold it into an existing prediction if it is a crystal. */
     public static void onCrystalSpawnPacket(EntitySpawnS2CPacket packet) {
-        if (packet == null || packet.getEntityTypeId() != EntityType.END_CRYSTAL) {
+        if (packet == null || packet.getEntityType() != EntityType.END_CRYSTAL) {
             return;
         }
         ClientWorld world = MinecraftClient.getInstance().world;
         if (world == null) {
             return;
         }
-        Entity entity = world.getEntityById(packet.getId());
+        Entity entity = world.getEntityById(packet.getEntityId());
         if (entity instanceof EndCrystalEntity crystal && !(entity instanceof ClientCrystalEntity)) {
             ClientCrystalManager.adoptServerCrystal(crystal);
         }

@@ -81,7 +81,7 @@ public final class ClientCrystalManager {
 
         ClientCrystalEntity crystal = new ClientCrystalEntity(world, centre.x, centre.y + 0.5D, centre.z, base);
         CRYSTALS.put(base, crystal);
-        world.addEntity(crystal.getId(), crystal);
+        world.addEntity(crystal);
         OptimizerConfig.debug("predicted crystal at {}", base);
     }
 
@@ -90,7 +90,7 @@ public final class ClientCrystalManager {
      * invisible. If we already broke it, hide the late spawn.
      */
     public static void adoptServerCrystal(EndCrystalEntity serverCrystal) {
-        if (serverCrystal == null || !OptimizerConfig.isEnabled(OptimizerFeature.CRYSTAL) || serverCrystal.world.isClient == false) {
+        if (serverCrystal == null || !OptimizerConfig.isEnabled(OptimizerFeature.CRYSTAL) || serverCrystal.getWorld().isClient == false) {
             return;
         }
         BlockPos base = baseOf(serverCrystal.getX(), serverCrystal.getY(), serverCrystal.getZ());
@@ -103,7 +103,7 @@ public final class ClientCrystalManager {
         if (predicted != null) {
             // Keep the spin/float animation continuous across the swap.
             serverCrystal.endCrystalAge = predicted.endCrystalAge;
-            predicted.removeFromWorld((ClientWorld) serverCrystal.world);
+            predicted.discard();
             OptimizerConfig.debug("server crystal replaced the prediction at {}", base);
             return;
         }
@@ -121,7 +121,7 @@ public final class ClientCrystalManager {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.CRYSTAL) || player == null || target == null || target.isRemoved()) {
             return;
         }
-        if (!(target.world instanceof ClientWorld clientWorld)) {
+        if (!(target.getWorld() instanceof ClientWorld clientWorld)) {
             return;
         }
         if (target instanceof ClientCrystalEntity) {

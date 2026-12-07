@@ -1,7 +1,7 @@
 package endiq.turtleoptimizer.projectile;
 
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.potion.PotionUtil;
+import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.potion.Potions;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -38,7 +38,7 @@ public final class XpBottleOptimizer {
             return;
         }
         BlockPos blockPos = new BlockPos(pos.x, pos.y, pos.z);
-        world.syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, PotionUtil.getColor(Potions.WATER));
+        world.syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, PotionContentsComponent.getColor(Potions.WATER));
         OptimizerConfig.debug("xp bottle splash at {}", blockPos);
     }
 }

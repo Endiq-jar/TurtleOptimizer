@@ -34,7 +34,7 @@ public final class ConsumableOptimizer {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.CONSUMABLE) || player == null || stack == null) {
             return;
         }
-        if (stack.isEmpty() || !stack.getItem().isFood()) {
+        if (stack.isEmpty() || !stack.contains(net.minecraft.component.DataComponentTypes.FOOD)) {
             return;
         }
         ClientWorld world = player.clientWorld;
