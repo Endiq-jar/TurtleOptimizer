@@ -5,6 +5,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -28,6 +30,15 @@ import endiq.turtleoptimizer.world.LocalBlockWriter;
  * Central place every mixin reports to. Keeps the mixins tiny and the prediction logic in one place.
  */
 public final class Optimizer {
+
+    /**
+     * 26.2 removed the static {@code EntityType} constants, so the end crystal type is resolved from
+     * the entity registry by id. That returns the same singleton an entity's {@code getType()} returns,
+     * so the identity comparison in {@link #onCrystalSpawnPacket} still holds.
+     */
+    private static final EntityType<?> END_CRYSTAL =
+            BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("end_crystal"));
+
 
     private Optimizer() {
     }
@@ -83,7 +94,7 @@ public final class Optimizer {
 
     /** The server spawned an entity; fold it into an existing prediction if it is a crystal. */
     public static void onCrystalSpawnPacket(ClientboundAddEntityPacket packet) {
-        if (packet == null || packet.getType() != EntityType.END_CRYSTAL) {
+        if (packet == null || packet.getType() != END_CRYSTAL) {
             return;
         }
         ClientLevel world = Minecraft.getInstance().level;
@@ -108,10 +119,10 @@ public final class Optimizer {
         // NetworkThreadUtils re-runs the whole handler on the main thread, so this hook fires once on
         // the netty thread and once on the render thread. Only the main thread may touch the world.
         Minecraft client = Minecraft.getInstance();
-        if (!client.isOnThread()) {
+        if (!client.isSameThread()) {
             return false;
         }
-        Vec3 centre = new Vec3(packet.getX(), packet.getY(), packet.getZ());
+        Vec3 centre = packet.getPosition();
         if (!ClientCrystalManager.isExpectedExplosion(centre)) {
             return false;
         }
