@@ -64,7 +64,7 @@ public class ClientItemProjectile extends AbstractPredictedProjectile implements
      * @param landing where the flight ends, or {@code null} when the prediction hit nothing
      */
     private void playLanding(ClientLevel clientLevel, Vec3 landing) {
-        if (landing == null || this.squaredDistanceTo(landing) > 1.0D) {
+        if (landing == null || this.distanceToSqr(landing) > 1.0D) {
             return;
         }
         this.landingPlayed = true;

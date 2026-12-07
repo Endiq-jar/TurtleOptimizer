@@ -81,7 +81,7 @@ public final class FireworkOptimizer {
             if (local == serverRocket || local.isRemoved()) {
                 continue;
             }
-            double distance = local.squaredDistanceTo(serverRocket);
+            double distance = local.distanceToSqr(serverRocket);
             if (distance < bestDistance) {
                 bestDistance = distance;
                 best = local;
@@ -91,7 +91,7 @@ public final class FireworkOptimizer {
             return;
         }
         // Keep the rocket exactly where it is visually; the server's copy is authoritative from here.
-        serverRocket.setPosition(best.getX(), best.getY(), best.getZ());
+        serverRocket.setPos(best.getX(), best.getY(), best.getZ());
         serverRocket.setDeltaMovement(best.getDeltaMovement());
         LOCAL_ROCKETS.remove(best);
         best.discard();

@@ -36,7 +36,7 @@ public abstract class AbstractPredictedProjectile extends Projectile {
         this.origin = position;
         this.initialSpeed = velocity.length();
         this.createdMillis = System.currentTimeMillis();
-        this.setPosition(position.x, position.y, position.z);
+        this.setPos(position.x, position.y, position.z);
         this.setDeltaMovement(velocity);
         this.faceVelocity(velocity);
     }
@@ -105,7 +105,7 @@ public abstract class AbstractPredictedProjectile extends Projectile {
             this.discard();
             return;
         }
-        this.setPosition(nextX, nextY, nextZ);
+        this.setPos(nextX, nextY, nextZ);
         this.faceVelocity(velocity);
     }
 

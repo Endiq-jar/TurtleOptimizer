@@ -73,9 +73,9 @@ public final class HitOptimizer {
             return null;
         }
         if (blockHit != null) {
-            maxDistance = blockHit.position().squaredDistanceTo(camera);
+            maxDistance = blockHit.position().distanceToSqr(camera);
         }
-        double entityDistance = camera.squaredDistanceTo(entityHit.position());
+        double entityDistance = camera.distanceToSqr(entityHit.position());
         if (limited && entityDistance > 9.0D) {
             return null;
         }

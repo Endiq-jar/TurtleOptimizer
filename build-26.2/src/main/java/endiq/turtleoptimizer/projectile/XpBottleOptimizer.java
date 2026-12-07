@@ -31,7 +31,7 @@ public final class XpBottleOptimizer {
     /**
      * Play the bottle's splash where the prediction will land.
      *
-     * <p>Vanilla's client code path for {@code WorldEvents.SPLASH_POTION_SPLASHED} with the water colour
+     * <p>Vanilla's client code path for {@code LevelEvent.PARTICLES_SPELL_POTION_SPLASH} with the water colour
      * is exactly this call, so the result is indistinguishable from the server's own effect.</p>
      */
     public static void playLanding(ClientLevel world, Vec3 pos) {
@@ -39,7 +39,7 @@ public final class XpBottleOptimizer {
             return;
         }
         BlockPos blockPos = new BlockPos(Mth.floor(pos.x), Mth.floor(pos.y), Mth.floor(pos.z));
-        world.levelEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, PotionContents.getColor(Potions.WATER));
+        world.levelEvent(LevelEvent.PARTICLES_SPELL_POTION_SPLASH, blockPos, net.minecraft.world.item.alchemy.PotionContents.EMPTY.getColor());
         OptimizerConfig.debug("xp bottle splash at {}", blockPos);
     }
 }

@@ -62,7 +62,7 @@ public class ClientArrowProjectile extends Arrow {
             velocity = new Vec3(velocity.x, velocity.y - this.kind.gravity(), velocity.z);
         }
         this.setDeltaMovement(velocity);
-        this.setPosition(nextX, nextY, nextZ);
+        this.setPos(nextX, nextY, nextZ);
         this.updateRotation();
 
         if (nextY < this.level().getMinY() - 16) {

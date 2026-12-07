@@ -21,7 +21,7 @@ public class ClientTridentProjectile extends ThrownTrident {
         super(net.minecraft.world.entity.EntityType.TRIDENT, world);
         this.kind = kind;
         this.stack = stack == null ? ItemStack.EMPTY : stack;
-        this.setPosition(position.x, position.y, position.z);
+        this.setPos(position.x, position.y, position.z);
         this.setDeltaMovement(velocity);
         this.setYRot((float) (Mth.atan2(velocity.x, velocity.z) * 180.0F / (float) Math.PI));
         double horizontal = velocity.horizontalLength();
@@ -56,7 +56,7 @@ public class ClientTridentProjectile extends ThrownTrident {
             velocity = new Vec3(velocity.x, velocity.y - this.kind.gravity(), velocity.z);
         }
         this.setDeltaMovement(velocity);
-        this.setPosition(nextX, nextY, nextZ);
+        this.setPos(nextX, nextY, nextZ);
         this.updateRotation();
 
         if (nextY < this.level().getMinY() - 16) {

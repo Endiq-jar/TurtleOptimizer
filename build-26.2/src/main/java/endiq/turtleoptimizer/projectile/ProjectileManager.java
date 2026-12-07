@@ -68,7 +68,7 @@ public final class ProjectileManager {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.PROJECTILE) || player == null || kind == null || velocity == null) {
             return;
         }
-        ClientLevel world = player.clientLevel;
+        ClientLevel world = (ClientLevel) player.level();
         if (world == null || PREDICTIONS.size() >= Aggression.maxLiveProjectiles()) {
             return;
         }
@@ -77,7 +77,7 @@ public final class ProjectileManager {
             case ARROW, CROSSBOW_ARROW -> {
                 ClientArrowProjectile arrow = new ClientArrowProjectile(kind, world, position, velocity);
                 if (critical) {
-                    arrow.setCritical(true);
+                    arrow.setCritArrow(true);
                 }
                 yield arrow;
             }
@@ -109,7 +109,7 @@ public final class ProjectileManager {
             if (kindOf(prediction) == null || kindOf(prediction).type() != type) {
                 continue;
             }
-            double distance = prediction.squaredDistanceTo(serverProjectile);
+            double distance = prediction.distanceToSqr(serverProjectile);
             if (distance < bestDistance) {
                 bestDistance = distance;
                 best = prediction;
@@ -119,8 +119,8 @@ public final class ProjectileManager {
             return;
         }
         // Pull the real projectile onto the prediction so the swap is invisible instead of a snap back.
-        if (best.squaredDistanceTo(serverProjectile) > SNAP_THRESHOLD_SQ) {
-            serverProjectile.setPosition(best.getX(), best.getY(), best.getZ());
+        if (best.distanceToSqr(serverProjectile.position()) > SNAP_THRESHOLD_SQ) {
+            serverProjectile.setPos(best.getX(), best.getY(), best.getZ());
             serverProjectile.setDeltaMovement(best.getDeltaMovement());
         }
         PREDICTIONS.remove(best);
@@ -172,7 +172,7 @@ public final class ProjectileManager {
         for (Entity prediction : PREDICTIONS.keySet()) {
             ProjectileKind kind = kindOf(prediction);
             if (kind != null && kind.type() == type
-                    && prediction.squaredDistanceTo(serverProjectile) <= MATCH_DISTANCE_SQ) {
+                    && prediction.distanceToSqr(serverProjectile) <= MATCH_DISTANCE_SQ) {
                 matches.add(prediction);
             }
         }
@@ -192,8 +192,8 @@ public final class ProjectileManager {
 
     /** The arrow item to draw a predicted arrow with. */
     public static ItemStack arrowStack(LocalPlayer player) {
-        ItemStack main = player.getMainHandStack();
-        if (main.isOf(Items.ARROW) || main.isOf(Items.SPECTRAL_ARROW) || main.isOf(Items.TIPPED_ARROW)) {
+        ItemStack main = player.getMainHandItem();
+        if (main.getItem() == Items.ARROW || main.getItem() == Items.SPECTRAL_ARROW || main.getItem() == Items.TIPPED_ARROW) {
             ItemStack arrow = main.copy();
             arrow.setCount(1);
             return arrow;
