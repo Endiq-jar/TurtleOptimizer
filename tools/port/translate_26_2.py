@@ -24,7 +24,11 @@ IMPORTS = {
     'net.minecraft.world.RaycastContext': 'net.minecraft.world.level.ClipContext',
     'net.minecraft.world.WorldEvents': 'net.minecraft.world.level.block.LevelEvent',
     # blocks
+    'net.minecraft.block.Block': 'net.minecraft.world.level.block.Block',
     'net.minecraft.block.BlockState': 'net.minecraft.world.level.block.state.BlockState',
+    'net.minecraft.nbt.NbtCompound': 'net.minecraft.nbt.CompoundTag',
+    'net.minecraft.entity.data.DataTracker.Builder': 'net.minecraft.network.syncher.SynchedEntityData.Builder',
+    'net.minecraft.util.math.Vec3i': 'net.minecraft.core.Vec3i',
     'net.minecraft.block.Blocks': 'net.minecraft.world.level.block.Blocks',
     'net.minecraft.block.BedBlock': 'net.minecraft.world.level.block.BedBlock',
     'net.minecraft.block.RespawnAnchorBlock': 'net.minecraft.world.level.block.RespawnAnchorBlock',
@@ -133,6 +137,7 @@ RENAMES = [
     (r'\bVec3d\b', 'Vec3'),
     (r'\bBox\b', 'AABB'),
     (r'\bMathHelper\b', 'Mth'),
+    (r'\bNbtCompound\b', 'CompoundTag'),
     (r'\bParticleEffect\b', 'ParticleOptions'),
     (r'\bParticleTextureSheet\b', 'ParticleRenderType'),
     (r'\bItemUsageContext\b', 'UseOnContext'),
@@ -222,19 +227,47 @@ DROP_IMPORTS = {
 }
 
 
+def rewrite_import(line):
+    """Map a whole Yarn import path to its 26.2 path, or leave it alone."""
+    m = re.match(r'import (?:static )?(net\.minecraft\.[\w.]+);', line)
+    if not m:
+        return line
+    path = m.group(1)
+    # exact table hit first
+    if path in IMPORTS:
+        return 'import %s;\n' % IMPORTS[path]
+    # otherwise resolve the longest matching prefix, so sub-packages follow the parent
+    for yarn in sorted(IMPORTS, key=lambda k: -len(k)):
+        if path == yarn:
+            return 'import %s;\n' % IMPORTS[yarn]
+        if path.startswith(yarn + '.'):
+            return 'import %s.%s;\n' % (IMPORTS[yarn], path[len(yarn) + 1:])
+    return line
+
+
 def translate(path):
     src = open(path, encoding='utf-8').read()
     orig = src
 
-    # 1) imports first, longest path wins
-    for yarn, mj in sorted(IMPORTS.items(), key=lambda kv: -len(kv[0])):
-        src = src.replace('import %s;' % yarn, 'import %s;' % mj)
+    # 1) imports: resolve whole paths. Doing renames first would corrupt package
+    #    names, e.g. "net.minecraft.network.packet.s2c.play" contains "packet".
+    out = []
+    for line in src.splitlines(keepends=True):
+        if line.lstrip().startswith('import net.minecraft.'):
+            new = rewrite_import(line)
+            if new is None:
+                continue
+            out.append(new)
+        else:
+            out.append(line)
+    src = ''.join(out)
 
     # 2) drop Yarn-only imports
     for d in DROP_IMPORTS:
         src = src.replace('import %s;\n' % d, '')
 
-    # 3) identifiers
+    # 3) identifiers. \b keeps these off dotted paths because a dot is not a word
+    #    character, so "net.minecraft.Level" cannot be produced from a package name.
     for pat, rep in RENAMES:
         src = re.sub(pat, rep, src)
 

@@ -65,11 +65,11 @@ public abstract class AbstractPredictedProjectile extends Projectile {
 
     /** Predictions never need to round-trip through NBT. */
     @Override
-    protected void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound nbt) {
+    protected void readCustomDataFromNbt(net.minecraft.nbt.CompoundTag nbt) {
     }
 
     @Override
-    protected void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) {
+    protected void writeCustomDataToNbt(net.minecraft.nbt.CompoundTag nbt) {
     }
 
     /**
