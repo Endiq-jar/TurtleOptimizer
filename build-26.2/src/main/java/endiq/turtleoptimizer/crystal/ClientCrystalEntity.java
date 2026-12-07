@@ -20,14 +20,16 @@ import net.minecraft.world.level.Level;
 public class ClientCrystalEntity extends EndCrystal {
 
     /** 26.2 has no static EntityType constants; the type is resolved from the registry once. */
-    private static final EntityType<?> CRYSTAL_TYPE =
-            net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(
-                    net.minecraft.resources.Identifier.withDefaultNamespace("end_crystal"));
+    @SuppressWarnings("unchecked")
+    private static EntityType<? extends EndCrystal> crystalType() {
+        return (EntityType<? extends EndCrystal>) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .getValue(net.minecraft.resources.Identifier.withDefaultNamespace("end_crystal"));
+    }
 
     private final BlockPos basePos;
 
     public ClientCrystalEntity(Level world, double x, double y, double z, BlockPos basePos) {
-        super(CRYSTAL_TYPE, world);
+        super(crystalType(), world);
         this.basePos = basePos.immutable();
         this.setShowBottom(false);
         this.setPos(x, y, z);
