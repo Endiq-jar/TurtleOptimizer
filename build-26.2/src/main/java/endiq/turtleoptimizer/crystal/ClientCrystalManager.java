@@ -90,7 +90,7 @@ public final class ClientCrystalManager {
      * invisible. If we already broke it, hide the late spawn.
      */
     public static void adoptServerCrystal(EndCrystal serverCrystal) {
-        if (serverCrystal == null || !OptimizerConfig.isEnabled(OptimizerFeature.CRYSTAL) || serverCrystal.level().isClientSide == false) {
+        if (serverCrystal == null || !OptimizerConfig.isEnabled(OptimizerFeature.CRYSTAL) || !serverCrystal.level().isClientSide()) {
             return;
         }
         BlockPos base = baseOf(serverCrystal.getX(), serverCrystal.getY(), serverCrystal.getZ());
@@ -102,7 +102,7 @@ public final class ClientCrystalManager {
         ClientCrystalEntity predicted = CRYSTALS.remove(base);
         if (predicted != null) {
             // Keep the spin/float animation continuous across the swap.
-            serverCrystal.endCrystalAge = predicted.endCrystalAge;
+            serverCrystal.time = predicted.time;
             predicted.discard();
             OptimizerConfig.debug("server crystal replaced the prediction at {}", base);
             return;
@@ -165,9 +165,9 @@ public final class ClientCrystalManager {
         if (world == null || centre == null) {
             return;
         }
-        world.playSound(null, centre.x, centre.y, centre.z, SoundEvents.ENTITY_GENERIC_EXPLODE,
+        world.playSound(null, centre.x, centre.y, centre.z, SoundEvents.GENERIC_EXPLODE,
                 SoundSource.BLOCKS, 4.0F,
-                (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F);
+                (1.0F + (world.getRandom().nextFloat() - world.getRandom().nextFloat()) * 0.2F) * 0.7F);
         long now = System.currentTimeMillis();
         if (now - lastParticleMillis < Aggression.blastParticleIntervalMillis()) {
             return;
@@ -204,7 +204,7 @@ public final class ClientCrystalManager {
         Iterator<Map.Entry<Vec3, Long>> iterator = EXPECTED_EXPLOSIONS.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<Vec3, Long> entry = iterator.next();
-            if (entry.getKey().squaredDistanceTo(position) <= EXPLOSION_MATCH_RADIUS_SQ) {
+            if (entry.getKey().distanceToSqr(position) <= EXPLOSION_MATCH_RADIUS_SQ) {
                 iterator.remove();
                 OptimizerConfig.debug("swallowed the server explosion at {}", position);
                 return true;
@@ -286,7 +286,7 @@ public final class ClientCrystalManager {
 
     private static boolean isBase(ClientLevel world, BlockPos pos) {
         BlockState real = GhostWorld.serverState(world, pos);
-        return real.isOf(Blocks.OBSIDIAN) || real.isOf(Blocks.BEDROCK);
+        return real.is(Blocks.OBSIDIAN) || real.is(Blocks.BEDROCK);
     }
 
     /**
