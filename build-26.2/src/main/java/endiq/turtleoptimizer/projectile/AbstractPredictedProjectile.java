@@ -117,7 +117,7 @@ public abstract class AbstractPredictedProjectile extends Projectile {
     }
 
     private void faceVelocity(Vec3 velocity) {
-        double horizontal = velocity.horizontalLength();
+        double horizontal = velocity.horizontalDistance();
         float yaw = (float) (Mth.atan2(velocity.x, velocity.z) * 180.0F / (float) Math.PI);
         float pitch = (float) (Mth.atan2(velocity.y, horizontal) * 180.0F / (float) Math.PI);
         this.setYRot(yaw);

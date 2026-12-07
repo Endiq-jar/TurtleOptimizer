@@ -24,7 +24,7 @@ public class ClientTridentProjectile extends ThrownTrident {
         this.setPos(position.x, position.y, position.z);
         this.setDeltaMovement(velocity);
         this.setYRot((float) (Mth.atan2(velocity.x, velocity.z) * 180.0F / (float) Math.PI));
-        double horizontal = velocity.horizontalLength();
+        double horizontal = velocity.horizontalDistance();
         this.setXRot((float) (Mth.atan2(velocity.y, horizontal) * 180.0F / (float) Math.PI));
         this.yRotO = this.getYRot();
         this.xRotO = this.getXRot();

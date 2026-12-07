@@ -3,6 +3,7 @@ package endiq.turtleoptimizer.projectile;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.Level;
 
@@ -23,10 +24,10 @@ public class ClientArrowProjectile extends Arrow {
         this.kind = kind;
         this.setDeltaMovement(velocity);
         // Arrows are drawn along their pitch/yaw, set them the same way the server does on spawn.
-        this.setYRot((float) (net.minecraft.world.phys.Mth.atan2(velocity.x, velocity.z)
+        this.setYRot((float) (Mth.atan2(velocity.x, velocity.z)
                 * 180.0F / (float) Math.PI));
-        double horizontal = velocity.horizontalLength();
-        this.setXRot((float) (net.minecraft.world.phys.Mth.atan2(velocity.y, horizontal)
+        double horizontal = velocity.horizontalDistance();
+        this.setXRot((float) (Mth.atan2(velocity.y, horizontal)
                 * 180.0F / (float) Math.PI));
         this.yRotO = this.getYRot();
         this.xRotO = this.getXRot();
@@ -58,7 +59,7 @@ public class ClientArrowProjectile extends Arrow {
         double nextZ = this.getZ() + velocity.z;
 
         velocity = velocity.multiply(this.kind.drag());
-        if (!this.hasNoGravity()) {
+        if (!this.isNoGravity()) {
             velocity = new Vec3(velocity.x, velocity.y - this.kind.gravity(), velocity.z);
         }
         this.setDeltaMovement(velocity);

@@ -51,7 +51,7 @@ public final class FireworkOptimizer {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.FIREWORK) || player == null || stack == null) {
             return;
         }
-        if (!stack.isOf(Items.FIREWORK_ROCKET) || !player.isFallFlying()) {
+        if (!stack.is(Items.FIREWORK_ROCKET) || !player.isFallFlying()) {
             return;
         }
         ClientLevel world = player.clientLevel;
@@ -81,7 +81,7 @@ public final class FireworkOptimizer {
             if (local == serverRocket || local.isRemoved()) {
                 continue;
             }
-            double distance = local.distanceToSqr(serverRocket);
+            double distance = local.squaredDistanceTo(serverRocket);
             if (distance < bestDistance) {
                 bestDistance = distance;
                 best = local;
@@ -91,7 +91,7 @@ public final class FireworkOptimizer {
             return;
         }
         // Keep the rocket exactly where it is visually; the server's copy is authoritative from here.
-        serverRocket.setPos(best.getX(), best.getY(), best.getZ());
+        serverRocket.setPosition(best.getX(), best.getY(), best.getZ());
         serverRocket.setDeltaMovement(best.getDeltaMovement());
         LOCAL_ROCKETS.remove(best);
         best.discard();

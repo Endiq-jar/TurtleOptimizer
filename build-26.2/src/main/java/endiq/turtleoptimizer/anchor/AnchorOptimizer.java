@@ -41,16 +41,16 @@ public final class AnchorOptimizer {
         }
         BlockPos pos = hit.getBlockPos();
         BlockState state = GhostWorld.serverState(world, pos);
-        if (!state.isOf(Blocks.RESPAWN_ANCHOR)) {
+        if (!state.is(Blocks.RESPAWN_ANCHOR)) {
             return;
         }
 
         ItemStack used = player.getStackInHand(hand);
-        boolean isChargeItem = used.isOf(Items.GLOWSTONE);
+        boolean isChargeItem = used.is(Items.GLOWSTONE);
         // Vanilla hands the interaction to the item when the main hand cannot charge but the off hand
         // could, so nothing happens to the anchor.
         if (hand == InteractionHand.MAIN_HAND && !isChargeItem
-                && player.getStackInHand(InteractionHand.OFF_HAND).isOf(Items.GLOWSTONE)) {
+                && player.getStackInHand(InteractionHand.OFF_HAND).is(Items.GLOWSTONE)) {
             return;
         }
         int charges = state.get(RespawnAnchorBlock.CHARGES);

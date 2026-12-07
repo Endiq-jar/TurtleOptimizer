@@ -48,7 +48,7 @@ public final class ProjectileOptimizer {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.PROJECTILE) || player == null || hand == null) {
             return;
         }
-        ItemStack stack = player.getStackInHand(hand);
+        ItemStack stack = player.getItemInHand(hand);
         if (stack.isEmpty()) {
             return;
         }
@@ -90,7 +90,7 @@ public final class ProjectileOptimizer {
             }
             // Vanilla refuses to shoot without ammo unless the player is creative or the bow has
             // Infinity. Predicting an arrow there would be a guaranteed ghost.
-            boolean infinite = player.getAbilities().creativeMode
+            boolean infinite = player.getAbilities().instabuild
                     || hasEnchantment(player, "infinity", stack);
             if (!infinite && player.getProjectile(stack).isEmpty()) {
                 return;
@@ -124,7 +124,7 @@ public final class ProjectileOptimizer {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.PROJECTILE) || entity == null) {
             return;
         }
-        if (entity instanceof AbstractArrow || entity instanceof ThrowableProjectile) {
+        if (entity instanceof AbstractArrow || entity instanceof net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile) {
             ProjectileManager.adoptServerProjectile(entity);
             return;
         }
