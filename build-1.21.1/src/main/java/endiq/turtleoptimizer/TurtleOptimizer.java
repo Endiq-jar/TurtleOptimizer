@@ -1,47 +1,49 @@
 package endiq.turtleoptimizer;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.minecraft.client.KeyMapping;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
 
 import endiq.turtleoptimizer.gui.OptimizerScreen;
 
 /**
- * Mod entrypoint for 26.4.
+ * Mod entrypoint.
  *
- * <p>26.4 renames: {@code KeyBinding} is {@code KeyMapping}, {@code KeyBindingHelper} is
- * {@code KeyMappingHelper}, {@code InputUtil} is {@code InputConstants}, {@code MinecraftClient} is
- * {@code Minecraft}. The construction call is byte-for-byte the same shape, which is why the build
- * config is the hard part of this port rather than the mod code.</p>
+ * <p>Loads the config and registers the settings key. The key is how the fourteen optimizers are
+ * actually reachable in game: without it the only way to change anything is to hand edit a properties
+ * file, which is not something a mod should ask of anyone.</p>
  */
 public class TurtleOptimizer implements ClientModInitializer {
 
     /**
-     * Constructed inside the initialiser, not in a field initialiser: keys have to be registered after
-     * the client's options exist, and doing it in a static initialiser is how a mod crashes only on some
-     * launch orders.
+     * The settings key.
      *
-     * <p>Left unbound by default. Silently taking a key is how a mod collides with someone's sprint key,
-     * so it is bound deliberately in Options > Controls.</p>
+     * <p>Constructed inside {@code onInitializeClient} rather than in a field initialiser: keybinds have
+     * to be registered after the client's options exist, and doing this in a static initialiser is how
+     * you get a crash that only shows up on some launch orders.</p>
+     *
+     * <p>Left unbound by default. Stealing a key silently is how a mod ends up conflicting with someone's
+     * sprint key, so it is bound deliberately in Options > Controls instead.</p>
      */
-    private static KeyMapping openSettings;
+    private static KeyBinding openSettings;
 
     @Override
     public void onInitializeClient() {
         OptimizerConfig.load();
 
-        openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+        openSettings = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.turtleoptimizer.settings",
-                InputConstants.Type.KEYSYM,
-                InputConstants.UNKNOWN.getValue(),
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_UNKNOWN,
                 "category.turtleoptimizer"));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Drain the queue: a press could otherwise be seen twice on a slow tick.
-            while (openSettings.consumeClick()) {
-                if (client.screen == null) {
+            while (openSettings.wasPressed()) {
+                if (client.currentScreen == null) {
                     client.setScreen(new OptimizerScreen(null));
                 }
             }

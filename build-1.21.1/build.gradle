@@ -4,13 +4,14 @@ plugins {
 
 // Turtle Optimizer for Minecraft 1.21.1.
 //
-// Uses official Mojang mappings, not Yarn. Fabric's own example mod for 1.21.1 moved to
-// loom.officialMojangMappings(), which is deliberate: after 1.21.11 Fabric dropped Yarn entirely, and
-// Mojang names are the only vocabulary that works across 1.21.1 through 26.2. Writing against them once
-// means this source tree and the 26.2 one are the same Java, not two ports.
+// Uses Yarn mappings. Fabric API for 1.21.1 is built against Yarn - its own source imports
+// net.minecraft.particle.ParticleType and net.minecraft.client.option.KeyBinding - so any mod calling
+// into it must use Yarn names too. The example mod's switch to officialMojangMappings only works for
+// mods that never touch a Fabric API method taking a Minecraft type.
 //
-// The sources live in ../v1.21.1-26.2/src and are copied in by the workflow, so there is exactly one
-// copy of the code and the two versions cannot drift apart.
+// 26.2 is a genuine Mojang-names target because 26.1+ ships unobfuscated. These two versions therefore
+// keep separate source trees: shared code cannot span both, and pretending otherwise would mean a
+// translation layer more fragile than two ports.
 
 
 // Gradle 9 removed the archivesBaseName project property; the name now lives on the base extension.
@@ -22,7 +23,7 @@ group = project.maven_group
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }

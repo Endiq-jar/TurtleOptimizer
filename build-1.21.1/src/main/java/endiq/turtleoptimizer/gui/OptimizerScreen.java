@@ -1,27 +1,26 @@
 package endiq.turtleoptimizer.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.Text;
 
 import endiq.turtleoptimizer.OptimizerConfig;
 import endiq.turtleoptimizer.OptimizerFeature;
 
 /**
- * The in-game settings screen.
+ * The in-game settings screen for 1.21.1.
  *
- * <p>Uses the {@code GuiGraphics} render API and coordinate-placed buttons, which is what 1.21.1 and
- * 26.2 both accept. It deliberately avoids the newer layout system: the layout classes differ between
- * the two targets, while plain widget coordinates plus {@code init()} work on both.</p>
+ * <p>1.21.1 names differ from 1.19.2 in ways a compiler catches and nothing else does:
+ * {@code onClose} became {@link #removed()}, {@code isPauseScreen} became {@link #shouldPause()}, and the
+ * render parameter is {@code DrawContext}. The font field is {@code textRenderer}, not {@code font} - it
+ * was renamed in 1.19 and renamed back later, which is exactly the kind of churn a mapping table hides.</p>
  *
- * <p>Saves on every click, no OK/Cancel. Every setting here is safe to change mid-fight, and a
- * dismissable dialog is just a way to lose a change you just made.</p>
+ * <p>Saves on every click, no OK/Cancel. Every setting here is safe to change mid-fight.</p>
  */
 public class OptimizerScreen extends Screen {
 
-    private static final Component TITLE = Component.literal("Turtle Optimizer");
+    private static final Text TITLE = Text.literal("Turtle Optimizer");
     private static final int ROW_HEIGHT = 20;
     private static final int BUTTON_WIDTH = 150;
     private static final int GAP = 4;
@@ -38,14 +37,14 @@ public class OptimizerScreen extends Screen {
         int centerX = this.width / 2;
         int top = 36;
 
-        this.addRenderableWidget(Button.builder(levelLabel(), button -> {
+        this.addDrawableChild(ButtonWidget.builder(levelLabel(), button -> {
             int next = OptimizerConfig.level - 1;
             if (next < OptimizerConfig.OFF) {
                 next = OptimizerConfig.EXTREME;
             }
             OptimizerConfig.setLevel(next);
             button.setMessage(levelLabel());
-        }).bounds(centerX - BUTTON_WIDTH / 2, top, BUTTON_WIDTH, ROW_HEIGHT).build());
+        }).dimensions(centerX - BUTTON_WIDTH / 2, top, BUTTON_WIDTH, ROW_HEIGHT).build());
 
         int featuresTop = top + ROW_HEIGHT + GAP * 3;
         int leftX = centerX - BUTTON_WIDTH - GAP / 2;
@@ -59,43 +58,38 @@ public class OptimizerScreen extends Screen {
             int x = rightColumn ? rightX : leftX;
             int y = featuresTop + (rightColumn ? i - half : i) * (ROW_HEIGHT + 2);
 
-            this.addRenderableWidget(Button.builder(featureLabel(feature), button -> {
+            this.addDrawableChild(ButtonWidget.builder(featureLabel(feature), button -> {
                 OptimizerConfig.setPreference(feature, !OptimizerConfig.preference(feature));
                 OptimizerConfig.save();
                 button.setMessage(featureLabel(feature));
-            }).bounds(x, y, BUTTON_WIDTH, ROW_HEIGHT).build());
+            }).dimensions(x, y, BUTTON_WIDTH, ROW_HEIGHT).build());
         }
 
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
-                .bounds(centerX - BUTTON_WIDTH / 2, this.height - 28, BUTTON_WIDTH, ROW_HEIGHT).build());
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("Done"), button -> this.removed())
+                .dimensions(centerX - BUTTON_WIDTH / 2, this.height - 28, BUTTON_WIDTH, ROW_HEIGHT).build());
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 0xFFFFFF);
-        super.render(graphics, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        this.renderBackground(context, mouseX, mouseY, delta);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 12, 0xFFFFFF);
+        super.render(context, mouseX, mouseY, delta);
     }
 
     @Override
-    public void onClose() {
+    public void removed() {
         OptimizerConfig.save();
-        if (this.minecraft != null) {
-            this.minecraft.setScreen(this.parent);
+        if (this.client != null) {
+            this.client.setScreen(this.parent);
         }
     }
 
-    /** "Level: extreme (3)" - the number matters because it is what the config file stores. */
-    private static Component levelLabel() {
-        return Component.literal("Level: " + OptimizerConfig.levelName() + " (" + OptimizerConfig.level + ")");
+    private static Text levelLabel() {
+        return Text.literal("Level: " + OptimizerConfig.levelName() + " (" + OptimizerConfig.level + ")");
     }
 
-    /**
-     * A feature's row label. Shows the stored preference, not the effective value, so setting the whole
-     * mod to level 0 does not make every row claim it is off.
-     */
-    private static Component featureLabel(OptimizerFeature feature) {
-        return Component.literal((OptimizerConfig.preference(feature) ? "[x] " : "[ ] ") + prettyName(feature));
+    private static Text featureLabel(OptimizerFeature feature) {
+        return Text.literal((OptimizerConfig.preference(feature) ? "[x] " : "[ ] ") + prettyName(feature));
     }
 
     private static String prettyName(OptimizerFeature feature) {
@@ -104,7 +98,7 @@ public class OptimizerScreen extends Screen {
     }
 
     @Override
-    public boolean isPauseScreen() {
+    public boolean shouldPause() {
         return false;
     }
 }

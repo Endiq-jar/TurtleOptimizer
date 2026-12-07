@@ -1,10 +1,11 @@
 package endiq.turtleoptimizer;
 
 /**
- * Every optimizer this port ships, matching the 1.19.2 module one for one.
+ * Every optimizer this mod ships, so the config can switch them on and off individually and the
+ * debug log can name them.
  *
- * <p>Kept as an enum so the config file, the debug log and the settings screen all get the feature list
- * from a single place and cannot drift apart.</p>
+ * <p>Each constant maps to one {@link OptimizerConfig} flag. The order is the order they are documented
+ * in the README.</p>
  */
 public enum OptimizerFeature {
 
@@ -19,9 +20,16 @@ public enum OptimizerFeature {
     TOTEM_ANTI_GHOST("totemAntiGhost", "sends extra updates so a totem never ghosts"),
     HIT("hitOptimizer", "hits register on the tick you click, without the extra reach"),
     PVP("pvpOptimizer", "attack swings are not dropped by the client cooldown"),
-    MACE("maceOptimizer", "smash attacks land instantly"),
+    MACE("maceOptimizer", "smash attacks land instantly (see README: no mace in 1.19.2)"),
     INPUT("inputOptimizer", "your movement is sent to the server sooner"),
+    /** Item use is not throttled by the client's 4 tick local repeat. */
     ITEM_USE("itemUseOptimizer", "using items is not throttled by the client's local repeat delay"),
+    /**
+     * Frame time: decorative particles are dropped, informational ones are kept.
+     *
+     * <p>Unlike every other optimizer this one is about the frame budget rather than latency, which is
+     * why it is the last entry and why it is the only one that changes what you see.</p>
+     */
     RENDER("renderOptimizer", "CPvP frame time: decorative particles are dropped, gameplay ones are kept");
 
     private final String configKey;
