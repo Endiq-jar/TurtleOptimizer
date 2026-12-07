@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.core.particles.ParticleTypes;
@@ -90,7 +89,10 @@ public final class TotemOptimizer {
      * particle burst and sound are dropped so the totem cannot appear to pop twice.
      */
     public static boolean handleServerTotemStatus(Entity entity, byte status) {
-        if (status != net.minecraft.world.entity.EntityEvent.USE_TOTEM_OF_UNDYING) {
+        // Vanilla entity status 35 is "totem of undying used". 26.2 moved the named constants into
+        // an entity event registry, so the documented wire value is used directly here - this is the
+        // number the server actually puts on the packet.
+        if (status != 35) {
             return false;
         }
         if (!OptimizerConfig.isEnabled(OptimizerFeature.TOTEM)) {
@@ -135,12 +137,12 @@ public final class TotemOptimizer {
 
     private static int findTotemSlot(LocalPlayer player) {
         // Prefer the selected slot: that is the one vanilla consumes first and the one the player sees.
-        int selected = player.getInventory().selectedSlot;
-        if (player.getInventory().getStack(selected).isOf(Items.TOTEM_OF_UNDYING)) {
+        int selected = player.getInventory().getSelectedSlot();
+        if (player.getInventory().getItem(selected).getItem() == Items.TOTEM_OF_UNDYING) {
             return selected;
         }
         for (int slot = 0; slot < 9; slot++) {
-            if (player.getInventory().getItem(slot).isOf(Items.TOTEM_OF_UNDYING)) {
+            if (player.getInventory().getItem(slot).getItem() == Items.TOTEM_OF_UNDYING) {
                 return slot;
             }
         }
@@ -153,13 +155,13 @@ public final class TotemOptimizer {
      */
     private static void playEffects(LocalPlayer player) {
         Minecraft client = Minecraft.getInstance();
-        ClientLevel world = player.clientLevel;
+        ClientLevel world = (ClientLevel) player.level();
         if (world == null) {
             return;
         }
-        client.particleEngine.addEmitter(player, ParticleTypes.TOTEM_OF_UNDYING, 30);
-        world.playSound(player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_TOTEM_USE,
+        client.particleEngine.createTrackingEmitter(player, ParticleTypes.TOTEM_OF_UNDYING, 30);
+        world.playSound(player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE,
                 SoundSource.PLAYERS, 1.0F, 1.0F, false);
-        client.gameRenderer.showFloatingItem(poppedStack);
+        client.gameRenderer.displayItemActivation(poppedStack);
     }
 }
