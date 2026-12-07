@@ -81,8 +81,10 @@ public class OptimizerScreen extends Screen {
     @Override
     public void onClose() {
         OptimizerConfig.save();
-        if (this.minecraft != null) {
-            this.minecraft.setScreen(this.parent);
+        // 26.2 has no Screen.minecraft field; screen management lives on Gui.
+        net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
+        if (client != null) {
+            client.gui.setScreen(this.parent);
         }
     }
 

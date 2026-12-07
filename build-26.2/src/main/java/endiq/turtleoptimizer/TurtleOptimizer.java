@@ -41,8 +41,10 @@ public class TurtleOptimizer implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Drain the queue: a press could otherwise be seen twice on a slow tick.
             while (openSettings.consumeClick()) {
-                if (client.screen == null) {
-                    client.setScreen(new OptimizerScreen(null));
+                // 26.2 moved screen management onto the Gui object: client.gui.screen() and
+                // client.gui.setScreen(..), not bare client.screen / client.setScreen(..).
+                if (client.gui.screen() == null) {
+                    client.gui.setScreen(new OptimizerScreen(null));
                 }
             }
         });
