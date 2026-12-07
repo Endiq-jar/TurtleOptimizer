@@ -1,6 +1,6 @@
 package endiq.turtleoptimizer.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -45,7 +45,7 @@ public class OptimizerScreen extends Screen {
             }
             OptimizerConfig.setLevel(next);
             button.setMessage(levelLabel());
-        }).bounds(centerX - BUTTON_WIDTH / 2, top, BUTTON_WIDTH, ROW_HEIGHT).build());
+        }).pos(centerX - BUTTON_WIDTH / 2, top).size(BUTTON_WIDTH, ROW_HEIGHT).build());
 
         int featuresTop = top + ROW_HEIGHT + GAP * 3;
         int leftX = centerX - BUTTON_WIDTH - GAP / 2;
@@ -63,18 +63,19 @@ public class OptimizerScreen extends Screen {
                 OptimizerConfig.setPreference(feature, !OptimizerConfig.preference(feature));
                 OptimizerConfig.save();
                 button.setMessage(featureLabel(feature));
-            }).bounds(x, y, BUTTON_WIDTH, ROW_HEIGHT).build());
+            }).pos(x, y).size(BUTTON_WIDTH, ROW_HEIGHT).build());
         }
 
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
-                .bounds(centerX - BUTTON_WIDTH / 2, this.height - 28, BUTTON_WIDTH, ROW_HEIGHT).build());
+                .pos(centerX - BUTTON_WIDTH / 2, this.height - 28).size(BUTTON_WIDTH, ROW_HEIGHT).build());
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 0xFFFFFF);
-        super.render(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        this.extractBackground(graphics, mouseX, mouseY, delta);
+        int titleWidth = this.font.width(this.title);
+        graphics.text(this.font, this.title, (this.width - titleWidth) / 2, 12, 0xFFFFFF);
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
     @Override

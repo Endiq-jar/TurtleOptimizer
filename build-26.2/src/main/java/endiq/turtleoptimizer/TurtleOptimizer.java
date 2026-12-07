@@ -36,7 +36,7 @@ public class TurtleOptimizer implements ClientModInitializer {
                 "key.turtleoptimizer.settings",
                 InputConstants.Type.KEYSYM,
                 InputConstants.UNKNOWN.getValue(),
-                "category.turtleoptimizer"));
+                KeyMapping.Category.MISC));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Drain the queue: a press could otherwise be seen twice on a slow tick.
