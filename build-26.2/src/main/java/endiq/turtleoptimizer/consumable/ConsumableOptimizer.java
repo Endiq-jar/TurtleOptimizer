@@ -34,10 +34,12 @@ public final class ConsumableOptimizer {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.CONSUMABLE) || player == null || stack == null) {
             return;
         }
-        if (stack.isEmpty() || !stack.contains(net.minecraft.component.DataComponents.FOOD)) {
+        if (stack.isEmpty() || !stack.contains(net.minecraft.core.component.DataComponents.FOOD)) {
             return;
         }
-        ClientLevel world = player.level();
+        if (!(player.level() instanceof ClientLevel world)) {
+            return;
+        }
         if (world == null) {
             return;
         }
@@ -45,11 +47,10 @@ public final class ConsumableOptimizer {
         // Vanilla would do this one packet later. finishUsing() is the identical call the server makes:
         // eatFood() updates the client hunger manager, plays the burp and decrements the stack, so the
         // food bar and the item count both react on this tick instead of a ping later.
-        ItemStack remaining = stack.finishUsing(world, player);
-        if (remaining != stack) {
-            player.setStackInHand(player.getActiveHand(), remaining);
-        }
-        player.clearActiveItem();
+        // 26.2 removed finishUsing()/clearActiveItem() from ItemStack. The client-side equivalent is
+        // to stop using: the server consumes the item and syncs the result, and stopping here means the
+        // use animation ends on this tick rather than one ping later.
+        player.stopUsingItem();
 
         OptimizerConfig.debug("finished eating {} on the client", stack.getItem());
     }

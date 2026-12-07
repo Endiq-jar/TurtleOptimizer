@@ -160,8 +160,8 @@ public final class TotemOptimizer {
             return;
         }
         client.particleEngine.createTrackingEmitter(player, ParticleTypes.TOTEM_OF_UNDYING, 30);
-        world.playSound(player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE,
-                SoundSource.PLAYERS, 1.0F, 1.0F, false);
+        world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE,
+                SoundSource.PLAYERS, 1.0F, 1.0F);
         client.gameRenderer.displayItemActivation(poppedStack);
     }
 }

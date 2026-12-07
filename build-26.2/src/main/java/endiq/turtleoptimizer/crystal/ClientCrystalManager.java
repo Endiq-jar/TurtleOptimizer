@@ -67,8 +67,8 @@ public final class ClientCrystalManager {
         if (!isBase(world, base)) {
             return;
         }
-        Vec3 centre = Vec3.ofCenter(base);
-        if (player.squaredDistanceTo(centre) > MAX_PLACE_DISTANCE_SQ) {
+        Vec3 centre = Vec3.atCenterOf(base);
+        if (player.distanceToSqr(centre) > MAX_PLACE_DISTANCE_SQ) {
             return;
         }
         if (!isSpawnPositionClear(world, base)) {

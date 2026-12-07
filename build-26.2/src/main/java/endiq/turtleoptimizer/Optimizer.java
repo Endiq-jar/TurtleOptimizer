@@ -85,7 +85,7 @@ public final class Optimizer {
         if (player == null || world == null) {
             return;
         }
-        ClientCrystalManager.onCrystalPlaced(player, world, context.getHitResult().getBlockPos());
+        ClientCrystalManager.onCrystalPlaced(player, world, context.getClickedPos());
     }
 
     /** Left click on an entity. Vanilla still sends its attack packet right after this hook. */
@@ -150,10 +150,9 @@ public final class Optimizer {
         // "re-render the section" flag and deliberately does not ask for lighting or neighbour updates.
         // Those were the expensive parts, and they are redundant: the server sends the same blocks again
         // as an ordinary delta chunk update, and that path fixes up lighting at the normal cost.
-        // 26.2's explosion packet no longer carries the block list - it carries the ids of the entities
-        // the blast removed. Block removal is left to the ordinary delta chunk update that follows, which
-        // is the same path the note above describes; nothing here needs to guess at block positions.
-        packet.entityIds();
+        // 26.2's explosion packet no longer carries a block list at all, so there is nothing to remove
+        // here. The blast's blocks arrive in the delta chunk update the server sends right after, which
+        // is the same path the note above already relies on for lighting.
         return true;
     }
 
