@@ -56,12 +56,11 @@ jobs:
       # client on the first frame - that is exactly how `@Shadow field attackCooldown` shipped. This
       # cross-checks every such string against the real 26.2 class files before anything is packaged.
       - name: Verify mixin names resolve
-        if: matrix.target == '26.2'
         working-directory: ${{ matrix.dir }}
         run: |
           # Read the real member lists out of the game jar, then check every string Mixin will resolve
           # against them. This is the check javac cannot do; without it a green build can still crash
-          # the client on the first frame.
+          # the client on the first frame. Runs for both targets, against each target's own jar.
           PROBE_OUT=$PWD/probe-names.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
           set +e
           python3 ../tools/port/verify_mixin_names.py \
@@ -69,10 +68,10 @@ jobs:
           status=$?
           cat mixin-check.txt
           grep -E '^(FAIL|RESULT)' mixin-check.txt | head -12 | while IFS= read -r l; do
-            echo "::error title=mixin names::${l}"
+            echo "::error title=mixin names ${{ matrix.target }}::${l}"
           done
           grep -E '^read [0-9]+ class' mixin-check.txt | while IFS= read -r l; do
-            echo "::notice title=probe::${l}"
+            echo "::notice title=probe ${{ matrix.target }}::${l}"
           done
           exit $status
 
