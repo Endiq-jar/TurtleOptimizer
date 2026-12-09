@@ -4,7 +4,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import org.spongepowered.asm.mixin.Mixin;
@@ -71,6 +73,23 @@ public abstract class ClientPlayNetworkHandlerMixin {
         Entity entity = packet.getEntity(client.level);
         if (TotemOptimizer.handleServerTotemStatus(entity, packet.getEventId())) {
             ci.cancel();
+        }
+    }
+
+    /**
+     * A single block changed on the server. This is the exact hook the world used to provide
+     * ({@code ClientWorld#handleBlockUpdate}) before 26.2 moved every packet handler onto this class,
+     * so predictions are confirmed here with the position the server actually sent.
+     */
+    @Inject(method = "handleBlockUpdate", at = @At("HEAD"))
+    private void turtle$handleBlockUpdate(ClientboundBlockUpdatePacket packet, CallbackInfo ci) {
+        if (packet == null) {
+            return;
+        }
+        BlockPos pos = packet.getPos();
+        if (pos != null) {
+            Optimizer.beforeBlockUpdate(pos);
+            Optimizer.onBlockUpdate(pos);
         }
     }
 
