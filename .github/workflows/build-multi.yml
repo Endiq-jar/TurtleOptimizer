@@ -61,11 +61,10 @@ jobs:
           PROBE_OUT=$PWD/probe-names.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q 2>&1 | tail -5 || true
           test -f probe-names.txt || { echo "::warning title=probe::no probe file"; exit 0; }
           echo "::warning title=probe::$(head -1 probe-names.txt)"
-          # Which methods does each target class actually have? Names only, batched per class.
-          awk '/^### /{cls=$2; gsub(/.*\./,"",cls); next} /^M /{print cls" "$2}' probe-names.txt \
-            | sort -u | awk '{a[$1]=a[$1]" "$2} END{for(c in a) print c":"a[c]}' | head -20 \
-            | while IFS= read -r l; do echo "::warning title=methods::${l}"; done
-          echo "::warning title=fields::$(grep -E '^F ' probe-names.txt | awk '{print $2}' | tr '\n' ',')"
+          # Raw dump: one annotation per method/field line, truncated to fit the 64-annotation limit.
+          grep -E '^[MF] ' probe-names.txt | head -55 \
+            | while IFS= read -r l; do echo "::warning title=names::${l}"; done
+          awk '/^### /{c++} END{print "::warning title=names::classcount "c}' probe-names.txt
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
