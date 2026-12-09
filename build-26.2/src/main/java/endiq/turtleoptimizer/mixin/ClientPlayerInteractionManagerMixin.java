@@ -46,11 +46,11 @@ public abstract class ClientPlayerInteractionManagerMixin {
             return hitResult;
         }
         BlockPos origin = hitResult.getBlockPos();
-        BlockPos logical = endiq.turtleoptimizer.world.GhostWorld.logicalPos(player.level(), origin);
+        BlockPos logical = endiq.turtleoptimizer.world.GhostWorld.logicalPos((net.minecraft.client.multiplayer.ClientLevel) player.level(), origin);
         if (logical.equals(origin)) {
             return hitResult;
         }
-        return new BlockHitResult(hitResult.position(), hitResult.getSide(), logical, hitResult.isInsideBlock());
+        return new BlockHitResult(hitResult.getLocation(), hitResult.getDirection(), logical, hitResult.isInsideBlock());
     }
 
     /**

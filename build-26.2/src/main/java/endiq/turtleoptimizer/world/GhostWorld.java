@@ -51,10 +51,10 @@ public final class GhostWorld {
             return;
         }
         syncWorld(world);
-        BlockPos key = pos.toImmutable();
+        BlockPos key = pos.immutable();
         Entry entry = ENTRIES.computeIfAbsent(key, p -> new Entry(world.getBlockState(p)));
         if (reportAs != null) {
-            entry.reportAs = reportAs.toImmutable();
+            entry.reportAs = reportAs.immutable();
         }
         // Cheap write: this is a guess the server will confirm, so it must not pay for a full
         // lighting + neighbour update pass that will be repeated when the real state arrives.
@@ -89,7 +89,7 @@ public final class GhostWorld {
 
     /** Air, for readability at call sites. */
     public static BlockState air() {
-        return Blocks.AIR.getDefaultState();
+        return Blocks.AIR.defaultBlockState();
     }
 
     /** Called every client tick: drops predictions the server never confirmed. */

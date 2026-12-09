@@ -63,6 +63,6 @@ public final class LocalBlockWriter {
 
     /** Clears a position locally, cheaply. */
     public static boolean clear(ClientLevel world, BlockPos pos) {
-        return set(world, pos, Blocks.AIR.getDefaultState());
+        return set(world, pos, Blocks.AIR.defaultBlockState());
     }
 }
