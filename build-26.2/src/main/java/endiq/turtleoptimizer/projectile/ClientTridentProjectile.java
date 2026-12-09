@@ -16,9 +16,16 @@ public class ClientTridentProjectile extends ThrownTrident {
     private final ItemStack stack;
     private int predictionAge;
 
+    @SuppressWarnings("unchecked")
+    private static net.minecraft.world.entity.EntityType<? extends ThrownTrident> tridentType() {
+        return (net.minecraft.world.entity.EntityType<? extends ThrownTrident>)
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(
+                        net.minecraft.resources.Identifier.withDefaultNamespace("trident"));
+    }
+
     public ClientTridentProjectile(ProjectileKind kind, Level world, Vec3 position, Vec3 velocity,
                                    ItemStack stack) {
-        super(kind.type(), world);
+        super(tridentType(), world);
         this.kind = kind;
         this.stack = stack == null ? ItemStack.EMPTY : stack;
         this.setPos(position.x, position.y, position.z);

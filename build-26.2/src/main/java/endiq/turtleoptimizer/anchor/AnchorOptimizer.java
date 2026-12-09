@@ -45,15 +45,15 @@ public final class AnchorOptimizer {
             return;
         }
 
-        ItemStack used = player.getStackInHand(hand);
+        ItemStack used = player.getItemInHand(hand);
         boolean isChargeItem = used.is(Items.GLOWSTONE);
         // Vanilla hands the interaction to the item when the main hand cannot charge but the off hand
         // could, so nothing happens to the anchor.
         if (hand == InteractionHand.MAIN_HAND && !isChargeItem
-                && player.getStackInHand(InteractionHand.OFF_HAND).is(Items.GLOWSTONE)) {
+                && player.getItemInHand(InteractionHand.OFF_HAND).is(Items.GLOWSTONE)) {
             return;
         }
-        int charges = state.get(RespawnAnchorBlock.CHARGES);
+        int charges = state.getValue(RespawnAnchorBlock.CHARGES);
         // Charging an anchor is already predicted by vanilla itself.
         if (isChargeItem && charges < RespawnAnchorBlock.MAX_CHARGES) {
             return;
@@ -62,7 +62,7 @@ public final class AnchorOptimizer {
             return;
         }
         // Nether anchors set the spawn point instead of exploding.
-        if (RespawnAnchorBlock.isNether(world)) {
+        if (world.dimension() == net.minecraft.world.level.Level.NETHER) {
             return;
         }
         explode(world, pos, state);
@@ -75,7 +75,7 @@ public final class AnchorOptimizer {
     private static void explode(ClientLevel world, BlockPos pos, BlockState state) {
         GhostWorld.set(world, pos, GhostWorld.air(), pos);
         OptimizerConfig.debug("predicted anchor explosion at {} ({} charges)", pos,
-                state.get(RespawnAnchorBlock.CHARGES));
+                state.getValue(RespawnAnchorBlock.CHARGES));
 
         Vec3 centre = Vec3.ofCenter(pos);
         // Sound always, particles rate limited; see ClientCrystalManager#playExplosionEffects.
