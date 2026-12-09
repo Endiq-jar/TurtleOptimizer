@@ -61,10 +61,11 @@ jobs:
           PROBE_OUT=$PWD/probe-names.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q 2>&1 | tail -5 || true
           test -f probe-names.txt || { echo "::warning title=probe::no probe file"; exit 0; }
           echo "::warning title=probe::$(head -1 probe-names.txt)"
-          grep -E '^[MF] ' probe-names.txt \
-            | grep -E '^[MF] (handleAddEntity|handleRemoveEntities|handleExplosion|handleEntityEvent|handleBlockUpdate|setServerVerifiedBlockState|setBlock|processPendingUpdate|disconnect|setHealth|sendPosition|sendMovementPackets|useItemOn|useItem|interactBlock|interactItem|stopUsingItem|releaseUsingItem|attack|attackEntity|attackStrengthTicker|attackCooldown|rightClickDelay|itemUseCooldown|doAttack|startAttack|tickItemStackUsage|updateUsingItem|useOnBlock|useOn|createParticle|particles|tick|level)$' \
-            | head -70 | while IFS= read -r l; do echo "::warning title=probe::$l"; done
-          echo "::warning title=probe::classes $(grep -c '^### ' probe-names.txt)"
+          # Which methods does each target class actually have? Names only, batched per class.
+          awk '/^### /{cls=$2; gsub(/.*\./,"",cls); next} /^M /{print cls" "$2}' probe-names.txt \
+            | sort -u | awk '{a[$1]=a[$1]" "$2} END{for(c in a) print c":"a[c]}' | head -20 \
+            | while IFS= read -r l; do echo "::warning title=methods::${l}"; done
+          echo "::warning title=fields::$(grep -E '^F ' probe-names.txt | awk '{print $2}' | tr '\n' ',')"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
