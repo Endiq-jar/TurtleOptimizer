@@ -1,5 +1,6 @@
 package endiq.turtleoptimizer.projectile;
 
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -31,7 +32,9 @@ public abstract class AbstractPredictedProjectile extends Projectile {
     protected AbstractPredictedProjectile(ProjectileKind kind, Level world, Vec3 position, Vec3 velocity) {
         // The vanilla type is deliberate: EntityRenderDispatcher picks the renderer from getType(), so
         // a prediction using its real type is drawn exactly like the projectile it stands in for.
-        super(kind.type(), world);
+        // Projectile's constructor is declared with its own type variable, so the type has to be
+        // presented as EntityType<? extends Projectile> rather than EntityType<?>.
+        super(projectileType(kind), world);
         this.kind = kind;
         this.origin = position;
         this.initialSpeed = velocity.length();
@@ -39,6 +42,11 @@ public abstract class AbstractPredictedProjectile extends Projectile {
         this.setPos(position.x, position.y, position.z);
         this.setDeltaMovement(velocity);
         this.faceVelocity(velocity);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static EntityType<? extends Projectile> projectileType(ProjectileKind kind) {
+        return (EntityType<? extends Projectile>) kind.type();
     }
 
     public final ProjectileKind getKind() {
@@ -70,16 +78,6 @@ public abstract class AbstractPredictedProjectile extends Projectile {
 
     @Override
     protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag nbt) {
-    }
-
-    /**
-     * Predictions are never sent to anyone, but the method is abstract on {@code Entity}, so return a
-     * plain spawn packet built from this entity's own state.
-     */
-    @Override
-    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> createSpawnPacket(
-            net.minecraft.server.level.ServerEntity tracker) {
-        return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(this, tracker);
     }
 
     @Override

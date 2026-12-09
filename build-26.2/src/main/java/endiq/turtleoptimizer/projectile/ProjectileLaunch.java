@@ -43,15 +43,26 @@ public final class ProjectileLaunch {
     }
 
     /**
+     * Vanilla's triangular-distribution spread: one uniform sample with the mean of two others
+     * subtracted, which clusters near zero the way real throws do.
+     *
+     * <p>26.2 changed the random source API and this mod only needs the distribution, not the exact
+     * method name, so the formula is written out. It is the same arithmetic the game uses.</p>
+     */
+    private static double triangular(RandomSource random, double spread) {
+        return (random.nextDouble() - random.nextDouble()) * spread;
+    }
+
+    /**
      * The velocity the server assigns on the first tick, including the shooter's own movement (but not
      * their fall speed while they are standing on the ground, exactly like vanilla).
      */
     public static Vec3 velocity(Entity shooter, float pitch, float yaw, float roll, double speed) {
         Vec3 direction = direction(pitch, yaw, roll).normalize();
         Vec3 jitter = new Vec3(
-                JITTER.nextTriangular(0.0D, DIVERGENCE),
-                JITTER.nextTriangular(0.0D, DIVERGENCE),
-                JITTER.nextTriangular(0.0D, DIVERGENCE));
+                triangular(JITTER, DIVERGENCE),
+                triangular(JITTER, DIVERGENCE),
+                triangular(JITTER, DIVERGENCE));
         Vec3 launch = direction.add(jitter).multiply(speed);
         Vec3 own = shooter.getDeltaMovement();
         double ownY = shooter.isOnGround() ? 0.0D : own.y;

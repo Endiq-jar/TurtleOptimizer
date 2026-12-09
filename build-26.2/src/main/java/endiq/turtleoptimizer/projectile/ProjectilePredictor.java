@@ -52,7 +52,7 @@ public final class ProjectilePredictor {
         }
         // Vanilla teleports to the pearl's position, which is one block face away from the block it hit.
         Vec3 direction = velocity.normalize();
-        return landing.subtract(direction.multiply(0.25D));
+        return landing.subtract(direction.multiply(0.25D, 0.25D, 0.25D));
     }
 
     /**
@@ -60,9 +60,10 @@ public final class ProjectilePredictor {
      * context, which is all a projectile needs for collision shapes.
      */
     private static Vec3 raycast(ClientLevel world, Vec3 from, Vec3 to) {
-        // 1.21.1 overloads ClipContext with an Entity and with a CollisionContext, so passing a bare
-        // null is ambiguous. CollisionContext.absent() is the explicit "no entity" form.
-        return world.raycast(new ClipContext(from, to, ClipContext.ShapeType.COLLIDER,
-                ClipContext.FluidHandling.NONE, net.minecraft.world.level.block.CollisionContext.absent())).position();
+        // 26.2 renamed the raycast to clip() and the enums to Block/Fluid; CollisionContext lives in
+        // world.phys.shapes. absent() is the explicit "no entity" shape context, which is all a
+        // projectile needs.
+        return world.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.absent())).getLocation();
     }
 }
