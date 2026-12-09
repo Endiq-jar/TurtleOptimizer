@@ -16,6 +16,11 @@ Usage:
 
 The probe output is produced by ``probe-names.gradle``, which reads the member lists straight out of
 the real jar's class files. Exit code is 0 only when everything resolves.
+
+``@At`` descriptor targets (``Lnet/minecraft/...;member(...)``) are checked only for classes the probe
+covers. That is deliberate rather than lazy: the probe deliberately excludes nested classes, and
+several of our hooks name one (``BlockStateProperties``, ``ClientLevel$MutableBlockPos``). Inventing a
+check that silently skips them would be worse than saying so here.
 """
 
 import os
@@ -29,6 +34,8 @@ SHADOW_FIELD = re.compile(
     r"[A-Za-z0-9_<>,.?\[\] ]+\s+([A-Za-z0-9_]+)\s*;"
 )
 ACCESSOR = re.compile(r'@(?:Accessor|Invoker)\("([A-Za-z0-9_]+)"\)')
+# An @At target written as a JVM descriptor: Lnet/minecraft/world/item/ItemStack;shrink(I)V
+DESCRIPTOR = re.compile(r'L(net/minecraft/[A-Za-z0-9_/$]+);([A-Za-z0-9_]+)\(')
 
 
 def read_members(path):
@@ -73,6 +80,7 @@ def main():
 
     failures = 0
     checked = 0
+    descriptors = 0
     for name in sorted(os.listdir(mixin_dir)):
         if not name.endswith(".java"):
             continue
@@ -96,6 +104,18 @@ def main():
         missing += [f"method {m}" for m in METHOD.findall(text) if m not in have]
         missing += [f"field {f}" for f in SHADOW_FIELD.findall(text) if f not in have]
         missing += [f"accessor {a}" for a in ACCESSOR.findall(text) if a not in have]
+
+        # @At(value = "INVOKE", target = "Lnet/minecraft/...") names a member too, and Mixin resolves
+        # it the same way, so a stale Mojang path there is just as fatal as a stale method name.
+        for cls, member in DESCRIPTOR.findall(text):
+            simple_owner = cls.rsplit("/", 1)[-1]
+            if simple_owner == simple:
+                continue          # already covered by the class's own member list
+            if simple_owner not in members:
+                continue          # probed classes only; see the note in the docstring
+            descriptors += 1
+            if member not in members[simple_owner]:
+                missing.append(f"descriptor {simple_owner}.{member}")
 
         checked += 1
         simple = target.rsplit(".", 1)[-1]
