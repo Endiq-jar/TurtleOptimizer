@@ -167,7 +167,7 @@ RENAMES = [
     # members
     (r'\bisClient\b', 'isClientSide'),
     (r'\bgetEntityById\b', 'getEntity'),
-    (r'\bisAir\b', 'isEmptyBlock'),
+    # isAir() exists in 26.2 - an early guess renamed it to isEmptyBlock(), which does not.
     (r'\bsetBlockState\b', 'setBlockAndUpdate'),
     (r'\bgetBlockState\b', 'getBlockState'),
     (r'\bsyncWorldEvent\b', 'levelEvent'),
@@ -225,6 +225,21 @@ RENAMES = [
     (r'\bgetBottomY\(\)', 'getMinY()'),
     (r'\bgetTopY\(\)', 'getMaxY()'),
     (r'\bgetTime\(\)', 'getGameTime()'),
+
+    # Accessor renames found by compiling, one CI run at a time. Recorded so a re-run lands on
+    # the same names instead of rediscovering the whole error surface.
+    (r'\.isInsideBlock\(\)', '.isInside()'),
+    (r'\.getItemUseTimeLeft\(\)', '.getUseItemRemainingTicks()'),
+    (r'\.getDefaultState\(\)', '.defaultBlockState()'),
+    (r'\.toImmutable\(\)', '.immutable()'),
+    (r'\.getSide\(\)', '.getDirection()'),
+    (r'\.canHitEntity\(\)', '.isPickable()'),
+    (r'\.stretch\(', '.expandTowards('),
+    (r'\.expand\(', '.inflate('),
+
+    # Deliberately no rule for local variable names or javadoc prose. A re-run may pick a
+    # different name for a pattern variable; that compiles the same. Trying to pin it with a
+    # regex is how you rename a variable in a file that had a good one already.
 ]
 
 # Imports that only exist in Yarn and must simply be dropped/replaced by hand.
