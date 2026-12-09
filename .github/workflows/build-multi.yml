@@ -61,10 +61,9 @@ jobs:
           PROBE_OUT=$PWD/probe-names.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q 2>&1 | tail -5 || true
           test -f probe-names.txt || { echo "::warning title=probe::no probe file"; exit 0; }
           echo "::warning title=probe::$(head -1 probe-names.txt)"
-          # Raw dump: one annotation per method/field line, truncated to fit the 64-annotation limit.
-          grep -E '^[MF] ' probe-names.txt | head -55 \
-            | while IFS= read -r l; do echo "::warning title=names::${l}"; done
-          awk '/^### /{c++} END{print "::warning title=names::classcount "c}' probe-names.txt
+          grep 'FAILED' probe-names.txt | head -4 | while IFS= read -r l; do echo "::warning title=failed::${l}"; done
+          grep -E '^[MF] ' probe-names.txt | head -30 | while IFS= read -r l; do echo "::warning title=names::${l}"; done
+          echo "::warning title=probe::found lines $(grep -c '^M ' probe-names.txt)"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
