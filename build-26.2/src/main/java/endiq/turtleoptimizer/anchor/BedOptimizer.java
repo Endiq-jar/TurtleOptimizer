@@ -57,7 +57,7 @@ public final class BedOptimizer {
      */
     private static void explode(ClientLevel world, BlockPos pos, BlockState state) {
         net.minecraft.core.Direction facing = state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
-        BlockPos other = pos.offset(state.getValue(BedBlock.PART) == BedPart.HEAD
+        BlockPos other = pos.offset(state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.BED_PART) == BedPart.HEAD
                 ? facing.getOpposite()
                 : facing);
 

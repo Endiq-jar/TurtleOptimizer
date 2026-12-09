@@ -38,7 +38,7 @@ public final class MaceOptimizer {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.MACE) || !(player instanceof LocalPlayer)) {
             return false;
         }
-        return !player.isOnGround() && player.fallDistance > 0.0F && !player.isTouchingWater();
+        return !player.onGround() && player.fallDistance > 0.0F && !player.isInWater();
     }
 
     /**
@@ -52,10 +52,10 @@ public final class MaceOptimizer {
         // Exactly the predicate Player#attack uses, including the sprint rule: a sprinting
         // player cannot crit, and pretending otherwise would show a crit that never lands.
         return player.fallDistance > 0.0F
-                && !player.isOnGround()
-                && !player.isClimbing()
-                && !player.isTouchingWater()
-                && !player.hasStatusEffect(StatusEffects.BLINDNESS)
+                && !player.onGround()
+                && !player.onClimbable()
+                && !player.isInWater()
+                && !player.hasStatusEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)
                 && !player.hasVehicle()
                 && !player.isSprinting();
     }

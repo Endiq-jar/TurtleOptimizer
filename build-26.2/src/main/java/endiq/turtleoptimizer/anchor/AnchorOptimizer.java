@@ -53,9 +53,9 @@ public final class AnchorOptimizer {
                 && player.getItemInHand(InteractionHand.OFF_HAND).is(Items.GLOWSTONE)) {
             return;
         }
-        int charges = state.getValue(RespawnAnchorBlock.CHARGES);
+        int charges = state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.RESPAWN_ANCHOR_CHARGES);
         // Charging an anchor is already predicted by vanilla itself.
-        if (isChargeItem && charges < RespawnAnchorBlock.MAX_CHARGES) {
+        if (isChargeItem && charges < 8) {
             return;
         }
         if (charges == 0) {
@@ -75,9 +75,9 @@ public final class AnchorOptimizer {
     private static void explode(ClientLevel world, BlockPos pos, BlockState state) {
         GhostWorld.set(world, pos, GhostWorld.air(), pos);
         OptimizerConfig.debug("predicted anchor explosion at {} ({} charges)", pos,
-                state.getValue(RespawnAnchorBlock.CHARGES));
+                state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.RESPAWN_ANCHOR_CHARGES));
 
-        Vec3 centre = Vec3.ofCenter(pos);
+        Vec3 centre = Vec3.atCenterOf(pos);
         // Sound always, particles rate limited; see ClientCrystalManager#playExplosionEffects.
         ClientCrystalManager.playExplosionEffects(world, centre);
         // The server sends its own explosion packet for this anchor a ping later; drop that effect.
