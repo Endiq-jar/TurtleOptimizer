@@ -51,6 +51,12 @@ works; they simply cost what a normal block change costs.
 The rest of the ghost-world machinery - the overlay, the pending-update suppression, the explosion
 coalescing, the particle budget - is intact and still does its job.
 
+There is a second, subtler 26.2 difference worth knowing if you compare behaviour against 1.19.2.
+Vanilla stopped routing every block change through one world method; single block updates arrive on
+the packet listener now. Predictions are confirmed where the server's own update lands, so the result
+is the same, but two of the old 1.19.2 hooks have no direct equivalent and were re-anchored rather
+than removed. If an anchor prediction ever looks a tick late on 26.2, that is where to look first.
+
 ## Requirements
 
 | | Fabric Loader | Java | Fabric API |
