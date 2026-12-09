@@ -24,8 +24,8 @@ import endiq.turtleoptimizer.totem.TotemOptimizer;
 @Mixin(LocalPlayer.class)
 public abstract class ClientPlayerEntityMixin {
 
-    @Redirect(method = "sendMovementPackets",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/Mth;square(D)D"))
+    @Redirect(method = "sendPosition",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;square(D)D"))
     private double turtle$threshold(double value) {
         // Only vanilla's 2.0E-4 threshold is affected; any other caller keeps the original value.
         if (Math.abs(value - 2.0E-4) > 1.0E-12) {

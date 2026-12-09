@@ -14,17 +14,18 @@ import endiq.turtleoptimizer.consumable.ConsumableOptimizer;
 /**
  * Hooks the vanilla consume path so food finishes on the client tick it runs out.
  *
- * <p>{@code LivingEntity#tickItemStackUsage} decrements the use counter and then, on the tick it hits
- * zero, calls {@code consumeItem()} - but only {@code if (!world.isClientSide)}. That single guard is the
- * whole reason eating feels a ping late. This mixin calls the same finish for the local player when the
+ * <p>{@code LivingEntity#updateUsingItem} decrements the use counter and then, on the tick it hits
+ * zero, finishes the item - but only on the server. That single guard is the whole reason eating feels a
+ * ping late. (The Yarn name this was written against was {@code tickItemStackUsage}; 26.2 calls it
+ * {@code updateUsingItem} and passes the stack in.) This mixin calls the same finish for the local player when the
  * guard is about to reject it, using {@link ConsumableOptimizer} so the stack, the hunger bar and the
  * sound all move together.</p>
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
 
-    @Inject(method = "tickItemStackUsage", at = @At("TAIL"))
-    private void turtle$tickItemStackUsage(ItemStack stack, CallbackInfo ci) {
+    @Inject(method = "updateUsingItem", at = @At("TAIL"))
+    private void turtle$updateUsingItem(ItemStack stack, CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (!(self instanceof LocalPlayer player) || !Optimizer.isLocalPlayer(player)) {
             return;
