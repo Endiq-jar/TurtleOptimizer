@@ -75,8 +75,20 @@ def main():
         print(f"FAIL probe output not found: {probe_path}")
         return 1
 
+    # A class the probe could not find is not the same as a clean result - report it, so a typo in the
+    # class list cannot masquerade as "everything resolved".
+    not_found = []
+    with open(probe_path, encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("### ") and line.rstrip().endswith(" NOTFOUND"):
+                not_found.append(line[4:].strip().rsplit(" NOTFOUND", 1)[0])
+            elif "PARSEFAIL" in line:
+                not_found.append(line[4:].strip())
+
     members = read_members(probe_path)
     print(f"read {len(members)} class member lists from the game jar")
+    if not_found:
+        print(f"WARN the probe could not read {len(not_found)} class(es): {', '.join(not_found)}")
 
     failures = 0
     checked = 0
@@ -95,7 +107,8 @@ def main():
 
         if target not in members and target.rsplit(".", 1)[-1] not in members:
             print(f"FAIL {name} targets {target}, but the probe has no member list for it")
-            print(f"     add it to the wanted list in tools/port/probe-names.gradle")
+            print("     the class is probably not imported directly in that file; add it to the")
+            print("     extras list in tools/port/probe-names.gradle")
             failures += 1
             continue
 
@@ -127,10 +140,10 @@ def main():
 
     print()
     if failures:
-        print(f"RESULT {failures} mixin(s) reference names that do not exist in 26.2")
+        print(f"RESULT {failures} mixin(s) reference names that do not exist in this game version")
         print("A jar built from this tree would crash on launch.")
         return 1
-    print(f"RESULT all {checked} mixins resolve against the real 26.2 jar")
+    print(f"RESULT all {checked} mixins resolve against the real game jar")
     return 0
 
 
