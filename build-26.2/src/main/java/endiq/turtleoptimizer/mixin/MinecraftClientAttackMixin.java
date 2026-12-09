@@ -25,10 +25,10 @@ import endiq.turtleoptimizer.hit.PvpOptimizer;
  * since the last frame is hit. Reach, the attack strength bar and the packet contents are all
  * untouched.</p>
  *
- * <p>The ticker is <b>not</b> a field on {@code Minecraft}. In the Yarn names this mod was written
- * against it was shadowed there, but it has always lived on the player entity, so it is read and
- * written through {@link LocalPlayer} instead. Shadowing a field that does not exist on the target
- * class is a load-time crash, not a compile error - which is exactly what this file used to do.</p>
+ * <p>The ticker is <b>not</b> a field on {@code Minecraft}, and it is {@code protected} on the entity,
+ * so it is read and written through {@link LivingEntityAccessor}. Shadowing a field that does not exist
+ * on the target class is a load-time crash, not a compile error - which is exactly what this file used
+ * to do.</p>
  */
 @Mixin(Minecraft.class)
 public abstract class MinecraftClientAttackMixin {
@@ -49,8 +49,9 @@ public abstract class MinecraftClientAttackMixin {
             HitOptimizer.retarget(player, 1.0F);
         }
         // 100 is vanilla's "window unfocused / pause menu" value and must never be cleared.
-        if (PvpOptimizer.shouldClearCooldown(player.attackStrengthTicker)) {
-            player.attackStrengthTicker = 0;
+        LivingEntityAccessor accessor = (LivingEntityAccessor) player;
+        if (PvpOptimizer.shouldClearCooldown(accessor.turtle$getAttackStrengthTicker())) {
+            accessor.turtle$setAttackStrengthTicker(0);
         }
     }
 }

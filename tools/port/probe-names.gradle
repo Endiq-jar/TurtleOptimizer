@@ -24,6 +24,8 @@ allprojects {
                     'net/minecraft/world/item/EndCrystalItem',
                     'net/minecraft/client/particle/ParticleEngine',
                 ]
+                // Nested classes are skipped on purpose: a "### Foo$Bar" header would be counted as a
+                // second "### Foo" and scramble the class attribution in the report below.
 
                 def jars = []
                 project.configurations.each { cfg ->

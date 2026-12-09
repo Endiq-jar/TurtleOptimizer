@@ -62,13 +62,8 @@ jobs:
           test -f probe-names.txt || { echo "::warning title=probe::no probe file"; exit 0; }
           echo "::warning title=probe::$(head -1 probe-names.txt)"
           grep -E 'NOTFOUND|PARSEFAIL' probe-names.txt | head -3 | while IFS= read -r r; do echo "::warning title=failed::${r}"; done
-          # LivingEntity's item-use methods, split across a few annotations to fit.
-          awk '/^### /{n=$2; sub(/.*\./,"",n); next} /^M /{print n"|"$2"|"$3}' probe-names.txt \
-            | grep -E '^LivingEntity\|' | grep -iE 'using|useitem|item' | head -26 \
-            | while IFS='|' read -r c m d; do echo "::warning title=sig::${c}.${m} ${d}"; done
-          awk '/^### /{n=$2; sub(/.*\./,"",n); next} /^M /{print n"|"$2"|"$3}' probe-names.txt \
-            | grep -E '^(ClientLevel|ClientPacketListener)\|' | grep -E '\|(setServerVerifiedBlockState|setBlock|setBlocksDirty|handleBlockUpdate|handleAddEntity|handleRemoveEntities|handleExplosion|handleEntityEvent|handleSetHealth)\|' \
-            | head -16 | while IFS='|' read -r c m d; do echo "::warning title=sig2::${c}.${m} ${d}"; done
+          grep -E '^M (setServerVerifiedBlockState|setBlock|setBlocksDirty|handleBlockUpdate|handleAddEntity|handleRemoveEntities|handleExplosion|handleEntityEvent|handleSetHealth) ' probe-names.txt \
+            | head -20 | while IFS= read -r r; do echo "::warning title=sig::${r}"; done
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
