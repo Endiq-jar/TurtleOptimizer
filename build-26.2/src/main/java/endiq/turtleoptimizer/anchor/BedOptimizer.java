@@ -62,7 +62,7 @@ public final class BedOptimizer {
         net.minecraft.core.Direction away = part == net.minecraft.world.level.block.state.properties.BedPart.HEAD
                 ? facing.getOpposite()
                 : facing;
-        BlockPos other = pos.offset(away);
+        BlockPos other = pos.relative(away);
 
         // Both halves are set to air, which already removes their collision; a clip on top would only
         // add map traffic for a block that no longer exists.
