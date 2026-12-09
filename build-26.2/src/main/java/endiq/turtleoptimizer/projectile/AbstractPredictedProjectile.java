@@ -60,16 +60,16 @@ public abstract class AbstractPredictedProjectile extends Projectile {
      * has to. Predictions track nothing in the data tracker.
      */
     @Override
-    protected void initDataTracker(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
     }
 
     /** Predictions never need to round-trip through NBT. */
     @Override
-    protected void readCustomDataFromNbt(net.minecraft.nbt.CompoundTag nbt) {
+    protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag nbt) {
     }
 
     @Override
-    protected void writeCustomDataToNbt(net.minecraft.nbt.CompoundTag nbt) {
+    protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag nbt) {
     }
 
     /**
@@ -95,8 +95,8 @@ public abstract class AbstractPredictedProjectile extends Projectile {
         double nextY = this.getY() + velocity.y;
         double nextZ = this.getZ() + velocity.z;
 
-        velocity = velocity.multiply(this.kind.drag());
-        if (!this.hasNoGravity()) {
+        velocity = velocity.multiply(this.kind.drag(), this.kind.drag(), this.kind.drag());
+        if (!this.isNoGravity()) {
             velocity = new Vec3(velocity.x, velocity.y - this.kind.gravity(), velocity.z);
         }
         this.setDeltaMovement(velocity);

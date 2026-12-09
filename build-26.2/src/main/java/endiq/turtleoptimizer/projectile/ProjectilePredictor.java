@@ -30,11 +30,11 @@ public final class ProjectilePredictor {
         Vec3 movement = velocity;
         for (int step = 0; step < MAX_STEPS; step++) {
             Vec3 next = position.add(movement);
-            if (!world.isEmptyBlock(BlockPos.ofFloored(next))) {
+            if (!world.isEmptyBlock(BlockPos.containing(next))) {
                 // Report the face we would have crossed rather than the block centre.
                 return raycast(world, position, next);
             }
-            movement = movement.multiply(kind.drag());
+            movement = movement.multiply(kind.drag(), kind.drag(), kind.drag());
             movement = new Vec3(movement.x, movement.y - kind.gravity(), movement.z);
             position = next;
         }

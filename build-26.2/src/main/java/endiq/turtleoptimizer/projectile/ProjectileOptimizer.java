@@ -140,18 +140,23 @@ public final class ProjectileOptimizer {
      * manager - the same route Fabric's own testmod uses - and treat a missing registry as "not
      * enchanted", which is the safe direction: it suppresses a prediction rather than inventing one.
      */
+    /**
+     * Reads an enchantment level straight off the stack's enchantment component.
+     *
+     * <p>1.21.1 needed a registry lookup for this because enchantments had become registry entries and
+     * the level helper took a {@code RegistryEntry}. 26.2 exposes the stored enchantments as an
+     * {@code ItemEnchantments} directly, so no registry is involved at all: iterate the holders that are
+     * already on the item and compare by id. That is both simpler and cheaper - the old version did a
+     * registry lookup on every right click.</p>
+     */
     private static boolean hasEnchantment(LocalPlayer player, String id, ItemStack stack) {
-        net.minecraft.core.RegistryAccess registries = player.level().registryAccess();
-        if (registries == null) {
-            return false;
+        net.minecraft.world.item.enchantment.ItemEnchantments enchantments = stack.getEnchantments();
+        for (var holder : enchantments.keySet()) {
+            var key = holder.unwrapKey();
+            if (key.isPresent() && key.get().identifier().getPath().equals(id)) {
+                return enchantments.getLevel(holder) > 0;
+            }
         }
-        var registry = registries.get(net.minecraft.core.registries.Registries.ENCHANTMENT);
-        if (registry == null) {
-            return false;
-        }
-        return registry.getEntry(net.minecraft.resources.ResourceKey.create(
-                        net.minecraft.core.registries.Registries.ENCHANTMENT, net.minecraft.resources.Identifier.withDefaultNamespace(id)))
-                .map(entry -> EnchantmentHelper.getLevel(entry, stack) > 0)
-                .orElse(false);
+        return false;
     }
 }
