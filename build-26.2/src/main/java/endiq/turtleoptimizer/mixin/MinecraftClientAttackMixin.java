@@ -3,7 +3,6 @@ package endiq.turtleoptimizer.mixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -16,26 +15,27 @@ import endiq.turtleoptimizer.hit.PvpOptimizer;
 /**
  * Hit optimizer: re-decide the target on the click, and never let the local cooldown eat a swing.
  *
- * <p>{@code Minecraft#startAttack} refuses to do anything while {@code attackStrengthTicker > 0}, and
- * the ticker is set to 10 ticks after a miss or a block hit. It then acts on {@code hitResult}, which was
- * picked by the last rendered frame. Both are client side pacing decisions with no effect on server
- * authority, and both are the reason a click sometimes does nothing.</p>
+ * <p>{@code Minecraft#startAttack} refuses to do anything while the player's attack strength ticker is
+ * still counting, and the ticker is reset to 10 ticks after a miss or a block hit. It then acts on
+ * {@code hitResult}, which was picked by the last rendered frame. Both are client side pacing decisions
+ * with no effect on server authority, and both are the reason a click sometimes does nothing.</p>
  *
- * <p>This mixin clears the short ticker (never the 10000 tick one used while the window is unfocused)
- * and re-runs vanilla's own pick immediately before the attack, so a target that moved into your
- * crosshair since the last frame is hit. Reach, the attack strength bar and the packet contents are all
+ * <p>This mixin clears the short ticker (never the long one used while the window is unfocused) and
+ * re-runs vanilla's own pick immediately before the attack, so a target that moved into your crosshair
+ * since the last frame is hit. Reach, the attack strength bar and the packet contents are all
  * untouched.</p>
+ *
+ * <p>The ticker is <b>not</b> a field on {@code Minecraft}. In the Yarn names this mod was written
+ * against it was shadowed there, but it has always lived on the player entity, so it is read and
+ * written through {@link LocalPlayer} instead. Shadowing a field that does not exist on the target
+ * class is a load-time crash, not a compile error - which is exactly what this file used to do.</p>
  */
 @Mixin(Minecraft.class)
 public abstract class MinecraftClientAttackMixin {
 
-    /** Vanilla's local attack anti-spam counter. Protected, so it has to be shadowed. */
-    @Shadow
-    protected int attackStrengthTicker;
-
     /**
-     * Runs at the head of {@code startAttack}. When the local anti-spam cooldown is what is blocking
-     * the click, it is cleared here so the attack goes through on this tick.
+     * Runs at the head of {@code startAttack}. When the local anti-spam ticker is what is blocking the
+     * click, it is cleared here so the attack goes through on this tick.
      */
     @Inject(method = "startAttack", at = @At("HEAD"))
     private void turtle$beforeAttack(CallbackInfoReturnable<Boolean> cir) {
@@ -44,13 +44,13 @@ public abstract class MinecraftClientAttackMixin {
         if (player == null || client.level == null) {
             return;
         }
-        // Re-pick what the player is looking at right now, before vanilla reads crosshairTarget.
+        // Re-pick what the player is looking at right now, before vanilla reads hitResult.
         if (OptimizerConfig.isEnabled(OptimizerFeature.HIT)) {
             HitOptimizer.retarget(player, 1.0F);
         }
-        // 10000 is vanilla's "window unfocused / pause menu" value and must never be cleared.
-        if (PvpOptimizer.shouldClearCooldown(this.attackStrengthTicker)) {
-            this.attackStrengthTicker = 0;
+        // 100 is vanilla's "window unfocused / pause menu" value and must never be cleared.
+        if (PvpOptimizer.shouldClearCooldown(player.attackStrengthTicker)) {
+            player.attackStrengthTicker = 0;
         }
     }
 }

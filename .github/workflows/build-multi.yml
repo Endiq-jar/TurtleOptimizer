@@ -61,11 +61,10 @@ jobs:
           PROBE_OUT=$PWD/probe-names.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q 2>&1 | tail -5 || true
           test -f probe-names.txt || { echo "::warning title=probe::no probe file"; exit 0; }
           echo "::warning title=probe::$(head -1 probe-names.txt)"
-          grep -E 'NOTFOUND|PARSEFAIL' probe-names.txt | head -4 | while IFS= read -r l; do echo "::warning title=failed::${l}"; done
-          # Everything, batched into as few annotations as possible: class + its members on one line.
-          awk '/^### /{if(line!="")print line; gsub(/.*\./,"",$2); line=$2"="; next} /^[MF] /{line=line" "$2} END{if(line!="")print line}' probe-names.txt \
-            | head -12 | while IFS= read -r l; do echo "::warning title=names::${l}"; done
-          echo "::warning title=probe::total members $(grep -cE '^[MF] ' probe-names.txt)"
+          grep -E 'NOTFOUND|PARSEFAIL' probe-names.txt | head -3 | while IFS= read -r l; do echo "::warning title=failed::${l}"; done
+          # Only the signatures our mixins must match, so the whole answer fits in the annotation limit.
+          grep -E '^### (ClientLevel|ClientPacketListener|MultiPlayerGameMode|Minecraft|EndCrystalItem|LivingEntity|LocalPlayer)$|^M (setServerVerifiedBlockState|setBlock|disconnect|setBlocksDirty|handleBlockUpdate|handleAddEntity|handleRemoveEntities|handleExplosion|handleEntityEvent|handleSetHealth|useItemOn|useItem|attack|interact|releaseUsingItem|startAttack|startUseItem|tick|useOn|sendPosition|getUseItemRemainingTicks|completeUsingItem|updateUsingItem|triggerItemUseEffects) ' probe-names.txt \
+            | awk '/^### /{print "::warning title=cls::"$2; next} {print "::warning title=sig::"$2" "$3}' | head -60
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew

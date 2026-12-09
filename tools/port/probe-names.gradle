@@ -114,14 +114,14 @@ void parseClass(byte[] b, File out) {
         for (int a = 0; a < ac; a++) { d.readUnsignedShort(); int len = d.readInt(); d.skipBytes(len) }
         out << "F " + utf8[ni] + "\n"
     }
-    // methods
+    // methods, with descriptors: the parameter types are what a @Inject signature has to match
     int methodCount = d.readUnsignedShort()
     for (int i = 0; i < methodCount; i++) {
         d.readUnsignedShort()
         int ni = d.readUnsignedShort()
-        d.readUnsignedShort()
+        int di = d.readUnsignedShort()
         int ac = d.readUnsignedShort()
         for (int a = 0; a < ac; a++) { d.readUnsignedShort(); int len = d.readInt(); d.skipBytes(len) }
-        out << "M " + utf8[ni] + "\n"
+        out << "M " + utf8[ni] + " " + utf8[di] + "\n"
     }
 }
