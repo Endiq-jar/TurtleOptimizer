@@ -63,9 +63,9 @@ public final class ProjectileLaunch {
                 triangular(JITTER, DIVERGENCE),
                 triangular(JITTER, DIVERGENCE),
                 triangular(JITTER, DIVERGENCE));
-        Vec3 launch = direction.add(jitter).multiply(speed);
+        Vec3 launch = direction.add(jitter).multiply(speed, speed, speed);
         Vec3 own = shooter.getDeltaMovement();
-        double ownY = shooter.isOnGround() ? 0.0D : own.y;
+        double ownY = shooter.onGround() ? 0.0D : own.y;
         return launch.add(own.x, ownY, own.z);
     }
 

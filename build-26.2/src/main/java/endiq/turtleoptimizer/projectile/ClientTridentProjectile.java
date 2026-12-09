@@ -18,7 +18,7 @@ public class ClientTridentProjectile extends ThrownTrident {
 
     public ClientTridentProjectile(ProjectileKind kind, Level world, Vec3 position, Vec3 velocity,
                                    ItemStack stack) {
-        super(net.minecraft.world.entity.EntityType.TRIDENT, world);
+        super(kind.type(), world);
         this.kind = kind;
         this.stack = stack == null ? ItemStack.EMPTY : stack;
         this.setPos(position.x, position.y, position.z);
@@ -52,7 +52,7 @@ public class ClientTridentProjectile extends ThrownTrident {
         double nextZ = this.getZ() + velocity.z;
 
         velocity = velocity.multiply(this.kind.drag(), this.kind.drag(), this.kind.drag());
-        if (!this.hasNoGravity()) {
+        if (!this.isNoGravity()) {
             velocity = new Vec3(velocity.x, velocity.y - this.kind.gravity(), velocity.z);
         }
         this.setDeltaMovement(velocity);

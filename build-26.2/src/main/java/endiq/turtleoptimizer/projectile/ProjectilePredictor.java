@@ -64,6 +64,6 @@ public final class ProjectilePredictor {
         // world.phys.shapes. absent() is the explicit "no entity" shape context, which is all a
         // projectile needs.
         return world.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.absent())).getLocation();
+                ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getLocation();
     }
 }

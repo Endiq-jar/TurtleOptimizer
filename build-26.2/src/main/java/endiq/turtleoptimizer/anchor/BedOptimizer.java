@@ -41,7 +41,7 @@ public final class BedOptimizer {
         }
         // Beds only explode where the dimension disallows sleeping. The check is the same property the
         // server uses, so a custom dimension that permits beds is correctly left alone.
-        if (world.getDimension().bedWorks()) {
+        if (world.dimensionType().bedWorks()) {
             return;
         }
         BlockState state = GhostWorld.serverState(world, pos);
@@ -56,7 +56,7 @@ public final class BedOptimizer {
      * swallowed rather than replayed.
      */
     private static void explode(ClientLevel world, BlockPos pos, BlockState state) {
-        Direction facing = state.get(Properties.HORIZONTAL_FACING);
+        net.minecraft.core.Direction facing = state.get(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
         BlockPos other = pos.offset(state.get(BedBlock.PART) == BedPart.HEAD
                 ? facing.getOpposite()
                 : facing);

@@ -71,13 +71,19 @@ public abstract class AbstractPredictedProjectile extends Projectile {
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
     }
 
-    /** Predictions never need to round-trip through NBT. */
+    /**
+     * Predictions never need to round-trip through NBT.
+     *
+     * <p>26.2 replaced the CompoundTag-based save hooks with {@code ValueOutput}/{@code ValueInput},
+     * so the signatures changed even though the bodies stay empty. They are kept rather than removed
+     * because they document that this entity deliberately stores nothing.</p>
+     */
     @Override
-    protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag nbt) {
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
     }
 
     @Override
-    protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag nbt) {
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
     }
 
     @Override
