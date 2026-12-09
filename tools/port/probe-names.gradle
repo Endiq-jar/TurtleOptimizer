@@ -1,11 +1,14 @@
-// Temporary diagnostic: print the real 26.2 member names for the classes the mixins target.
+// Dump the member lists of the game classes our mixins target, straight out of the game jar.
 //
-// Mixin resolves @Shadow field names and @Inject method strings at runtime, so javac cannot catch a
-// Yarn name left in a Mojang-mapped tree. CI annotations are the only channel back out of this
-// environment, so this task parses the raw class file and writes a plain list.
+// Mixin resolves @Shadow field names, @Inject(method = "...") names and @At targets from plain
+// strings, so javac never checks them. This task, plus tools/port/verify_mixin_names.py, is the check
+// that does. It parses the class file constant pool rather than calling Class.forName, so it does not
+// need every transitive supertype on a classloader just to answer "what does this class declare".
 //
-// Reading the constant pool directly avoids Class.forName, which would need every transitive
-// dependency of every supertype on the classpath just to answer "what fields does this class declare".
+// The list of classes comes from the mixin sources themselves, resolved through each file's imports.
+// That matters because 1.21.1 is Yarn-mapped (MinecraftClient) and 26.2 is Mojang (Minecraft): the
+// same mixin target is a different internal path in each module, so a hard-coded table would be wrong
+// for one of them.
 
 allprojects {
     afterEvaluate { project ->
@@ -14,48 +17,41 @@ allprojects {
                 def out = new File(System.getenv('PROBE_OUT') ?: 'probe-names.txt')
                 out.text = ''
 
-                // 1.21.1 is Yarn-mapped and 26.2 ships Mojang names, so the same simple class name is a
-                // different internal path in each. Each module lists its own targets here.
-                def wanted = (project.findProperty('probeClasses')?.toString()?.split(',')?.toList() ?: [
-                    'net/minecraft/client/Minecraft',
-                    'net/minecraft/client/multiplayer/MultiPlayerGameMode',
-                    'net/minecraft/client/multiplayer/ClientLevel',
-                    'net/minecraft/client/multiplayer/ClientPacketListener',
-                    'net/minecraft/client/player/LocalPlayer',
-                    'net/minecraft/world/entity/LivingEntity',
-                    'net/minecraft/world/item/EndCrystalItem',
-                    'net/minecraft/client/particle/ParticleEngine',
-                    'net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket',
-                    'net/minecraft/world/entity/Entity',
-                    'net/minecraft/world/entity/player/Player',
-                ]).collect { it.trim() }.findAll { it }
-                // Nested classes are skipped on purpose: a "### Foo$Bar" header would be counted as a
-                // second "### Foo" and scramble the class attribution in the report below.
-
-                def jars = []
-                project.configurations.each { cfg ->
-                    try {
-                        cfg.files.each { f ->
-                            if (f.name.endsWith('.jar')) jars << f
-                        }
-                    } catch (Throwable ignored) { }
-                }
-
-                // Make sure every class our mixins target is in the wanted list, and that the list is
-                // not missing a class the check would then report as unknown.
+                def wanted = new LinkedHashSet<String>()
                 def srcDir = new File(project.projectDir, 'src/main/java/endiq/turtleoptimizer/mixin')
-                if (srcDir.isDirectory()) {
-                    srcDir.listFiles()?.each { f ->
-                        if (!f.name.endsWith('.java')) return
-                        def m = (f.text =~ /@Mixin\(([A-Za-z0-9_.]+)\.class\)/)
-                        if (!m.find()) return
-                        def binary = m.group(1).replace('.', '/')
-                        if (!wanted.contains(binary)) wanted << binary
+                srcDir.listFiles()?.sort()?.each { f ->
+                    if (f?.name?.endsWith('.java') != true) return
+                    def text = f.text
+
+                    // simple name -> fully qualified name, from this file's net.minecraft imports
+                    def imports = [:]
+                    def im = (text =~ /import\s+(net\.minecraft\.[A-Za-z0-9_.]+);/)
+                    im.each { g ->
+                        def fqn = g[1]
+                        imports[fqn.substring(fqn.lastIndexOf('.') + 1)] = fqn
+                    }
+
+                    def tm = (text =~ /@Mixin\(([A-Za-z0-9_.$]+)\.class\)/)
+                    while (tm.find()) {
+                        def target = tm.group(1)
+                        if (target.contains('$')) return
+                        def fqn = target.contains('.') ? target : imports[target]
+                        if (fqn != null) wanted << fqn.replace('.', '/')
                     }
                 }
 
+                // Classes only named inside @At descriptors are not @Mixin targets, so add them by hand.
+                ['net/minecraft/world/item/ItemStack',
+                 'net/minecraft/util/Mth',
+                 'net/minecraft/util/math/Mth'].each { wanted << it }
+
+                def jars = []
+                project.configurations.each { cfg ->
+                    try { cfg.files.each { f -> if (f.name.endsWith('.jar')) jars << f } }
+                    catch (Throwable ignored) { }
+                }
+
                 wanted.each { cn ->
-                    // Find the jar that holds this class.
                     def bytes = null
                     for (j in jars) {
                         def zf = null
@@ -66,7 +62,6 @@ allprojects {
                                 def is = zf.getInputStream(e)
                                 bytes = is.bytes
                                 is.close()
-                                zf.close()
                                 break
                             }
                         } catch (Throwable ignored) {
@@ -87,10 +82,10 @@ allprojects {
     }
 }
 
-// Minimal constant-pool walker: enough to list field_info and method_info names.
+/** Minimal constant-pool walker: enough to list field_info and method_info names and descriptors. */
 void parseClass(byte[] b, File out) {
-    // A jar entry can be a nested (in-jar) jar in some Loom layouts; peel those first.
     if (b.length > 4 && (b[0] & 0xFF) == 0x50 && (b[1] & 0xFF) == 0x4B) {
+        // A jar entry can itself be a jar in some Loom layouts; peel it first.
         def inner = new java.util.zip.ZipInputStream(new ByteArrayInputStream(b))
         def e = inner.nextEntry
         while (e != null) {
@@ -100,43 +95,36 @@ void parseClass(byte[] b, File out) {
         inner.close()
     }
     def d = new DataInputStream(new ByteArrayInputStream(b))
-    int magic = d.readInt()
-    if (magic != (int) 0xCAFEBABE) throw new IllegalArgumentException('not a class: ' + Integer.toHexString(magic) + ' len=' + b.length)
-    d.readUnsignedShort(); d.readUnsignedShort()          // minor, major
+    if (d.readInt() != (int) 0xCAFEBABE) throw new IllegalArgumentException('not a class')
+    d.readUnsignedShort(); d.readUnsignedShort()
     int cpCount = d.readUnsignedShort()
     def utf8 = new String[cpCount]
-    def tags = new int[cpCount]
     for (int i = 1; i < cpCount; i++) {
         int tag = d.readUnsignedByte()
-        tags[i] = tag
         switch (tag) {
-            case 1: utf8[i] = d.readUTF(); break                       // Utf8
-            case 7: case 8: case 16: case 19: case 20: d.readUnsignedShort(); break   // Class/String/MethodType/Module/Package
-            case 15: d.readUnsignedByte(); d.readUnsignedShort(); break               // MethodHandle
+            case 1: utf8[i] = d.readUTF(); break
+            case 7: case 8: case 16: case 19: case 20: d.readUnsignedShort(); break
+            case 15: d.readUnsignedByte(); d.readUnsignedShort(); break
             case 3: case 4: case 9: case 10: case 11: case 12: case 17: case 18:
                 d.readUnsignedShort(); d.readUnsignedShort(); break
-            case 5: case 6: d.readLong(); i++; break                   // Long/Double take two slots
+            case 5: case 6: d.readLong(); i++; break
             default: throw new IllegalStateException('tag ' + tag)
         }
     }
-    d.readUnsignedShort()                                  // access_flags
-    d.readUnsignedShort()                                  // this_class
-    d.readUnsignedShort()                                  // super_class
-    int ifCount = d.readUnsignedShort()
-    for (int i = 0; i < ifCount; i++) { d.readUnsignedShort() }
-    // fields
-    int fieldCount = d.readUnsignedShort()
-    for (int i = 0; i < fieldCount; i++) {
-        d.readUnsignedShort()                              // access
+    d.readUnsignedShort(); d.readUnsignedShort(); d.readUnsignedShort()
+    int ic = d.readUnsignedShort()
+    for (int i = 0; i < ic; i++) d.readUnsignedShort()
+    int fc = d.readUnsignedShort()
+    for (int i = 0; i < fc; i++) {
+        d.readUnsignedShort()
         int ni = d.readUnsignedShort()
-        d.readUnsignedShort()                              // descriptor
+        d.readUnsignedShort()
         int ac = d.readUnsignedShort()
         for (int a = 0; a < ac; a++) { d.readUnsignedShort(); int len = d.readInt(); d.skipBytes(len) }
         out << "F " + utf8[ni] + "\n"
     }
-    // methods, with descriptors: the parameter types are what a @Inject signature has to match
-    int methodCount = d.readUnsignedShort()
-    for (int i = 0; i < methodCount; i++) {
+    int mc = d.readUnsignedShort()
+    for (int i = 0; i < mc; i++) {
         d.readUnsignedShort()
         int ni = d.readUnsignedShort()
         int di = d.readUnsignedShort()
