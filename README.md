@@ -164,11 +164,12 @@ prediction mod can fix.
 
 ## Other Minecraft versions
 
-1.19.2 is the complete build. Partial builds exist for **1.21.1** and **26.2** - they contain the CPvP
-particle optimizer, the settings screen and the keybind, but not the fourteen prediction optimizers yet.
+**1.19.2**, **1.21.1** and **26.2** are all complete: fifteen optimizers, the 0-3 aggression levels,
+the in-game settings screen and the keybind.
 
-See **[VERSIONS.md](VERSIONS.md)** for which jar to download, where to get it from Actions, and exactly
-what each version contains.
+See **[VERSIONS.md](VERSIONS.md)** for which jar to download, where to get it from Actions, and the one
+26.2 caveat (block writes lost their flag argument, so predicted block changes cost what a normal block
+change costs).
 
 ## Building
 

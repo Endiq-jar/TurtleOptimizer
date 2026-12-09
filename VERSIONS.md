@@ -6,8 +6,8 @@ Minecraft version.
 | Minecraft | Jar | Status |
 | --- | --- | --- |
 | 1.19.2 | `turtleoptimizer-1.2.0.jar` | full mod: all 15 optimizers |
-| 1.21.1 | `turtleoptimizer-1.21.1-1.3.0.jar` | **partial**: particle optimizer + settings screen |
-| 26.2 | `turtleoptimizer-26.2-1.3.0.jar` | **partial**: particle optimizer + settings screen |
+| 1.21.1 | `turtleoptimizer-1.21.1-1.3.0.jar` | all 15 optimizers |
+| 26.2 | `turtleoptimizer-26.2-1.3.0.jar` | all 15 optimizers, with one caveat below |
 
 ## How to download
 
@@ -32,22 +32,24 @@ this one. That is why the jars are also attached to **Releases** when a `v*` tag
 All fifteen optimizers: anchor, crystal, projectile, firework, XP bottle, potion, consumable, totem,
 totem anti-ghost, hit, PvP, mace, input, item use, and the CPvP particle budget.
 
-### 1.21.1 and 26.2 — partial, not a full port
+### 1.21.1 — complete
 
-These contain the parts that compile against those versions:
+Same fifteen optimizers as 1.19.2, same aggression defaults, same settings screen. The code is a port,
+not a subset: anchor, crystal, projectile, firework, XP bottle, potion, consumable, totem, totem
+anti-ghost, hit, PvP, mace, input, item use and the CPvP particle budget are all present.
 
-- **CPvP particle budget** — the frame-time optimizer
-- **Settings screen** with the aggression level and every per-optimizer toggle
-- **Keybind** under Options → Controls
+### 26.2 — complete, with one honest caveat
 
-The **fourteen prediction optimizers are not in these jars yet.** They were written against 1.19.2 and
-1.21.1 changed what they rely on: `Entity.world` is now private and reached through `level()`,
-`ClientWorld.addEntity` has a different signature, and several item and entity helpers moved. Each needs
-rewriting rather than renaming.
+All fifteen optimizers are here. The caveat is block writes.
 
-The config file and settings screen still list all fifteen features, so turning one on does nothing in
-these builds — there is no prediction code behind it. This is deliberate: the screen and config stay
-stable when the rest is ported.
+For the anchor and bed predictions this mod writes blocks client-side to show the blast immediately.
+The 1.19.2 and 1.21.1 builds could pass flags that skipped lighting and neighbour updates, which is
+what made those writes cheap. **26.2 removed the flag argument from block writes entirely**, so there
+is no way to express that optimisation any more. The writes still happen and the prediction still
+works; they simply cost what a normal block change costs.
+
+The rest of the ghost-world machinery - the overlay, the pending-update suppression, the explosion
+coalescing, the particle budget - is intact and still does its job.
 
 ## Requirements
 
