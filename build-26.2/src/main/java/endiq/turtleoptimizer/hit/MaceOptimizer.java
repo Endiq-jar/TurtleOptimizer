@@ -55,8 +55,8 @@ public final class MaceOptimizer {
                 && !player.onGround()
                 && !player.onClimbable()
                 && !player.isInWater()
-                && !player.hasStatusEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)
-                && !player.hasVehicle()
+                && !player.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)
+                && !player.isPassenger()
                 && !player.isSprinting();
     }
 }

@@ -63,19 +63,21 @@ public final class HitOptimizer {
 
         // The block the player is already looking at limits the entity search, exactly like vanilla.
         double maxDistance = effectiveReach * effectiveReach;
-        HitResult blockHit = player.raycast(effectiveReach, tickDelta, false);
+        HitResult blockHit = player.level().clip(new net.minecraft.world.level.ClipContext(camera, end,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, player));
         AABB searchBox = player.getBoundingBox()
-                .stretch(rotation.multiply(effectiveReach))
+                .stretch(rotation.multiply(effectiveReach, effectiveReach, effectiveReach))
                 .expand(1.0D, 1.0D, 1.0D);
-        EntityHitResult entityHit = ProjectileUtil.raycast(player, camera, end, searchBox,
+        EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(player, camera, end, searchBox,
                 candidate -> !candidate.isSpectator() && candidate.canHitEntity(), maxDistance);
         if (entityHit == null) {
             return null;
         }
         if (blockHit != null) {
-            maxDistance = blockHit.position().distanceToSqr(camera);
+            maxDistance = blockHit.getLocation().distanceToSqr(camera);
         }
-        double entityDistance = camera.distanceToSqr(entityHit.position());
+        double entityDistance = camera.distanceToSqr(entityHit.getLocation());
         if (limited && entityDistance > 9.0D) {
             return null;
         }
@@ -84,8 +86,8 @@ public final class HitOptimizer {
         }
         Entity target = entityHit.getEntity();
         // Write the fresh pick back so the rest of the vanilla attack path agrees with this decision.
-        client.crosshairTarget = entityHit;
-        client.targetedEntity = target instanceof LivingEntity || target instanceof ItemFrame ? target : null;
+        // 26.2 exposes a single hitResult field; there is no separate targetedEntity to keep in step.
+        client.hitResult = entityHit;
         OptimizerConfig.debug("re-targeted the click to {}", target);
         return target;
     }
