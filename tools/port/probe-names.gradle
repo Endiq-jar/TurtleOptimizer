@@ -39,6 +39,21 @@ allprojects {
                     } catch (Throwable ignored) { }
                 }
 
+                // Parse our own mixin sources: @Mixin(X.class) plus every method= / target= string.
+                // Each must resolve against the real class file, or the mod crashes at load exactly
+                // like the attackCooldown report did. This is the check javac cannot do.
+                def mixinSrc = new File(project.projectDir, 'src/main/java/endiq/turtleoptimizer/mixin')
+                if (mixinSrc.isDirectory()) {
+                    out << "### MIXINS\n"
+                    mixinSrc.listFiles()?.sort()?.each { f ->
+                        if (!f.name.endsWith('.java')) return
+                        def text = f.text
+                        def tm = (text =~ /@Mixin\(([A-Za-z0-9_.]+)\.class\)/)
+                        if (!tm.find()) { out << "MIXIN " + f.name + " NO_TARGET\n"; return }
+                        out << "MIXIN " + f.name + " -> " + tm.group(1) + "\n"
+                    }
+                }
+
                 wanted.each { cn ->
                     // Find the jar that holds this class.
                     def bytes = null

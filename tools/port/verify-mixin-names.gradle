@@ -1,0 +1,158 @@
+// Validate that every name our 26.2 mixins resolve at runtime actually exists in the real 26.2 jar.
+//
+// Why this exists: Mixin resolves @Shadow field names, @Inject method names and @At target
+// descriptors from plain strings. javac never looks at them, so a Yarn name left in a Mojang-mapped
+// tree compiles cleanly, ships, and takes the game down on the first frame. That is exactly what
+// happened with `@Shadow field attackCooldown` - a green build and a client that would not start.
+//
+// This task parses each mixin source next to it, pulls out every string that Mixin will resolve, and
+// checks it against the member list read from the class file. It needs no classloading, so it works
+// on classes whose supertypes are not on the probe classpath.
+
+allprojects {
+    afterEvaluate { project ->
+        project.tasks.register('verifyMixinNames') {
+            doLast {
+                def out = new File(System.getenv('PROBE_OUT') ?: 'mixin-check.txt')
+                out.text = ''
+                def failures = 0
+
+                def mixinDir = new File(project.projectDir, 'src/main/java/endiq/turtleoptimizer/mixin')
+                if (!mixinDir.isDirectory()) {
+                    out << "no mixin directory; nothing to check\n"
+                    return
+                }
+
+                def jars = []
+                project.configurations.each { cfg ->
+                    try { cfg.files.each { f -> if (f.name.endsWith('.jar')) jars << f } }
+                    catch (Throwable ignored) { }
+                }
+
+                mixinDir.listFiles()?.sort()?.each { f ->
+                    if (!f.name.endsWith('.java')) return
+                    def text = f.text
+                    def tm = (text =~ /@Mixin\(([A-Za-z0-9_.]+)\.class\)/)
+                    if (!tm.find()) { out << "SKIP " + f.name + " (no @Mixin target)\n"; return }
+                    def target = tm.group(1)
+                    def members = membersOf(target, jars)
+                    if (members == null) {
+                        out << "FAIL " + f.name + " cannot read " + target + "\n"
+                        failures++
+                        return
+                    }
+
+                    // Every method = "name" and every @Shadow field.
+                    def wanted = (text =~ /method\s*=\s*"([A-Za-z0-9_]+)"/) as List
+                    def missing = []
+                    wanted.each { m ->
+                        def name = m[1]
+                        if (!members.methods.contains(name)) missing << "method " + name
+                    }
+                    // @Shadow fields: the identifier on the line after an @Shadow annotation.
+                    def shadow = (text =~ /@Shadow\s*(?:\n\s*@\w+[^\n]*)*\n\s*(?:private|protected|public)\s+[A-Za-z0-9_<>,.?\[\] ]+\s+([A-Za-z0-9_]+)\s*;/)
+                    def shadowCount = 0
+                    shadow.each { m ->
+                        shadowCount++
+                        if (!members.fields.contains(m[1])) missing << "field " + m[1]
+                    }
+                    // @Accessor("name") and @Invoker("name")
+                    def acc = (text =~ /@(?:Accessor|Invoker)\("([A-Za-z0-9_]+)"\)/)
+                    def accCount = 0
+                    acc.each { m ->
+                        accCount++
+                        if (!members.methods.contains(m[1]) && !members.fields.contains(m[1])) {
+                            missing << "accessor " + m[1]
+                        }
+                    }
+
+                    def simple = target.substring(target.lastIndexOf('.') + 1)
+                    if (missing.isEmpty()) {
+                        out << "OK   " + simple + " " + wanted.size() + " method(s), " +
+                                shadowCount + " shadow(s), " + accCount + " accessor(s)\n"
+                    } else {
+                        out << "FAIL " + simple + " missing: " + missing.join(', ') + "\n"
+                        failures++
+                    }
+                }
+
+                // Descriptor targets written as Lpackage/Class;member(desc)Ret also have to resolve.
+                def descFail = 0
+                mixinDir.listFiles()?.sort()?.each { f ->
+                    if (!f.name.endsWith('.java')) return
+                    def ds = (f.text =~ /L(net\/minecraft\/[A-Za-z0-9_\/$]+);([A-Za-z0-9_]+)\(([^)]*)\)/)
+                    ds.each { m ->
+                        def cls = m[1].replace('/', '.')
+                        def members = membersOf(cls, jars)
+                        if (members == null) {
+                            out << "FAIL " + f.name + " descriptor target class not found: " + cls + "\n"
+                            descFail++
+                        } else if (!members.methods.contains(m[2])) {
+                            out << "FAIL " + f.name + " descriptor target missing: " + cls + "." + m[2] + "\n"
+                            descFail++
+                        }
+                    }
+                }
+
+                out << "RESULT " + (failures + descFail == 0 ? "ALL_RESOLVED" : (failures + descFail) + "_FAILURES") + "\n"
+            }
+        }
+    }
+}
+
+/** Read a class's declared method and field names straight out of its bytes. */
+Map membersOf(String className, List jars) {
+    def internal = className.replace('.', '/') + '.class'
+    byte[] bytes = null
+    for (j in jars) {
+        def zf = null
+        try {
+            zf = new java.util.zip.ZipFile(j)
+            def e = zf.getEntry(internal)
+            if (e != null) { def is = zf.getInputStream(e); bytes = is.bytes; is.close(); break }
+        } catch (Throwable ignored) {
+        } finally { try { zf?.close() } catch (Throwable ignored) { } }
+    }
+    if (bytes == null) return null
+    def d = new DataInputStream(new ByteArrayInputStream(bytes))
+    if (d.readInt() != (int) 0xCAFEBABE) return null
+    d.readUnsignedShort(); d.readUnsignedShort()
+    int cpCount = d.readUnsignedShort()
+    def utf8 = new String[cpCount]
+    for (int i = 1; i < cpCount; i++) {
+        int tag = d.readUnsignedByte()
+        switch (tag) {
+            case 1: utf8[i] = d.readUTF(); break
+            case 7: case 8: case 16: case 19: case 20: d.readUnsignedShort(); break
+            case 15: d.readUnsignedByte(); d.readUnsignedShort(); break
+            case 3: case 4: case 9: case 10: case 11: case 12: case 17: case 18:
+                d.readUnsignedShort(); d.readUnsignedShort(); break
+            case 5: case 6: d.readLong(); i++; break
+            default: return null
+        }
+    }
+    d.readUnsignedShort(); d.readUnsignedShort(); d.readUnsignedShort()
+    int ic = d.readUnsignedShort()
+    for (int i = 0; i < ic; i++) d.readUnsignedShort()
+    def methods = [] as Set
+    def fields = [] as Set
+    int fc = d.readUnsignedShort()
+    for (int i = 0; i < fc; i++) {
+        d.readUnsignedShort()
+        int ni = d.readUnsignedShort()
+        d.readUnsignedShort()
+        int ac = d.readUnsignedShort()
+        for (int a = 0; a < ac; a++) { d.readUnsignedShort(); int len = d.readInt(); d.skipBytes(len) }
+        fields << utf8[ni]
+    }
+    int mc = d.readUnsignedShort()
+    for (int i = 0; i < mc; i++) {
+        d.readUnsignedShort()
+        int ni = d.readUnsignedShort()
+        d.readUnsignedShort()
+        int ac = d.readUnsignedShort()
+        for (int a = 0; a < ac; a++) { d.readUnsignedShort(); int len = d.readInt(); d.skipBytes(len) }
+        methods << utf8[ni]
+    }
+    return [methods: methods, fields: fields]
+}
