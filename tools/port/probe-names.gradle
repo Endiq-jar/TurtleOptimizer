@@ -69,8 +69,19 @@ allprojects {
 
 // Minimal constant-pool walker: enough to list field_info and method_info names.
 void parseClass(byte[] b, File out) {
+    // A jar entry can be a nested (in-jar) jar in some Loom layouts; peel those first.
+    if (b.length > 4 && (b[0] & 0xFF) == 0x50 && (b[1] & 0xFF) == 0x4B) {
+        def inner = new java.util.zip.ZipInputStream(new ByteArrayInputStream(b))
+        def e = inner.nextEntry
+        while (e != null) {
+            if (e.name.endsWith('.class')) { b = inner.bytes; break }
+            e = inner.nextEntry
+        }
+        inner.close()
+    }
     def d = new DataInputStream(new ByteArrayInputStream(b))
-    if (d.readInt() != 0xCAFEBABE) throw new IllegalArgumentException('not a class')
+    int magic = d.readInt()
+    if (magic != (int) 0xCAFEBABE) throw new IllegalArgumentException('not a class: ' + Integer.toHexString(magic) + ' len=' + b.length)
     d.readUnsignedShort(); d.readUnsignedShort()          // minor, major
     int cpCount = d.readUnsignedShort()
     def utf8 = new String[cpCount]
