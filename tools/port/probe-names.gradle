@@ -2,7 +2,10 @@
 //
 // Mixin resolves @Shadow field names and @Inject method strings at runtime, so javac cannot catch a
 // Yarn name left in a Mojang-mapped tree. CI annotations are the only channel back out of this
-// environment, so this task writes a plain list and the workflow turns it into annotations.
+// environment, so this task parses the raw class file and writes a plain list.
+//
+// Reading the constant pool directly avoids Class.forName, which would need every transitive
+// dependency of every supertype on the classpath just to answer "what fields does this class declare".
 
 allprojects {
     afterEvaluate { project ->
@@ -12,41 +15,102 @@ allprojects {
                 out.text = ''
 
                 def wanted = [
-                    'net.minecraft.client.Minecraft',
-                    'net.minecraft.client.multiplayer.MultiPlayerGameMode',
-                    'net.minecraft.client.multiplayer.ClientLevel',
-                    'net.minecraft.client.multiplayer.ClientPacketListener',
-                    'net.minecraft.client.player.LocalPlayer',
-                    'net.minecraft.world.entity.LivingEntity',
-                    'net.minecraft.world.item.EndCrystalItem',
-                    'net.minecraft.client.particle.ParticleEngine',
-                    'net.minecraft.client.particle.ParticleEngine$ParticleInstance',
+                    'net/minecraft/client/Minecraft',
+                    'net/minecraft/client/multiplayer/MultiPlayerGameMode',
+                    'net/minecraft/client/multiplayer/ClientLevel',
+                    'net/minecraft/client/multiplayer/ClientPacketListener',
+                    'net/minecraft/client/player/LocalPlayer',
+                    'net/minecraft/world/entity/LivingEntity',
+                    'net/minecraft/world/item/EndCrystalItem',
+                    'net/minecraft/client/particle/ParticleEngine',
                 ]
 
-                // Find the minecraft jar among this project's resolved dependencies.
                 def jars = []
                 project.configurations.each { cfg ->
                     try {
                         cfg.files.each { f ->
-                            if (f.name.contains('minecraft') && f.name.endsWith('.jar')) jars << f
+                            if (f.name.endsWith('.jar')) jars << f
                         }
                     } catch (Throwable ignored) { }
                 }
-                out << "JARS " + jars.collect { it.name }.join(',') + "\n"
 
-                def loader = new URLClassLoader(jars.collect { it.toURI().toURL() } as URL[],
-                        (ClassLoader) null)
                 wanted.each { cn ->
+                    // Find the jar that holds this class.
+                    def bytes = null
+                    for (j in jars) {
+                        def zf = null
+                        try {
+                            zf = new java.util.zip.ZipFile(j)
+                            def e = zf.getEntry(cn + '.class')
+                            if (e != null) {
+                                def is = zf.getInputStream(e)
+                                bytes = is.bytes
+                                is.close()
+                                zf.close()
+                                break
+                            }
+                        } catch (Throwable ignored) {
+                        } finally {
+                            try { zf?.close() } catch (Throwable ignored) { }
+                        }
+                    }
+                    if (bytes == null) { out << "### " + cn + " NOTFOUND\n"; return }
                     try {
-                        def c = Class.forName(cn, false, loader)
-                        out << "### " + cn + "\n"
-                        c.declaredMethods.each { m -> out << "M " + m.name + "\n" }
-                        c.declaredFields.each { f -> out << "F " + f.name + "\n" }
+                        out << "### " + cn.replace('/', '.') + "\n"
+                        parseClass(bytes, out)
                     } catch (Throwable t) {
-                        out << "### " + cn + " FAILED " + t.toString().replace('\n', ' ') + "\n"
+                        out << "### " + cn.replace('/', '.') + " PARSEFAIL " + t + "\n"
                     }
                 }
             }
         }
+    }
+}
+
+// Minimal constant-pool walker: enough to list field_info and method_info names.
+void parseClass(byte[] b, File out) {
+    def d = new DataInputStream(new ByteArrayInputStream(b))
+    if (d.readInt() != 0xCAFEBABE) throw new IllegalArgumentException('not a class')
+    d.readUnsignedShort(); d.readUnsignedShort()          // minor, major
+    int cpCount = d.readUnsignedShort()
+    def utf8 = new String[cpCount]
+    def tags = new int[cpCount]
+    for (int i = 1; i < cpCount; i++) {
+        int tag = d.readUnsignedByte()
+        tags[i] = tag
+        switch (tag) {
+            case 1: utf8[i] = d.readUTF(); break                       // Utf8
+            case 7: case 8: case 16: case 19: case 20: d.readUnsignedShort(); break   // Class/String/MethodType/Module/Package
+            case 15: d.readUnsignedByte(); d.readUnsignedShort(); break               // MethodHandle
+            case 3: case 4: case 9: case 10: case 11: case 12: case 17: case 18:
+                d.readUnsignedShort(); d.readUnsignedShort(); break
+            case 5: case 6: d.readLong(); i++; break                   // Long/Double take two slots
+            default: throw new IllegalStateException('tag ' + tag)
+        }
+    }
+    d.readUnsignedShort()                                  // access_flags
+    d.readUnsignedShort()                                  // this_class
+    d.readUnsignedShort()                                  // super_class
+    int ifCount = d.readUnsignedShort()
+    for (int i = 0; i < ifCount; i++) { d.readUnsignedShort() }
+    // fields
+    int fieldCount = d.readUnsignedShort()
+    for (int i = 0; i < fieldCount; i++) {
+        d.readUnsignedShort()                              // access
+        int ni = d.readUnsignedShort()
+        d.readUnsignedShort()                              // descriptor
+        int ac = d.readUnsignedShort()
+        for (int a = 0; a < ac; a++) { d.readUnsignedShort(); int len = d.readInt(); d.skipBytes(len) }
+        out << "F " + utf8[ni] + "\n"
+    }
+    // methods
+    int methodCount = d.readUnsignedShort()
+    for (int i = 0; i < methodCount; i++) {
+        d.readUnsignedShort()
+        int ni = d.readUnsignedShort()
+        d.readUnsignedShort()
+        int ac = d.readUnsignedShort()
+        for (int a = 0; a < ac; a++) { d.readUnsignedShort(); int len = d.readInt(); d.skipBytes(len) }
+        out << "M " + utf8[ni] + "\n"
     }
 }

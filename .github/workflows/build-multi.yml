@@ -61,9 +61,11 @@ jobs:
           PROBE_OUT=$PWD/probe-names.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q 2>&1 | tail -5 || true
           test -f probe-names.txt || { echo "::warning title=probe::no probe file"; exit 0; }
           echo "::warning title=probe::$(head -1 probe-names.txt)"
-          grep 'FAILED' probe-names.txt | head -4 | while IFS= read -r l; do echo "::warning title=failed::${l}"; done
-          grep -E '^[MF] ' probe-names.txt | head -30 | while IFS= read -r l; do echo "::warning title=names::${l}"; done
-          echo "::warning title=probe::found lines $(grep -c '^M ' probe-names.txt)"
+          grep -E 'NOTFOUND|PARSEFAIL' probe-names.txt | head -4 | while IFS= read -r l; do echo "::warning title=failed::${l}"; done
+          # Everything, batched into as few annotations as possible: class + its members on one line.
+          awk '/^### /{if(line!="")print line; gsub(/.*\./,"",$2); line=$2"="; next} /^[MF] /{line=line" "$2} END{if(line!="")print line}' probe-names.txt \
+            | head -12 | while IFS= read -r l; do echo "::warning title=names::${l}"; done
+          echo "::warning title=probe::total members $(grep -cE '^[MF] ' probe-names.txt)"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
