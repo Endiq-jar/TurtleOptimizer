@@ -59,14 +59,12 @@ jobs:
         if: matrix.target == '26.2'
         working-directory: ${{ matrix.dir }}
         run: |
-          PROBE_OUT=$PWD/mixin-check.txt ./gradlew -I ../tools/port/verify-mixin-names.gradle verifyMixinNames --no-daemon -q || true
-          test -f mixin-check.txt || { echo "::error title=mixin names::the check did not run"; exit 1; }
-          grep -E '^(OK|FAIL|SKIP|RESULT)' mixin-check.txt | while IFS= read -r l; do echo "$l"; done
-          echo "::warning title=mixincheck::$(grep -c '^OK' mixin-check.txt) mixins resolved"
-          if grep -q '^FAIL' mixin-check.txt; then
-            grep '^FAIL' mixin-check.txt | head -10 | while IFS= read -r l; do echo "::error title=mixin names::${l}"; done
-            exit 1
-          fi
+          # Read the real member lists out of the game jar, then check every string Mixin will resolve
+          # against them. This is the check javac cannot do; without it a green build can still crash
+          # the client on the first frame.
+          PROBE_OUT=$PWD/probe-names.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
+          python3 ../tools/port/verify_mixin_names.py \
+            src/main/java/endiq/turtleoptimizer/mixin probe-names.txt
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
