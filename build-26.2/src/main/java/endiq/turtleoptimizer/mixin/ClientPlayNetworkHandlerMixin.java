@@ -26,7 +26,7 @@ public abstract class ClientPlayNetworkHandlerMixin {
      * The server spawned an entity. Crystals are folded into the prediction that already drew them;
      * projectiles likewise, so a pearl thrown locally does not jump backwards when the real one spawns.
      */
-    @Inject(method = "onEntitySpawn", at = @At("RETURN"))
+    @Inject(method = "handleAddEntity", at = @At("RETURN"))
     private void turtle$onEntitySpawn(ClientboundAddEntityPacket packet, CallbackInfo ci) {
         Optimizer.onCrystalSpawnPacket(packet);
         if (packet == null) {
@@ -47,7 +47,7 @@ public abstract class ClientPlayNetworkHandlerMixin {
      * is dropped: no second sound, no second particle burst, and no stale block states written over
      * the predictions (the affected blocks are applied directly in {@code handleServerExplosion}).
      */
-    @Inject(method = "onExplosion", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "handleExplosion", at = @At("HEAD"), cancellable = true)
     private void turtle$onExplosion(ClientboundExplodePacket packet, CallbackInfo ci) {
         if (Optimizer.handleServerExplosion(packet)) {
             ci.cancel();
@@ -59,7 +59,7 @@ public abstract class ClientPlayNetworkHandlerMixin {
      * floating item all ran the moment the health packet confirmed the pop, so replaying them a ping
      * later is what makes a totem look like it fired twice.
      */
-    @Inject(method = "onEntityStatus", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "handleEntityEvent", at = @At("HEAD"), cancellable = true)
     private void turtle$onEntityStatus(ClientboundEntityEventPacket packet, CallbackInfo ci) {
         if (packet == null) {
             return;
@@ -75,7 +75,7 @@ public abstract class ClientPlayNetworkHandlerMixin {
     }
 
     /** A projectile left the world, drop any local copy still waiting to be confirmed. */
-    @Inject(method = "onEntitiesDestroy", at = @At("HEAD"))
+    @Inject(method = "handleRemoveEntities", at = @At("HEAD"))
     private void turtle$onEntitiesDestroy(ClientboundRemoveEntitiesPacket packet, CallbackInfo ci) {
         if (packet == null) {
             return;

@@ -21,8 +21,8 @@ import endiq.turtleoptimizer.totem.TotemOptimizer;
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPlayNetworkHandlerHealthMixin {
 
-    @Inject(method = "onHealthUpdate", at = @At("HEAD"))
-    private void turtle$onHealthUpdate(ClientboundSetHealthPacket packet, CallbackInfo ci) {
+    @Inject(method = "handleSetHealth", at = @At("HEAD"))
+    private void turtle$handleSetHealth(ClientboundSetHealthPacket packet, CallbackInfo ci) {
         if (packet == null) {
             return;
         }

@@ -28,7 +28,7 @@ import endiq.turtleoptimizer.projectile.ProjectileOptimizer;
 @Mixin(MultiPlayerGameMode.class)
 public abstract class ClientPlayerInteractionManagerMixin {
 
-    /** Set while our own prediction triggered another {@code interactBlock}, to stop the recursion. */
+    /** Set while our own prediction triggered another {@code useItemOn}, to stop the recursion. */
     @Unique
     private static boolean turtle$predicting;
 
@@ -36,7 +36,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
      * When vanilla clicks a block this mod faked locally (an anchor that already exploded), report the
      * position the server knows about instead, otherwise the server would see a click on empty air.
      */
-    @ModifyVariable(method = "interactBlock", at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = "useItemOn", at = @At("HEAD"), argsOnly = true)
     private BlockHitResult turtle$remapHitResult(BlockHitResult hitResult) {
         if (turtle$predicting) {
             return hitResult;
@@ -57,8 +57,8 @@ public abstract class ClientPlayerInteractionManagerMixin {
      * Run the prediction right after vanilla answered a right click: the block itself was already
      * handled and the packet already sent.
      */
-    @Inject(method = "interactBlock", at = @At("RETURN"))
-    private void turtle$afterInteractBlock(LocalPlayer player, InteractionHand hand, BlockHitResult hitResult,
+    @Inject(method = "useItemOn", at = @At("RETURN"))
+    private void turtle$afterUseItemOn(LocalPlayer player, InteractionHand hand, BlockHitResult hitResult,
                                            CallbackInfoReturnable<InteractionResult> cir) {
         if (turtle$predicting || !Optimizer.isLocalPlayer(player)) {
             return;
@@ -76,8 +76,8 @@ public abstract class ClientPlayerInteractionManagerMixin {
      * throws nothing, because the throw happens in the server branch), so this is where pearls,
      * snowballs, eggs, bottles and charged crossbows get predicted.
      */
-    @Inject(method = "interactItem", at = @At("RETURN"))
-    private void turtle$afterInteractItem(Player player, InteractionHand hand,
+    @Inject(method = "useItem", at = @At("RETURN"))
+    private void turtle$afterUseItem(Player player, InteractionHand hand,
                                           CallbackInfoReturnable<InteractionResult> cir) {
         if (player instanceof LocalPlayer clientPlayer && Optimizer.isLocalPlayer(player)) {
             ProjectileOptimizer.onItemUsed(clientPlayer, hand);
@@ -88,8 +88,8 @@ public abstract class ClientPlayerInteractionManagerMixin {
      * Releasing a charged item: this is the exact moment vanilla fires a bow, crossbow or trident, and
      * the player still has their use time left, so the predicted speed matches the real shot.
      */
-    @Inject(method = "stopUsingItem", at = @At("HEAD"))
-    private void turtle$stopUsingItem(Player player, CallbackInfo ci) {
+    @Inject(method = "releaseUsingItem", at = @At("HEAD"))
+    private void turtle$releaseUsingItem(Player player, CallbackInfo ci) {
         if (!(player instanceof LocalPlayer clientPlayer) || !Optimizer.isLocalPlayer(player)) {
             return;
         }
@@ -104,8 +104,8 @@ public abstract class ClientPlayerInteractionManagerMixin {
      * Crystal breaking: the explosion is played and the crystal vanishes before the server answered.
      * Vanilla's own handling is skipped so it cannot damage a crystal that is already gone.
      */
-    @Inject(method = "attackEntity", at = @At("HEAD"))
-    private void turtle$attackEntity(Player player, Entity target, CallbackInfo ci) {
+    @Inject(method = "attack", at = @At("HEAD"))
+    private void turtle$attack(Player player, Entity target, CallbackInfo ci) {
         if (!(target instanceof EndCrystal)) {
             return;
         }

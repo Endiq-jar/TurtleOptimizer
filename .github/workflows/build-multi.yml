@@ -51,6 +51,21 @@ jobs:
       # (Fabric API for it is Yarn-based) while 26.2 ships unobfuscated Mojang names. An earlier
       # version of this workflow copied a shared tree over the per-module one, which silently reverted
       # every Yarn port on each run.
+      # TEMPORARY diagnostic: mixin resolves @Shadow/@Inject names at runtime, so a Yarn name left
+      # in the Mojang-mapped 26.2 tree compiles fine and crashes at load. Dump the real names.
+      - name: Probe 26.2 names
+        if: matrix.target == '26.2'
+        working-directory: ${{ matrix.dir }}
+        continue-on-error: true
+        run: |
+          PROBE_OUT=$PWD/probe-names.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q 2>&1 | tail -5 || true
+          test -f probe-names.txt || { echo "::warning title=probe::no probe file"; exit 0; }
+          echo "::warning title=probe::$(head -1 probe-names.txt)"
+          grep -E '^[MF] ' probe-names.txt \
+            | grep -E '^[MF] (handleAddEntity|handleRemoveEntities|handleExplosion|handleEntityEvent|handleBlockUpdate|setServerVerifiedBlockState|setBlock|processPendingUpdate|disconnect|setHealth|sendPosition|sendMovementPackets|useItemOn|useItem|interactBlock|interactItem|stopUsingItem|releaseUsingItem|attack|attackEntity|attackStrengthTicker|attackCooldown|rightClickDelay|itemUseCooldown|doAttack|startAttack|tickItemStackUsage|updateUsingItem|useOnBlock|useOn|createParticle|particles|tick|level)$' \
+            | head -70 | while IFS= read -r l; do echo "::warning title=probe::$l"; done
+          echo "::warning title=probe::classes $(grep -c '^### ' probe-names.txt)"
+
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
 

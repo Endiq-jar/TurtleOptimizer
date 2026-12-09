@@ -1,0 +1,52 @@
+// Temporary diagnostic: print the real 26.2 member names for the classes the mixins target.
+//
+// Mixin resolves @Shadow field names and @Inject method strings at runtime, so javac cannot catch a
+// Yarn name left in a Mojang-mapped tree. CI annotations are the only channel back out of this
+// environment, so this task writes a plain list and the workflow turns it into annotations.
+
+allprojects {
+    afterEvaluate { project ->
+        project.tasks.register('probeNames') {
+            doLast {
+                def out = new File(System.getenv('PROBE_OUT') ?: 'probe-names.txt')
+                out.text = ''
+
+                def wanted = [
+                    'net.minecraft.client.Minecraft',
+                    'net.minecraft.client.multiplayer.MultiPlayerGameMode',
+                    'net.minecraft.client.multiplayer.ClientLevel',
+                    'net.minecraft.client.multiplayer.ClientPacketListener',
+                    'net.minecraft.client.player.LocalPlayer',
+                    'net.minecraft.world.entity.LivingEntity',
+                    'net.minecraft.world.item.EndCrystalItem',
+                    'net.minecraft.client.particle.ParticleEngine',
+                    'net.minecraft.client.particle.ParticleEngine$ParticleInstance',
+                ]
+
+                // Find the minecraft jar among this project's resolved dependencies.
+                def jars = []
+                project.configurations.each { cfg ->
+                    try {
+                        cfg.files.each { f ->
+                            if (f.name.contains('minecraft') && f.name.endsWith('.jar')) jars << f
+                        }
+                    } catch (Throwable ignored) { }
+                }
+                out << "JARS " + jars.collect { it.name }.join(',') + "\n"
+
+                def loader = new URLClassLoader(jars.collect { it.toURI().toURL() } as URL[],
+                        (ClassLoader) null)
+                wanted.each { cn ->
+                    try {
+                        def c = Class.forName(cn, false, loader)
+                        out << "### " + cn + "\n"
+                        c.declaredMethods.each { m -> out << "M " + m.name + "\n" }
+                        c.declaredFields.each { f -> out << "F " + f.name + "\n" }
+                    } catch (Throwable t) {
+                        out << "### " + cn + " FAILED " + t.toString().replace('\n', ' ') + "\n"
+                    }
+                }
+            }
+        }
+    }
+}
