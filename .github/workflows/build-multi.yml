@@ -62,9 +62,8 @@ jobs:
           test -f probe-names.txt || { echo "::warning title=probe::no probe file"; exit 0; }
           echo "::warning title=probe::$(head -1 probe-names.txt)"
           grep -E 'NOTFOUND|PARSEFAIL' probe-names.txt | head -3 | while IFS= read -r r; do echo "::warning title=failed::${r}"; done
-          # The item-use tick: does LivingEntity still own it in 26.2, and under what name?
           awk '/^### /{n=$2; sub(/.*\./,"",n); next} /^M /{print n"."$2" "$3}' probe-names.txt \
-            | grep -E '^(LivingEntity|LocalPlayer|Player)\.' | grep -iE '\.(tick\w*|\w*[Uu]sing\w*|\w*[Uu]seItem\w*) ' | head -26 \
+            | grep -E '^(Entity|Player|LivingEntity)\.' | grep -iE 'using|useitem|tickuse|complete' | head -26 \
             | while IFS= read -r r; do echo "::warning title=use::${r}"; done
 
       - name: Make gradlew executable

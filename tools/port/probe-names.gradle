@@ -24,6 +24,8 @@ allprojects {
                     'net/minecraft/world/item/EndCrystalItem',
                     'net/minecraft/client/particle/ParticleEngine',
                     'net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket',
+                    'net/minecraft/world/entity/Entity',
+                    'net/minecraft/world/entity/player/Player',
                 ]
                 // Nested classes are skipped on purpose: a "### Foo$Bar" header would be counted as a
                 // second "### Foo" and scramble the class attribution in the report below.
