@@ -14,7 +14,9 @@ allprojects {
                 def out = new File(System.getenv('PROBE_OUT') ?: 'probe-names.txt')
                 out.text = ''
 
-                def wanted = [
+                // 1.21.1 is Yarn-mapped and 26.2 ships Mojang names, so the same simple class name is a
+                // different internal path in each. Each module lists its own targets here.
+                def wanted = (project.findProperty('probeClasses')?.toString()?.split(',')?.toList() ?: [
                     'net/minecraft/client/Minecraft',
                     'net/minecraft/client/multiplayer/MultiPlayerGameMode',
                     'net/minecraft/client/multiplayer/ClientLevel',
@@ -26,7 +28,7 @@ allprojects {
                     'net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket',
                     'net/minecraft/world/entity/Entity',
                     'net/minecraft/world/entity/player/Player',
-                ]
+                ]).collect { it.trim() }.findAll { it }
                 // Nested classes are skipped on purpose: a "### Foo$Bar" header would be counted as a
                 // second "### Foo" and scramble the class attribution in the report below.
 
