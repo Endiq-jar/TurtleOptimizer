@@ -40,9 +40,4 @@ public class ClientWorldMixin {
             Optimizer.onBlockUpdate(pos);
         }
     }
-
-    @Inject(method = "disconnect", at = @At("HEAD"))
-    private void turtle$disconnect(CallbackInfo ci) {
-        Optimizer.onDisconnect();
-    }
 }
