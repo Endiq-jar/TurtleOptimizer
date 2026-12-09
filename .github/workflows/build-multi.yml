@@ -63,8 +63,18 @@ jobs:
           # against them. This is the check javac cannot do; without it a green build can still crash
           # the client on the first frame.
           PROBE_OUT=$PWD/probe-names.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
+          set +e
           python3 ../tools/port/verify_mixin_names.py \
-            src/main/java/endiq/turtleoptimizer/mixin probe-names.txt
+            src/main/java/endiq/turtleoptimizer/mixin probe-names.txt > mixin-check.txt 2>&1
+          status=$?
+          cat mixin-check.txt
+          grep -E '^(FAIL|RESULT)' mixin-check.txt | head -12 | while IFS= read -r l; do
+            echo "::error title=mixin names::${l}"
+          done
+          grep -E '^read [0-9]+ class' mixin-check.txt | while IFS= read -r l; do
+            echo "::notice title=probe::${l}"
+          done
+          exit $status
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
