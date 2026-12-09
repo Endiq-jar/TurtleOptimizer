@@ -32,15 +32,23 @@ ACCESSOR = re.compile(r'@(?:Accessor|Invoker)\("([A-Za-z0-9_]+)"\)')
 
 
 def read_members(path):
-    """Map class name -> set of declared field and method names, from the probe output."""
+    """Map simple class name -> set of declared field and method names, from the probe output.
+
+    Both the fully qualified name and the simple name are indexed, because a mixin can write
+    ``@Mixin(Minecraft.class)`` with an import or ``@Mixin(net.minecraft.client.Minecraft.class)``
+    fully qualified. Looking up by simple name covers both.
+    """
     members = {}
     current = None
     with open(path, encoding="utf-8") as fh:
         for line in fh:
             line = line.rstrip("\n")
             if line.startswith("### "):
-                current = line[4:].strip()
-                members.setdefault(current, set())
+                full = line[4:].strip()
+                simple = full.rsplit(".", 1)[-1]
+                current = simple
+                members.setdefault(simple, set())
+                members.setdefault(full, set())
             elif line[:2] in ("M ", "F ") and current is not None:
                 # "M name (descriptor)" or "F name"
                 members[current].add(line[2:].split(" ", 1)[0])
@@ -77,13 +85,13 @@ def main():
             continue
         target = match.group(1)
 
-        if target not in members:
+        if target not in members and target.rsplit(".", 1)[-1] not in members:
             print(f"FAIL {name} targets {target}, but the probe has no member list for it")
             print(f"     add it to the wanted list in tools/port/probe-names.gradle")
             failures += 1
             continue
 
-        have = members[target]
+        have = members.get(target) or members[target.rsplit(".", 1)[-1]]
         missing = []
         missing += [f"method {m}" for m in METHOD.findall(text) if m not in have]
         missing += [f"field {f}" for f in SHADOW_FIELD.findall(text) if f not in have]
