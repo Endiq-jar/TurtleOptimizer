@@ -321,7 +321,7 @@ def translate(path):
 NATIVE = {
     'OptimizerConfig.java', 'Aggression.java', 'OptimizerFeature.java',
     'TurtleOptimizer.java', 'OptimizerScreen.java', 'ParticleEngineMixin.java',
-    'RenderOptimizer.java',
+    'RenderOptimizer.java', 'ParticleManagerMixin.java',
 }
 
 

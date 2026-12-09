@@ -31,7 +31,7 @@ public abstract class LivingEntityMixin {
         }
         // Vanilla already consumed it server side; on the client the counter reaching zero is the last
         // chance to finish the meal locally in the same tick.
-        if (player.getItemUseTimeLeft() != 0 || !player.isUsingItem()) {
+        if (player.getUseItemRemainingTicks() != 0 || !player.isUsingItem()) {
             return;
         }
         ConsumableOptimizer.onUseFinished(player, stack);

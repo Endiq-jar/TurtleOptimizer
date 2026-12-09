@@ -68,7 +68,7 @@ public final class HitOptimizer {
                 net.minecraft.world.level.ClipContext.Fluid.NONE, player));
         AABB searchBox = player.getBoundingBox()
                 .expandTowards(rotation.multiply(effectiveReach, effectiveReach, effectiveReach))
-                .expand(1.0D, 1.0D, 1.0D);
+                .inflate(1.0D);
         EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(player, camera, end, searchBox,
                 candidate -> !candidate.isSpectator() && candidate.isPickable(), maxDistance);
         if (entityHit == null) {

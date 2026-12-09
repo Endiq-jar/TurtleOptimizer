@@ -6,6 +6,7 @@ import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.ParticleTypes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -51,8 +52,17 @@ public class ParticleManagerMixin {
         if (type == null) {
             return;
         }
-        if (type.shouldAlwaysSpawn()) {
-            // Explosions, totems, crits, damage and sweep indicators: never filtered, never budgeted.
+        // 26.2 has no shouldAlwaysSpawn() on ParticleType, so the keep-list is explicit. These are the
+        // particles that carry information in a fight: a blast, a totem, a crit, a damage tick, a sweep.
+        // Never filtered, never counted against the budget, at any aggression level.
+        if (type == ParticleTypes.EXPLOSION_EMITTER
+                || type == ParticleTypes.EXPLOSION
+                || type == ParticleTypes.POOF
+                || type == ParticleTypes.CRIT
+                || type == ParticleTypes.ENCHANTED_HIT
+                || type == ParticleTypes.DAMAGE_INDICATOR
+                || type == ParticleTypes.SWEEP_ATTACK
+                || type == ParticleTypes.TOTEM_OF_UNDYING) {
             return;
         }
         Minecraft client = Minecraft.getInstance();

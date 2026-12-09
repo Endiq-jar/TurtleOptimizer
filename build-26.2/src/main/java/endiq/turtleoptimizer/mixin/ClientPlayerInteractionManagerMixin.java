@@ -50,7 +50,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
         if (logical.equals(origin)) {
             return hitResult;
         }
-        return new BlockHitResult(hitResult.getLocation(), hitResult.getDirection(), logical, hitResult.isInsideBlock());
+        return new BlockHitResult(hitResult.getLocation(), hitResult.getDirection(), logical, hitResult.isInside());
     }
 
     /**
@@ -96,7 +96,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
         // getActiveItem() is the stack vanilla is about to fire; the held stack may already have been
         // swapped (hotbar change, item consumed), which is exactly why stopUsingItem was called.
         ItemStack active = clientPlayer.getActiveItem();
-        int remaining = clientPlayer.getItemUseTimeLeft();
+        int remaining = clientPlayer.getUseItemRemainingTicks();
         ProjectileOptimizer.onItemReleased(clientPlayer, active, remaining);
     }
 

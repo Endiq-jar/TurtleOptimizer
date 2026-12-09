@@ -69,7 +69,7 @@ public abstract class ClientPlayNetworkHandlerMixin {
             return;
         }
         Entity entity = packet.getEntity(client.level);
-        if (TotemOptimizer.handleServerTotemStatus(entity, packet.getStatus())) {
+        if (TotemOptimizer.handleServerTotemStatus(entity, packet.status())) {
             ci.cancel();
         }
     }
