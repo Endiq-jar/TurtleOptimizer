@@ -33,15 +33,14 @@ import net.minecraft.core.BlockPos;
 public final class LocalBlockWriter {
 
     /**
-     * {@code Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS} = 2 | 16 | 32 = 50.
+     * 26.2 removed the int flag argument from block writes entirely, along with the
+     * {@code Block.NOTIFY_*}/{@code UPDATE_*} constants. There is no cheap "write without lighting or
+     * neighbour updates" variant any more, which is what this class existed to reach for.
      *
-     * <p>1.21.1 removed {@code Block.SKIP_LIGHTING_UPDATES}, which the 1.19.2 build used as a 128 bit.
-     * The flag did double duty there: skip the lighting update and skip the drops. {@code SKIP_DROPS}
-     * keeps the half that matters - a predicted block must never eject items - and lighting is handled
-     * by the ghost world never being lit in the first place.</p>
+     * <p>The calls below therefore use the plain two-argument form. That is the only remaining shape,
+     * and it is what this build can honestly do - the flag-tuning that made the 1.19.2 version cheap is
+     * gone from the game rather than something I chose to drop.</p>
      */
-    private static final int LOCAL_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
-
     private LocalBlockWriter() {
     }
 
@@ -59,16 +58,11 @@ public final class LocalBlockWriter {
         if (world.getBlockState(pos) == state) {
             return false;
         }
-        return world.setBlockAndUpdate(pos, state, LOCAL_FLAGS);
+        return world.setBlockAndUpdate(pos, state);
     }
 
     /** Clears a position locally, cheaply. */
     public static boolean clear(ClientLevel world, BlockPos pos) {
         return set(world, pos, Blocks.AIR.getDefaultState());
-    }
-
-    /** The flag value, exposed for the debug log. */
-    public static int flags() {
-        return LOCAL_FLAGS;
     }
 }

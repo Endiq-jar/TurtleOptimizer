@@ -43,9 +43,9 @@ public final class PotionOptimizer {
             return;
         }
         BlockPos blockPos = new BlockPos(Mth.floor(pos.x), Mth.floor(pos.y), Mth.floor(pos.z));
-        int color = stack.getOrDefault(net.minecraft.component.DataComponents.POTION_CONTENTS,
-                PotionContents.DEFAULT).getColor();
-        world.levelEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, color);
+        int color = stack.getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                PotionContents.EMPTY).getColor();
+        world.levelEvent(LevelEvent.PARTICLES_SPELL_POTION_SPLASH, blockPos, color);
         OptimizerConfig.debug("potion splash at {} (color {})", blockPos, color);
     }
 }
