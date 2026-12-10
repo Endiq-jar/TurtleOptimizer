@@ -43,7 +43,11 @@ allprojects {
                 // Classes only named inside @At descriptors are not @Mixin targets, so add them by hand.
                 ['net/minecraft/world/item/ItemStack',
                  'net/minecraft/util/Mth',
-                 'net/minecraft/util/math/Mth'].each { wanted << it }
+                 'net/minecraft/util/math/Mth',
+                 'net/minecraft/network/packet/s2c/play/ExplosionS2CPacket',
+                 'net/minecraft/network/protocol/game/ClientboundExplodePacket',
+                 'net/minecraft/item/PlayerInventory',
+                 'net/minecraft/world/entity/player/PlayerInventory'].each { wanted << it }
 
                 def jars = []
                 project.configurations.each { cfg ->

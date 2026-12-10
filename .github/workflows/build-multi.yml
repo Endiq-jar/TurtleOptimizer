@@ -82,6 +82,15 @@ jobs:
           done
           exit $status
 
+      - name: Dump target signatures
+        if: matrix.target == '1.21.8'
+        working-directory: ${{ matrix.dir }}
+        run: |
+          PROBE_OUT=$PWD/probe-names.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
+          awk '/^### /{n=$2; sub(/.*\./,"",n); next} /^[MF] /{print n"."$2" "$3}' probe-names.txt \
+            | grep -E '^(ExplosionS2CPacket|PlayerInventory)\.' | grep -iE 'x\(|y\(|z\(|velocity|block|selected|slot' | head -20 \
+            | while IFS= read -r l; do echo "::warning title=dump::${l}"; done
+
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
 
