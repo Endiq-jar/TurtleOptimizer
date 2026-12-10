@@ -63,13 +63,18 @@ public abstract class AbstractPredictedProjectile extends ProjectileEntity {
     protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder) {
     }
 
-    /** Predictions never need to round-trip through NBT. */
+    /**
+     * Predictions never need to round-trip through NBT.
+     *
+     * <p>1.21.8 replaced the {@code NbtCompound} hooks with {@code ReadView}/{@code WriteView}, which
+     * is the same pair of ideas against a storage view rather than raw NBT. Both stay empty.</p>
+     */
     @Override
-    protected void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound nbt) {
+    protected void readCustomData(net.minecraft.storage.ReadView view) {
     }
 
     @Override
-    protected void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) {
+    protected void writeCustomData(net.minecraft.storage.WriteView view) {
     }
 
     /**
