@@ -158,10 +158,11 @@ public final class TotemOptimizer {
             return;
         }
         client.particleManager.addEmitter(player, ParticleTypes.TOTEM_OF_UNDYING, 30);
-        // ClientWorld's overload is (x, y, z, sound, category, volume, pitch, distanceDelay, seed).
-        // The short form without the trailing pair does not exist on a world, only on a player.
-        world.playSound(player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_TOTEM_USE,
-                SoundCategory.PLAYERS, 1.0F, 1.0F, false, world.getRandom().nextLong());
+        // World.playSound always takes an Entity first, and a totem pop should be attributed to the
+        // player who used it. The no-Entity overload that our 1.21.1 source relied on is on ClientWorld
+        // only, and it is not what a totem pop wants anyway.
+        world.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_TOTEM_USE,
+                SoundCategory.PLAYERS, 1.0F, 1.0F);
         client.gameRenderer.showFloatingItem(poppedStack);
     }
 }

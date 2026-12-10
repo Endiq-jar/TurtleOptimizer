@@ -173,7 +173,11 @@ public final class ClientCrystalManager {
             return;
         }
         lastParticleMillis = now;
-        world.addParticle(centre.x, centre.y, centre.z, 1.0D, 0.0D, 0.0D, ParticleTypes.EXPLOSION_EMITTER);
+        // ParticleTypes' constants are ParticleType on 1.21.8, not SimpleParticleType: only the latter
+        // implements ParticleEffect, so the constant cannot be passed directly any more. getEffect() gives
+        // the effect the same type would have produced before the split.
+        world.addParticle(centre.x, centre.y, centre.z, 1.0D, 0.0D, 0.0D,
+                ParticleTypes.EXPLOSION_EMITTER.getEffect());
     }
 
     /** This client exploded something here, swallow the server's copy of that explosion. */
