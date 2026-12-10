@@ -173,7 +173,8 @@ public final class ClientCrystalManager {
             return;
         }
         lastParticleMillis = now;
-        world.addParticle(centre.x, centre.y, centre.z, 1.0D, 0.0D, 0.0D, ParticleTypes.EXPLOSION_EMITTER);
+        // 1.21.8's ClientWorld takes five doubles here, not six: (x, y, z, vx, vy, effect).
+        world.addParticle(centre.x, centre.y, centre.z, 1.0D, 0.0D, ParticleTypes.EXPLOSION_EMITTER);
     }
 
     /** This client exploded something here, swallow the server's copy of that explosion. */
