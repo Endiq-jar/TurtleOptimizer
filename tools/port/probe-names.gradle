@@ -50,7 +50,17 @@ allprojects {
                  'net/minecraft/world/entity/player/PlayerInventory',
                  'net/minecraft/entity/Entity',
                  'net/minecraft/entity/player/PlayerEntity',
-                 'net/minecraft/entity/projectile/ProjectileEntity'].each { wanted << it }
+                 'net/minecraft/entity/projectile/ProjectileEntity',
+                 // Yarn names for the classes whose constants this mod depends on.
+                 'net/minecraft/entity/EntityType',
+                 'net/minecraft/client/world/ClientWorld',
+                 'net/minecraft/entity/player/PlayerInventory',
+                 'net/minecraft/world/level/World',
+                 'net/minecraft/world/World',
+                 'net/minecraft/registry/RegistryKeys',
+                 'net/minecraft/registry/Registry',
+                 'net/minecraft/util/UseAction',
+                 'net/minecraft/item/consume/UseAction'].each { wanted << it }
 
                 def jars = []
                 project.configurations.each { cfg ->

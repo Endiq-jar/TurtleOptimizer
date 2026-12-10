@@ -92,6 +92,10 @@ jobs:
           echo "::warning title=POTION::$([ -s /tmp/potion.txt ] && cat /tmp/potion.txt || echo none)"
           awk '/^### /{n=$2; sub(/.*\./,"",n)} /^M /{if(n=="ClientLevel" && $2=="setServerVerifiedBlockState") printf "%s ", $3}' probe-packet.txt > /tmp/desc.txt
           echo "::warning title=DESC::$([ -s /tmp/desc.txt ] && cat /tmp/desc.txt || echo none)"
+          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^F /{if(n=="EntityType") printf "%s ", $2}' probe-packet.txt > /tmp/et.txt
+          echo "::warning title=ALLCONST::$([ -s /tmp/et.txt ] && cut -c1-1200 /tmp/et.txt || echo none)"
+          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^M /{if(n=="PlayerInventory" && ($2 ~ /Selected/ || $2 ~ /selected/)) printf "%s %s ", $2, $3}' probe-packet.txt > /tmp/pi.txt
+          echo "::warning title=INV::$([ -s /tmp/pi.txt ] && cat /tmp/pi.txt || echo none)"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
