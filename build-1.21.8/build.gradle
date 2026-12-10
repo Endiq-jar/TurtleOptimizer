@@ -41,6 +41,8 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
+    // Temporary: print every candidate overload when a call does not resolve.
+    options.compilerArgs << "-Xdiags:verbose"
 	it.options.encoding = "UTF-8"
 	it.options.release.set(21)
 }

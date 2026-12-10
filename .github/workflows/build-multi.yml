@@ -87,7 +87,7 @@ jobs:
         continue-on-error: true
         working-directory: ${{ matrix.dir }}
         run: |
-          PROBE_OUT=$PWD/probe-packet.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
+          PROBE_OUT=$PWD/probe-names-extra.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
           awk '/^### /{n=$2; sub(/.*\./,"",n)} /^F /{if(n=="ParticleTypes" && ($2 ~ /EXPLOSION|PORTAL/)) printf "%s|", $0}' probe-packet.txt > /tmp/pt.txt
           echo "::warning title=PARTICLETYPES::$(cat /tmp/pt.txt | cut -c1-500)"
           awk '/^### /{n=$2; sub(/.*\./,"",n)} /^F /{if(n=="SoundEvents" && $2 ~ /TOTEM/) printf "%s|", $0}' probe-packet.txt > /tmp/se2.txt
@@ -111,8 +111,8 @@ jobs:
           # javac prints "File.java:12: error: cannot find symbol" and then the required/available
           # detail on the next lines. Annotating only the first line says what broke but not why, so
           # each error is annotated with its following symbol/location/required lines attached.
-          grep -A3 -E '\.java:[0-9]+: error:' build-output.txt | head -60 \
-            | awk '/\.java:[0-9]+: error:/{if(b!="")print b; b=$0; next} /^[[:space:]]*(symbol|location|required|found|reason):/{b=b" || "$0} END{if(b!="")print b}' \
+          grep -A6 -E '\.java:[0-9]+: error:' build-output.txt | head -80 \
+            | awk '/\.java:[0-9]+: error:/{if(b!="")print b; b=$0; next} /^[[:space:]]*(symbol|location|required|found|reason|\.\.\.|method)/{b=b" || "$0} END{if(b!="")print b}' \
             | head -10 | while IFS= read -r line; do
             echo "::error title=javac ${{ matrix.target }}::${line}"
           done
