@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import endiq.turtleoptimizer.Optimizer;
 
@@ -32,10 +33,17 @@ public class ClientWorldMixin {
         }
     }
 
-    /** The pending-update path applies its queued change through {@code setBlock}; same confirmation. */
+    /**
+     * The pending-update path applies its queued change through {@code setBlock}; same confirmation.
+     *
+     * <p>{@code setBlock} returns {@code boolean}, so this has to take a
+     * {@code CallbackInfoReturnable}. A plain {@code CallbackInfo} compiles but is rejected when the
+     * mixin is applied, which takes the client down during bootstrap - the return value is part of the
+     * handler's signature, not a detail you can leave out.</p>
+     */
     @Inject(method = "setBlock", at = @At("RETURN"))
     private void turtle$afterSetBlock(BlockPos pos, BlockState state, int flags, int recursionLeft,
-                                      CallbackInfo ci) {
+                                      CallbackInfoReturnable<Boolean> cir) {
         if (pos != null) {
             Optimizer.onBlockUpdate(pos);
         }

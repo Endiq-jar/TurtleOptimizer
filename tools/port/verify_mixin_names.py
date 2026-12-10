@@ -46,6 +46,7 @@ def read_members(path):
     fully qualified. Looking up by simple name covers both.
     """
     members = {}
+    descriptors_by_class = {}
     current = None
     with open(path, encoding="utf-8") as fh:
         for line in fh:
@@ -59,7 +60,80 @@ def read_members(path):
             elif line[:2] in ("M ", "F ") and current is not None:
                 # "M name (descriptor)" or "F name"
                 members[current].add(line[2:].split(" ", 1)[0])
-    return members
+                if line.startswith("M "):
+                    parts = line[2:].split(" ", 1)
+                    if len(parts) == 2:
+                        descriptors_by_class.setdefault(simple, {}) \
+                            .setdefault(parts[0], set()).add(parts[1].strip())
+    return members, descriptors_by_class
+
+
+INJECT_METHOD = re.compile(r'method\s*=\s*"([A-Za-z0-9_]+)"')
+PARAM = re.compile(r"([A-Za-z0-9_.$<>\[\]]+)\s+[A-Za-z0-9_$]+\s*$")
+
+
+def inject_handlers(text):
+    """Yield (target method name, handler parameter list) for every @Inject in a mixin.
+
+    The annotation is scanned with a paren counter rather than a regex: ``@At("RETURN")`` puts a closing
+    paren inside the annotation, so a regex that stops at the first ``)`` silently matches nothing and
+    reports a clean run. That is how a check quietly does nothing.
+    """
+    for match in re.finditer(r"@Inject\s*\(", text):
+        depth, i = 0, match.end() - 1
+        while i < len(text):
+            if text[i] == "(":
+                depth += 1
+            elif text[i] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        annotation = text[match.end() - 1 : i + 1]
+
+        # The handler signature follows the annotation.
+        rest = text[i + 1 :]
+        sig = re.search(r"private\s+void\s+[A-Za-z0-9_$]+\s*\(([^)]*)\)", rest)
+        name = INJECT_METHOD.search(annotation)
+        if sig and name:
+            yield name.group(1), sig.group(1)
+
+
+def check_callbacks(text, target, descriptors):
+    """Check that an @Inject handler's callback type matches the target method's return type.
+
+    This is the check that was missing when the 1.3.1 26.2 build shipped a jar that died during
+    bootstrap with
+
+        Invalid descriptor on ClientWorldMixin -> @Inject::turtle$afterSetBlock(...)
+        CallbackInfoReturnable is required!
+
+    ``setBlock`` returns ``boolean``. A handler taking a plain ``CallbackInfo`` compiles, resolves every
+    name, and is only rejected when Mixin applies the injection - which is at launch, on the user's
+    machine. The rule is mechanical: a void target takes ``CallbackInfo``, anything else takes
+    ``CallbackInfoReturnable<T>``.
+    """
+    problems = []
+    for method, params in inject_handlers(text):
+        returns = descriptors.get(method)
+        if not returns:
+            continue                      # not a probed target, or overloaded beyond recognition
+        last = params.rsplit(",", 1)[-1].strip()
+        match = PARAM.match(last)
+        if not match:
+            continue
+        param_type = match.group(1)
+        is_void = all(r.endswith(")V") for r in returns)
+        takes_returnable = param_type.startswith("CallbackInfoReturnable")
+        takes_plain = param_type == "CallbackInfo"
+        if is_void and takes_returnable:
+            problems.append(f"callback {method} returns void but handler takes {param_type}")
+        elif not is_void and takes_plain:
+            problems.append(
+                f"callback {method} returns a value but handler takes CallbackInfo "
+                f"(needs CallbackInfoReturnable)"
+            )
+    return problems
 
 
 def main():
@@ -85,7 +159,7 @@ def main():
             elif "PARSEFAIL" in line:
                 not_found.append(line[4:].strip())
 
-    members = read_members(probe_path)
+    members, descriptors_by_class = read_members(probe_path)
     print(f"read {len(members)} class member lists from the game jar")
     if not_found:
         print(f"WARN the probe could not read {len(not_found)} class(es): {', '.join(not_found)}")
@@ -104,6 +178,7 @@ def main():
             print(f"SKIP {name} (no @Mixin target)")
             continue
         target = match.group(1)
+        simple = target.rsplit(".", 1)[-1]
 
         if target not in members and target.rsplit(".", 1)[-1] not in members:
             print(f"FAIL {name} targets {target}, but the probe has no member list for it")
@@ -118,6 +193,8 @@ def main():
         missing += [f"field {f}" for f in SHADOW_FIELD.findall(text) if f not in have]
         missing += [f"accessor {a}" for a in ACCESSOR.findall(text) if a not in have]
 
+        missing += check_callbacks(text, simple, descriptors_by_class.get(simple, {}))
+
         # @At(value = "INVOKE", target = "Lnet/minecraft/...") names a member too, and Mixin resolves
         # it the same way, so a stale Mojang path there is just as fatal as a stale method name.
         for cls, member in DESCRIPTOR.findall(text):
@@ -131,7 +208,6 @@ def main():
                 missing.append(f"descriptor {simple_owner}.{member}")
 
         checked += 1
-        simple = target.rsplit(".", 1)[-1]
         if missing:
             print(f"FAIL {name} -> {simple}: missing {', '.join(missing)}")
             failures += 1
