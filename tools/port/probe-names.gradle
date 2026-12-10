@@ -115,7 +115,9 @@ void parseClass(byte[] b, File out) {
     }
     def d = new DataInputStream(new ByteArrayInputStream(b))
     if (d.readInt() != (int) 0xCAFEBABE) throw new IllegalArgumentException('not a class')
-    d.readUnsignedShort(); d.readUnsignedShort()
+    def classAccess = d.readUnsignedShort()
+    def thisClassIdx = d.readUnsignedShort()
+    def superClassIdx = d.readUnsignedShort()
     int cpCount = d.readUnsignedShort()
     def utf8 = new String[cpCount]
     for (int i = 1; i < cpCount; i++) {
@@ -130,9 +132,13 @@ void parseClass(byte[] b, File out) {
             default: throw new IllegalStateException('tag ' + tag)
         }
     }
-    d.readUnsignedShort(); d.readUnsignedShort(); d.readUnsignedShort()
+    def interfaceCount = d.readUnsignedShort()
+    def interfaceIdx = []
+    for (int i = 0; i < interfaceCount; i++) interfaceIdx << d.readUnsignedShort()
     int ic = d.readUnsignedShort()
     for (int i = 0; i < ic; i++) d.readUnsignedShort()
+    def className = (superClassIdx == 0) ? "-" : utf8[superClassIdx]
+    out << "SUPER " + className + " " + interfaceIdx.collect { utf8[it] }.join(",") + "\n"
     int fc = d.readUnsignedShort()
     for (int i = 0; i < fc; i++) {
         d.readUnsignedShort()

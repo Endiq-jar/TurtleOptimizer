@@ -88,10 +88,8 @@ jobs:
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-names-extra.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^F /{if(n=="ParticleTypes" && ($2 ~ /EXPLOSION|PORTAL/)) printf "%s|", $0}' probe-packet.txt > /tmp/pt.txt
-          echo "::warning title=PARTICLETYPES::$(cat /tmp/pt.txt | cut -c1-500)"
-          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^F /{if(n=="SoundEvents" && $2 ~ /TOTEM/) printf "%s|", $0}' probe-packet.txt > /tmp/se2.txt
-          echo "::warning title=TOTEM::$(cat /tmp/se2.txt | cut -c1-300)"
+          awk '/^### /{h=$0} /^SUPER /{if(h ~ /SimpleParticleType|ParticleType|ParticleEffect|SimpleParticle/) printf "%s => %s %s ", h, $2, $3}' probe-names-extra.txt > /tmp/h.txt
+          echo "::warning title=HIERARCHY::$(cat /tmp/h.txt | cut -c1-700)"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
