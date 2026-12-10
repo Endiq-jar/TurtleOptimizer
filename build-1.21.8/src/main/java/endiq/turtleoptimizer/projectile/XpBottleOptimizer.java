@@ -38,7 +38,7 @@ public final class XpBottleOptimizer {
             return;
         }
         BlockPos blockPos = new BlockPos(net.minecraft.util.math.MathHelper.floor(pos.x), net.minecraft.util.math.MathHelper.floor(pos.y), net.minecraft.util.math.MathHelper.floor(pos.z));
-        world.syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, PotionContentsComponent.getColor(Potions.WATER));
+        world.syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, PotionContentsComponent.getColor(net.minecraft.registry.entry.RegistryEntry.of(Potions.WATER)));
         OptimizerConfig.debug("xp bottle splash at {}", blockPos);
     }
 }

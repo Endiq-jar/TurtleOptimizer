@@ -135,7 +135,7 @@ public final class TotemOptimizer {
 
     private static int findTotemSlot(ClientPlayerEntity player) {
         // Prefer the selected slot: that is the one vanilla consumes first and the one the player sees.
-        int selected = player.getInventory().selectedSlot;
+        int selected = player.getInventory().getSelectedSlot();
         if (player.getInventory().getStack(selected).isOf(Items.TOTEM_OF_UNDYING)) {
             return selected;
         }
@@ -158,8 +158,9 @@ public final class TotemOptimizer {
             return;
         }
         client.particleManager.addEmitter(player, ParticleTypes.TOTEM_OF_UNDYING, 30);
+        // `playSound(..., boolean)` was dropped; the overload without it is the same sound.
         world.playSound(player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_TOTEM_USE,
-                SoundCategory.PLAYERS, 1.0F, 1.0F, false);
+                SoundCategory.PLAYERS, 1.0F, 1.0F);
         client.gameRenderer.showFloatingItem(poppedStack);
     }
 }

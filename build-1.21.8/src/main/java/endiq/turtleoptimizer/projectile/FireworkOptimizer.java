@@ -51,7 +51,7 @@ public final class FireworkOptimizer {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.FIREWORK) || player == null || stack == null) {
             return;
         }
-        if (!stack.isOf(Items.FIREWORK_ROCKET) || !player.isFallFlying()) {
+        if (!stack.isOf(Items.FIREWORK_ROCKET) || !player.isGliding()) {
             return;
         }
         ClientWorld world = player.clientWorld;

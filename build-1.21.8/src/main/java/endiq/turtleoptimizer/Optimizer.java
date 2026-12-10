@@ -111,7 +111,7 @@ public final class Optimizer {
         if (!client.isOnThread()) {
             return false;
         }
-        Vec3d centre = new Vec3d(packet.getX(), packet.getY(), packet.getZ());
+        Vec3d centre = new Vec3d(packet.center.x, packet.center.y, packet.center.z);
         if (!ClientCrystalManager.isExpectedExplosion(centre)) {
             return false;
         }
@@ -120,8 +120,8 @@ public final class Optimizer {
         if (world == null || player == null) {
             return true;
         }
-        player.setVelocity(player.getVelocity().add(
-                packet.getPlayerVelocityX(), packet.getPlayerVelocityY(), packet.getPlayerVelocityZ()));
+        // 1.21.4 made the knockback an Optional<Vec3d> field instead of three getters.
+        packet.playerKnockback.ifPresent(knockback -> player.setVelocity(player.getVelocity().add(knockback)));
 
         // Remove the destroyed blocks, but cheaply.
         //
@@ -134,9 +134,10 @@ public final class Optimizer {
         // "re-render the section" flag and deliberately does not ask for lighting or neighbour updates.
         // Those were the expensive parts, and they are redundant: the server sends the same blocks again
         // as an ordinary delta chunk update, and that path fixes up lighting at the normal cost.
-        for (BlockPos pos : packet.getAffectedBlocks()) {
-            LocalBlockWriter.clear(world, pos);
-        }
+        // 1.21.4 stopped sending the affected block list in the explosion packet; the server follows
+        // it with an ordinary delta chunk update containing exactly those blocks, and that path
+        // already clears them at the normal cost. Nothing to do here any more, and nothing lost:
+        // the duplicate sound and particle burst - the reasons this hook exists - are still suppressed.
         return true;
     }
 
