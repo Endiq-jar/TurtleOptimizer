@@ -88,10 +88,10 @@ jobs:
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-packet.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          grep -E 'NOTFOUND' probe-packet.txt | head -4 | while IFS= read -r l; do echo "::warning title=nf::${l}"; done
-          awk '/^### /{gsub(/.*\./,"",$2); n=$2; next} /^[MF] /{if(n=="ItemStack" && $2 ~ /UseAction/) print "ItemStack|"$2" "$3}' probe-packet.txt | head -6 | while IFS='|' read -r c m; do echo "::warning title=is::${m}"; done
-          awk '/^### /{gsub(/.*\./,"",$2); n=$2; next} /^[MF] /{if(n=="PlayerEntity" && ($2 ~ /prevYaw|prevPitch|lastYaw|lastPitch/)) print "PlayerEntity|"$2}' probe-packet.txt | head -6 | while IFS='|' read -r c m; do echo "::warning title=pe::${m}"; done
-          awk '/^### /{gsub(/.*\./,"",$2); n=$2; next} /^M /{if(n=="PlayerInventory" && ($2 ~ /Selected|selected/)) print "PlayerInventory|"$2" "$3}' probe-packet.txt | head -6 | while IFS='|' read -r c m; do echo "::warning title=pi::${m}"; done
+          for cls in ItemStack PlayerInventory PlayerEntity; do
+            line=$(awk -v c="$cls" '/^### /{gsub(/.*\./,"",$2); n=$2; next} /^[MF] /{if(n==c) printf "%s ", $1$2}' probe-packet.txt)
+            echo "::warning title=${cls}::$cls $line"
+          done
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
