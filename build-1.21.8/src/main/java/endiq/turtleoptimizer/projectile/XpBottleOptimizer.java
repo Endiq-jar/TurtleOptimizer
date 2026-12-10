@@ -33,12 +33,21 @@ public final class XpBottleOptimizer {
      * <p>Vanilla's client code path for {@code WorldEvents.SPLASH_POTION_SPLASHED} with the water colour
      * is exactly this call, so the result is indistinguishable from the server's own effect.</p>
      */
+    /**
+     * The colour vanilla uses for a water splash, as the world-event payload.
+     *
+     * <p>This used to be {@code PotionContentsComponent.getColor(Potions.WATER)}. 1.21.4 made the
+     * potion registry entry the thing you look up rather than the int the event wants, so the value
+     * is stated directly. It is a constant of the game, not a tuning knob.</p>
+     */
+    private static final int WATER_SPLASH_COLOR = 0x385DC6;
+
     public static void playLanding(ClientWorld world, Vec3d pos) {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.XP_BOTTLE) || world == null || pos == null) {
             return;
         }
         BlockPos blockPos = new BlockPos(net.minecraft.util.math.MathHelper.floor(pos.x), net.minecraft.util.math.MathHelper.floor(pos.y), net.minecraft.util.math.MathHelper.floor(pos.z));
-        world.syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, PotionContentsComponent.getColor(net.minecraft.registry.entry.RegistryEntry.of(Potions.WATER)));
+        world.syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, blockPos, WATER_SPLASH_COLOR);
         OptimizerConfig.debug("xp bottle splash at {}", blockPos);
     }
 }

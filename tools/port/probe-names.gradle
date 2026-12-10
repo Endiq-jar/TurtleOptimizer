@@ -49,7 +49,8 @@ allprojects {
                  'net/minecraft/item/PlayerInventory',
                  'net/minecraft/world/entity/player/PlayerInventory',
                  'net/minecraft/entity/Entity',
-                 'net/minecraft/entity/player/PlayerEntity'].each { wanted << it }
+                 'net/minecraft/entity/player/PlayerEntity',
+                 'net/minecraft/entity/projectile/ProjectileEntity'].each { wanted << it }
 
                 def jars = []
                 project.configurations.each { cfg ->

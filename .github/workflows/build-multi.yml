@@ -83,14 +83,14 @@ jobs:
           exit $status
 
       - name: Dump target signatures
-        if: matrix.target == '1.21.4' || matrix.target == '1.21.8'
+        if: matrix.target == '1.21.8'
         continue-on-error: true
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-packet.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          for cls in ItemStack PlayerInventory PlayerEntity; do
-            line=$(awk -v c="$cls" '/^### /{gsub(/.*\./,"",$2); n=$2; next} /^[MF] /{if(n==c) printf "%s ", $1$2}' probe-packet.txt)
-            echo "::warning title=${cls}::$cls $line"
+          for cls in Entity ProjectileEntity; do
+            line=$(awk -v c="$cls" '/^### /{gsub(/.*\./,"",$2); n=$2; next} /^M /{if(n==c && ($2 ~ /Data|Nbt|Custom/)) printf "%s ", $2$3}' probe-packet.txt)
+            echo "::warning title=${cls}::${line}"
           done
 
       - name: Make gradlew executable

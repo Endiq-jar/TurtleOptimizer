@@ -173,7 +173,7 @@ public final class ClientCrystalManager {
             return;
         }
         lastParticleMillis = now;
-        world.addParticle(centre.x, centre.y, centre.z, 1.0D, 0.0D, 0.0D, ParticleTypes.EXPLOSION_EMITTER);
+        world.addParticle(ParticleTypes.EXPLOSION_EMITTER, centre.x, centre.y, centre.z, 1.0D, 0.0D, 0.0D);
     }
 
     /** This client exploded something here, swallow the server's copy of that explosion. */

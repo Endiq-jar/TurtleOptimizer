@@ -122,7 +122,7 @@ public abstract class AbstractPredictedProjectile extends ProjectileEntity {
         float pitch = (float) (MathHelper.atan2(velocity.y, horizontal) * 180.0F / (float) Math.PI);
         this.setYaw(yaw);
         this.setPitch(pitch);
-        this.prevYaw = yaw;
-        this.prevPitch = pitch;
+        this.lastYaw = yaw;
+        this.lastPitch = pitch;
     }
 }
