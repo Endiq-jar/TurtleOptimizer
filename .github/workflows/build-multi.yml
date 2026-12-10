@@ -88,7 +88,9 @@ jobs:
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-extra.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon > probe.log 2>&1 || true
-          echo "::warning title=PROBELOG::$(tail -20 probe.log | tr '\n' ' ' | cut -c1-800)"
+          grep -o 'PARSEFAIL [^\"]*' probe-extra.txt 2>/dev/null | sort -u | head -4 | while IFS= read -r l; do
+            echo "::warning title=PARSEFAIL::${l}"
+          done
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
