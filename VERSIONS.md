@@ -1,26 +1,28 @@
 # Downloading Turtle Optimizer
 
-Three versions are built automatically. Each one is a separate jar — install the one that matches your
-Minecraft version.
+Four versions are built automatically, all by one workflow. Each is a separate jar — install the one that
+matches your Minecraft version.
 
 | Minecraft | Jar | Status |
 | --- | --- | --- |
 | 1.19.2 | `turtleoptimizer-1.2.0.jar` | full mod: all 15 optimizers |
 | 1.21.1 | `turtleoptimizer-1.21.1-1.3.0.jar` | all 15 optimizers |
+| 1.21.4 | `turtleoptimizer-1.21.4-1.3.0.jar` | all 15 optimizers |
 | 26.2 | `turtleoptimizer-26.2-1.3.0.jar` | all 15 optimizers, with one caveat below |
+
+**1.21.8 is not covered.** It is close to building — one call site differs — but it is not verified, so
+there is no jar for it rather than a jar that might crash.
 
 ## How to download
 
 1. Open the **Actions** tab of this repository.
-2. Pick the workflow for your version:
-   - **Build** → the 1.19.2 jar
-   - **Build 1.21.1 - 26.2** → both the 1.21.1 and 26.2 jars
+2. Open the **Build** workflow — the only one now.
 3. Open the newest run with a green tick.
-4. Scroll to **Artifacts** at the bottom and download:
-   - `turtleoptimizer-1.21.1`
-   - `turtleoptimizer-26.2`
+4. Scroll to **Artifacts** at the bottom and download the one for your version:
+   - `turtleoptimizer-1.19.2`, `turtleoptimizer-1.21.1`, `turtleoptimizer-1.21.4`, `turtleoptimizer-26.2`
 
-Each artifact is a `.zip`; the jar is inside it.
+Each artifact is a `.zip`; the jar is inside it. Pushing a `v*` tag publishes every version together as
+one release.
 
 You must be signed in to GitHub to download artifacts — GitHub requires it for every repository, not just
 this one. That is why the jars are also attached to **Releases** when a `v*` tag is pushed.
@@ -37,6 +39,12 @@ totem anti-ghost, hit, PvP, mace, input, item use, and the CPvP particle budget.
 Same fifteen optimizers as 1.19.2, same aggression defaults, same settings screen. The code is a port,
 not a subset: anchor, crystal, projectile, firework, XP bottle, potion, consumable, totem, totem
 anti-ghost, hit, PvP, mace, input, item use and the CPvP particle budget are all present.
+
+### 1.21.4 — complete
+
+Same fifteen optimizers. The differences from 1.21.1 are naming, not behaviour: the item-use action
+moved package, the world's particle call changed shape, and a few accessors were renamed. The
+optimizations themselves are unchanged.
 
 ### 26.2 — complete, with one honest caveat
 
@@ -67,10 +75,11 @@ than removed. If an anchor prediction ever looks a tick late on 26.2, that is wh
 
 26.1 and later require **Java 25**. A 26.x jar on Java 21 will not start.
 
-## Why 1.21.1 uses Yarn and 26.2 does not
+## Why 1.21.x uses Yarn and 26.2 does not
 
-Worth knowing if you are reading the source. 1.21.1 is still obfuscated, and Fabric API for that version
-is built against Yarn — calling a Fabric API method that takes a Minecraft type requires Yarn names. From
-26.1 Minecraft ships unobfuscated and Fabric stopped publishing Yarn, so 26.2 uses Mojang names directly.
+Worth knowing if you are reading the source. 1.21.x is still obfuscated, and Fabric API for those
+versions is built against Yarn — calling a Fabric API method that takes a Minecraft type requires Yarn
+names. From 26.1 Minecraft ships unobfuscated, so 26.2 uses Mojang names directly.
 
-That is why the two targets keep separate source trees rather than sharing one. They cannot share.
+That is why the targets keep separate source trees rather than sharing one. They cannot share, and a
+single tree with conditionals would still have to be two trees at that boundary.

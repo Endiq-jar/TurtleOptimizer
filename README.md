@@ -164,7 +164,7 @@ prediction mod can fix.
 
 ## Other Minecraft versions
 
-**1.19.2**, **1.21.1** and **26.2** are all complete: fifteen optimizers, the 0-3 aggression levels,
+**1.19.2**, **1.21.1**, **1.21.4** and **26.2** are all complete: fifteen optimizers, the 0-3 aggression levels,
 the in-game settings screen and the keybind.
 
 See **[VERSIONS.md](VERSIONS.md)** for which jar to download, where to get it from Actions, and the one

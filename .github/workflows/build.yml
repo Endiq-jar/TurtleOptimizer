@@ -1,5 +1,22 @@
 name: Build
 
+# One workflow, every version.
+#
+# The mod is built once per Minecraft version, each from its own source tree, because the versions do
+# not share an API:
+#
+#   build-1.21.1   Yarn mappings, remapping Loom,        jar compiled for release 21, Minecraft 1.21.1
+#   build-1.21.4   Yarn mappings, remapping Loom,        jar compiled for release 21, Minecraft 1.21.4
+#   build-26.2     Mojang names, non-remapping Loom,     jar compiled for release 25, Minecraft 26.2
+#   root           Yarn mappings,                    jar compiled for release 17, Minecraft 1.19.2
+#
+# They cannot share a tree: Fabric API for 1.21.x is built against Yarn, so a Mojang-mapped tree cannot
+# call it, and 26.2 does not exist in Yarn at all. An earlier build copied a shared tree over each
+# module and silently reverted every Yarn port on every run.
+#
+# Every job runs on a JDK 25 because Loom 1.19 needs one to start, even when the mod targets a Java 21
+# game. The jars themselves are compiled for the release each version actually loads on.
+
 on:
   push:
     branches: ['**']
@@ -12,96 +29,159 @@ permissions:
 
 jobs:
   build:
-    name: Build jar
+    name: Build ${{ matrix.target }}
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: 1.19.2
+            dir: .
+            java: '17'
+            check_mixins: false
+          - target: 1.21.1
+            dir: build-1.21.1
+            java: '25'
+            check_mixins: true
+          - target: 1.21.4
+            dir: build-1.21.4
+            java: '25'
+            check_mixins: true
+          - target: 26.2
+            dir: build-26.2
+            java: '25'
+            check_mixins: true
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Set up JDK 17
+      - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: ${{ matrix.java }}
 
-      # Caches the downloaded Minecraft jar, mappings and dependencies between runs.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
           # Only publish the cache from the default branch; PRs get a read-only cache.
           cache-read-only: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+      # Mixin resolves @Shadow fields, @Inject method names and @Inject callback types from plain
+      # strings, which javac never checks. A name that does not exist compiles green, uploads a jar,
+      # and takes the client down during bootstrap. Two crashes shipped that way: a stale
+      # `@Shadow attackCooldown`, and a setBlock handler taking CallbackInfo where the method returns
+      # boolean. This reads the real member lists out of each target's own game jar and checks every
+      # string against them, so a green build here means a jar that gets past mixin application.
+      - name: Verify mixin names and callback types
+        if: matrix.check_mixins
+        working-directory: ${{ matrix.dir }}
+        run: |
+          PROBE_OUT=$PWD/probe-names.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames \
+            --no-daemon -q > /dev/null 2>&1 || true
+          set +e
+          python3 ../tools/port/verify_mixin_names.py \
+            src/main/java/endiq/turtleoptimizer/mixin probe-names.txt > mixin-check.txt 2>&1
+          status=$?
+          cat mixin-check.txt
+          grep -E '^(FAIL|RESULT)' mixin-check.txt | head -12 | while IFS= read -r l; do
+            echo "::error title=mixin names ${{ matrix.target }}::${l}"
+          done
+          grep -E '^read [0-9]+ class' mixin-check.txt | while IFS= read -r l; do
+            echo "::notice title=probe ${{ matrix.target }}::${l}"
+          done
+          exit $status
 
+      - name: Make gradlew executable
+        run: chmod +x ${{ matrix.dir }}/gradlew
+
+      # -Xdiags:verbose makes javac list every candidate overload of a call that does not resolve, and
+      # why each was rejected. Without it a "no suitable method found" error says what broke but not
+      # what would work, which turns each fix into a guess and a two-minute round trip.
       - name: Build
+        working-directory: ${{ matrix.dir }}
         run: |
           set -o pipefail
-          ./gradlew build --no-daemon --stacktrace 2>&1 | tee build-output.txt
+          ./gradlew build --no-daemon --stacktrace \
+            -Porg.gradle.java.compile.options.compilerArgs=-Xdiags:verbose \
+            2>&1 | tee build-output.txt
 
-      # Compile errors are buried in the build log, which is awkward to dig through
-      # on a phone. Re-emit each one as a workflow annotation (a GitHub error on the
-      # changed file) so they show up directly on the run and the pull request.
-      - name: Report compile errors
+      # Annotations are the only failure channel that reaches the API from where this repo is
+      # maintained - logs, summaries and artifact zips live on hosts outside its allowlist.
+      - name: Report errors
         if: failure()
+        working-directory: ${{ matrix.dir }}
         run: |
-          grep -E '\.java:[0-9]+: (error|warning):' build-output.txt \
-            | sed -E 's/^(.+)\.java:([0-9]+): (error|warning): (.*)$/::\3 file=\1.java,line=\2::\4/' \
-            || true
-          # javac prints the offending symbol a few lines below the error; surface it so a
-          # failure can be understood without downloading the log.
-          grep -E '^\s{2,}(symbol|location):' build-output.txt | head -60 \
-            | sed -E 's/^\s+/::error title=javac detail::/' \
-            || true
-          {
-            echo '### Build failed'
-            echo ''
-            echo '```'
-            grep -E 'error:|FAILURE:|What went wrong|Caused by|BUILD FAILED|Could not' build-output.txt | head -40
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          # javac prints the error, then the detail on following lines. Annotating only the first line
+          # says what broke but not why, so each error carries its symbol/required/method lines.
+          grep -A14 -E '\.java:[0-9]+: error:' build-output.txt | head -200 \
+            | awk '/\.java:[0-9]+: error:/{if(b!="")print b; b=$0; next} /^[[:space:]]*(symbol|location|required|found|reason|\.\.\.|method|no suitable)/{b=b" || "$0} END{if(b!="")print b}' \
+            | head -14 | while IFS= read -r line; do
+            echo "::error title=javac ${{ matrix.target }}::${line}"
+          done
+          # Gradle's own reason, which is where a repository or toolchain failure shows up.
+          awk '/What went wrong/{f=1} f{print; n++} n>8{exit}' build-output.txt | head -8 | while IFS= read -r line; do
+            echo "::error title=why ${{ matrix.target }}::${line}"
+          done
+          grep -E 'Could not GET|Connection|timed out|PKIX|Received status code|No matching variant|Unsupported class' build-output.txt \
+            | head -6 | while IFS= read -r line; do
+            echo "::error title=gradle ${{ matrix.target }}::${line}"
+          done
+          grep -E '^(FAIL|RESULT)' mixin-check.txt 2>/dev/null | head -6 | while IFS= read -r line; do
+            echo "::error title=mixin names ${{ matrix.target }}::${line}"
+          done
+          exit 0
 
-      - name: Read mod version
+      # Loom remaps the built jar into build/libs; the -sources and -dev variants are not shippable.
+      - name: Collect jar
         if: success()
-        id: mod
-        run: |
-          set -euo pipefail
-          version=$(grep -E '^[[:space:]]*mod_version[[:space:]]*=' gradle.properties | cut -d= -f2- | tr -d '[:space:]')
-          if [ -z "$version" ]; then
-            echo "::error::could not read mod_version from gradle.properties"
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Building Turtle Optimizer $version"
-
-      # Loom remaps the built jar into build/libs; exclude the -sources and -dev variants.
-      - name: Collect jars
-        if: success()
+        working-directory: ${{ matrix.dir }}
         run: |
           set -euo pipefail
           mkdir -p dist
           find build/libs -maxdepth 1 -type f -name '*.jar' \
             ! -name '*-sources.jar' ! -name '*-dev.jar' -exec cp {} dist/ \;
           ls -l dist
-          # Fail loudly rather than silently uploading nothing.
+          # Fail loudly rather than uploading nothing.
           test -n "$(ls -A dist)"
 
-      - name: Upload artifact
+      - name: Upload jar
         if: success()
         uses: actions/upload-artifact@v7
         with:
-          name: turtleoptimizer-${{ steps.mod.outputs.version }}
-          path: dist/*.jar
+          name: turtleoptimizer-${{ matrix.target }}
+          path: ${{ matrix.dir }}/dist/*.jar
           if-no-files-found: error
           retention-days: 90
 
-      # Only a pushed v* tag creates a release, so the tag is always intentional
-      # and never collides with one that already exists.
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log-${{ matrix.target }}
+          path: ${{ matrix.dir }}/build-output.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+  # The jars of every version are built by the matrix above; this collects them into one release so a
+  # tag publishes all of them together. Only a pushed v* tag does anything, so it is always deliberate.
+  release:
+    name: Release all versions
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download every jar
+        uses: actions/download-artifact@v6
+        with:
+          pattern: turtleoptimizer-*
+          path: dist
+          merge-multiple: true
+
       - name: Attach to release
-        if: success() && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
           files: dist/*.jar
-          name: Turtle Optimizer ${{ steps.mod.outputs.version }}
           generate_release_notes: true
