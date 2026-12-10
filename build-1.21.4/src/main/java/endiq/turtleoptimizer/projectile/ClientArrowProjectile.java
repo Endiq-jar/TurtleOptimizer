@@ -28,8 +28,8 @@ public class ClientArrowProjectile extends ArrowEntity {
         double horizontal = velocity.horizontalLength();
         this.setPitch((float) (net.minecraft.util.math.MathHelper.atan2(velocity.y, horizontal)
                 * 180.0F / (float) Math.PI));
-        this.lastYaw = this.getYaw();
-        this.lastPitch = this.getPitch();
+        this.prevYaw = this.getYaw();
+        this.prevPitch = this.getPitch();
     }
 
     public ProjectileKind getKind() {

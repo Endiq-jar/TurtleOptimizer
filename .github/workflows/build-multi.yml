@@ -83,19 +83,15 @@ jobs:
           exit $status
 
       - name: Dump target signatures
-        if: matrix.target == '1.21.4'
+        if: matrix.target == '1.21.8' || matrix.target == '1.21.4'
         continue-on-error: true
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-packet.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^F /{if(n=="EntityType" && ($2 ~ /POTION/ || $2 ~ /SPLASH/ || $2 ~ /LINGERING/)) printf "%s ", $2}' probe-packet.txt > /tmp/p.txt
-          echo "::warning title=POTION2::$([ -s /tmp/p.txt ] && cat /tmp/p.txt || echo none)"
-          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^M /{if(n=="World" && $2=="playSound") printf "playSound%s ", $3}' probe-packet.txt > /tmp/ps.txt
-          echo "::warning title=PLAYSOUND::$([ -s /tmp/ps.txt ] && cat /tmp/ps.txt || echo none)"
-          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^M /{if(n=="Registry" && ($2=="get" || $2=="getEntry" || $2=="getOrThrow")) printf "%s%s ", $2, $3}' probe-packet.txt > /tmp/r.txt
-          echo "::warning title=REGISTRY::$([ -s /tmp/r.txt ] && cut -c1-600 /tmp/r.txt || echo none)"
-          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^F /{if(n=="Entity" && ($2 ~ /Yaw/ || $2 ~ /Pitch/)) printf "%s ", $2}' probe-packet.txt > /tmp/e.txt
-          echo "::warning title=YAWPITCH::$([ -s /tmp/e.txt ] && cat /tmp/e.txt || echo none)"
+          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^F /{if(n=="EntityType" && ($2 ~ /POTION/ || $2 ~ /LINGERING/)) printf "%s ", $2}' probe-packet.txt > /tmp/p.txt
+          echo "::warning title=POTION::$([ -s /tmp/p.txt ] && cat /tmp/p.txt || echo none)"
+          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^M /{if(n=="ClientLevel" && $2=="setServerVerifiedBlockState") printf "%s ", $3}' probe-packet.txt > /tmp/d.txt
+          echo "::warning title=DESC::$([ -s /tmp/d.txt ] && cat /tmp/d.txt || echo none)"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew

@@ -12,7 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.TridentItem;
 import net.minecraft.util.Hand;
-import net.minecraft.util.UseAction;
+import net.minecraft.item.consume.UseAction;
 
 import endiq.turtleoptimizer.OptimizerConfig;
 import endiq.turtleoptimizer.OptimizerFeature;
@@ -81,7 +81,7 @@ public final class ProjectileOptimizer {
         if (!OptimizerConfig.isEnabled(OptimizerFeature.PROJECTILE) || player == null || stack == null || stack.isEmpty()) {
             return;
         }
-        UseAction action = stack.useItemAction();
+        UseAction action = stack.getUseAction();
         if (action == UseAction.BOW) {
             int used = stack.getMaxUseTime(player) - remainingUseTicks;
             float progress = ProjectileLaunch.pullProgress(used);
@@ -141,17 +141,15 @@ public final class ProjectileOptimizer {
      * enchanted", which is the safe direction: it suppresses a prediction rather than inventing one.
      */
     private static boolean hasEnchantment(ClientPlayerEntity player, String id, ItemStack stack) {
-        net.minecraft.registry.DynamicRegistryManager registries = player.getWorld().getRegistryManager();
-        if (registries == null) {
-            return false;
+        // Read the enchantments off the stack itself. The DynamicRegistryManager route changed twice
+        // across 1.21.x: get(RegistryKey) is generic over the key's value type, and ENCHANTMENT is a key
+        // for the registry rather than for an entry, so it returns Object and does not type as a
+        // Registry. The component is one stable call and is the data the client already holds.
+        for (var entry : stack.getEnchantments().getEnchantments()) {
+            if (entry.getIdAsString().equals(net.minecraft.util.Identifier.ofVanilla(id).toString())) {
+                return true;
+            }
         }
-        var registry = registries.get(net.minecraft.registry.RegistryKeys.ENCHANTMENT);
-        if (registry == null) {
-            return false;
-        }
-        return registry.getEntry(net.minecraft.registry.RegistryKey.of(
-                        net.minecraft.registry.RegistryKeys.ENCHANTMENT, net.minecraft.util.Identifier.ofVanilla(id)))
-                .map(entry -> EnchantmentHelper.getLevel(entry, stack) > 0)
-                .orElse(false);
+        return false;
     }
 }

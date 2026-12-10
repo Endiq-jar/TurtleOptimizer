@@ -135,7 +135,7 @@ public final class TotemOptimizer {
 
     private static int findTotemSlot(ClientPlayerEntity player) {
         // Prefer the selected slot: that is the one vanilla consumes first and the one the player sees.
-        int selected = player.getInventory().getSelectedSlot();
+        int selected = player.getInventory().selectedSlot;
         if (player.getInventory().getStack(selected).isOf(Items.TOTEM_OF_UNDYING)) {
             return selected;
         }

@@ -26,8 +26,8 @@ public class ClientTridentProjectile extends TridentEntity {
         this.setYaw((float) (MathHelper.atan2(velocity.x, velocity.z) * 180.0F / (float) Math.PI));
         double horizontal = velocity.horizontalLength();
         this.setPitch((float) (MathHelper.atan2(velocity.y, horizontal) * 180.0F / (float) Math.PI));
-        this.lastYaw = this.getYaw();
-        this.lastPitch = this.getPitch();
+        this.prevYaw = this.getYaw();
+        this.prevPitch = this.getPitch();
     }
 
     public ProjectileKind getKind() {
