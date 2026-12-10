@@ -83,15 +83,15 @@ jobs:
           exit $status
 
       - name: Dump target signatures
-        if: matrix.target == '1.21.8' || matrix.target == '1.21.4'
+        if: matrix.target == '1.21.8'
         continue-on-error: true
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-packet.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^F /{if(n=="EntityType" && ($2 ~ /POTION/ || $2 ~ /LINGERING/)) printf "%s ", $2}' probe-packet.txt > /tmp/p.txt
-          echo "::warning title=POTION::$([ -s /tmp/p.txt ] && cat /tmp/p.txt || echo none)"
-          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^M /{if(n=="ClientLevel" && $2=="setServerVerifiedBlockState") printf "%s ", $3}' probe-packet.txt > /tmp/d.txt
-          echo "::warning title=DESC::$([ -s /tmp/d.txt ] && cat /tmp/d.txt || echo none)"
+          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^M /{if(n=="ClientWorld" && ($2=="playSound" || $2=="addParticle")) printf "CW.%s%s ", $2, $3}' probe-packet.txt > /tmp/a.txt
+          echo "::warning title=CW::$([ -s /tmp/a.txt ] && cut -c1-900 /tmp/a.txt || echo none)"
+          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^M /{if(n=="World" && ($2=="playSound" || $2=="addParticle")) printf "W.%s%s ", $2, $3}' probe-packet.txt > /tmp/b.txt
+          echo "::warning title=W::$([ -s /tmp/b.txt ] && cut -c1-900 /tmp/b.txt || echo none)"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
