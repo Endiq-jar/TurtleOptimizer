@@ -83,13 +83,16 @@ jobs:
           exit $status
 
       - name: Dump target signatures
-        if: matrix.target == '1.21.8'
+        if: matrix.target == '1.21.4' || matrix.target == '1.21.8'
+        continue-on-error: true
         working-directory: ${{ matrix.dir }}
         run: |
-          PROBE_OUT=$PWD/probe-names.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          awk '/^### /{n=$2; sub(/.*\./,"",n); next} /^[MF] /{print n"."$2" "$3}' probe-names.txt \
-            | grep -E '^(ExplosionS2CPacket|PlayerInventory)\.' | grep -iE 'x\(|y\(|z\(|velocity|block|selected|slot' | head -20 \
-            | while IFS= read -r l; do echo "::warning title=dump::${l}"; done
+          PROBE_OUT=$PWD/probe-packet.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
+          test -f probe-packet.txt || { echo "::warning title=dump::no probe file"; exit 0; }
+          awk '/^### /{n=$2; sub(/.*\./,"",n); next} /^[MF] /{print n"|"$2"|"$3}' probe-packet.txt \
+            | grep -E '^(ExplosionS2CPacket|PlayerInventory|ClientWorld)\|' \
+            | grep -iE '\|(X|Y|Z|PlayerVelocityX|PlayerVelocityY|PlayerVelocityZ|AffectedBlocks|getX|getY|getZ|addParticle|selectedSlot|getSelectedSlot|useAction|getUseAction)\|' \
+            | head -26 | while IFS='|' read -r c m d; do echo "::warning title=dump::${c}.${m} ${d}"; done
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
