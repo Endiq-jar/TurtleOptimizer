@@ -87,9 +87,8 @@ jobs:
         continue-on-error: true
         working-directory: ${{ matrix.dir }}
         run: |
-          PROBE_OUT=$PWD/probe-names-extra.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          awk '/^### /{h=$0} /^SUPER /{if(h ~ /SimpleParticleType|ParticleType|ParticleEffect|SimpleParticle/) printf "%s => %s %s ", h, $2, $3}' probe-names-extra.txt > /tmp/h.txt
-          echo "::warning title=HIERARCHY::$(cat /tmp/h.txt | cut -c1-700)"
+          PROBE_OUT=$PWD/probe-extra.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon > probe.log 2>&1 || true
+          echo "::warning title=PROBELOG::$(tail -20 probe.log | tr '\n' ' ' | cut -c1-800)"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
