@@ -88,10 +88,10 @@ jobs:
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-packet.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^F /{if(n=="SoundEvents" && $2 ~ /TOTEM/) printf "%s:%s ", $2, $3}' probe-packet.txt > /tmp/se.txt
+          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^F /{if(n=="SoundEvents" && $2 ~ /TOTEM/) printf "%s|", $0}' probe-packet.txt > /tmp/se.txt
           echo "::warning title=SOUNDEVENTS::$([ -s /tmp/se.txt ] && cat /tmp/se.txt || echo none)"
           awk '/^### /{n=$2; sub(/.*\./,"",n)} /^M /{if(n=="World") printf "%s ", $2}' probe-packet.txt | tr ' ' '\n' | sort -u | tr '\n' ' ' > /tmp/w.txt
-          echo "::warning title=WORLDPLAY::$([ -s /tmp/w.txt ] && grep -o 'playSound' /tmp/w.txt | head -1 || echo none)"
+          echo "::warning title=WORLDSOUND::$(awk '/^### /{n=$2; sub(/.*\./,"",n)} /^M /{if(n=="World" && $2=="playSound") printf "%s ", $3}' probe-packet.txt | cut -c1-700)"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
