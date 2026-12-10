@@ -158,9 +158,10 @@ public final class TotemOptimizer {
             return;
         }
         client.particleManager.addEmitter(player, ParticleTypes.TOTEM_OF_UNDYING, 30);
-        // `playSound(..., boolean)` was dropped; the overload without it is the same sound.
+        // ClientWorld's overload is (x, y, z, sound, category, volume, pitch, distanceDelay, seed).
+        // The short form without the trailing pair does not exist on a world, only on a player.
         world.playSound(player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_TOTEM_USE,
-                SoundCategory.PLAYERS, 1.0F, 1.0F);
+                SoundCategory.PLAYERS, 1.0F, 1.0F, false, world.getRandom().nextLong());
         client.gameRenderer.showFloatingItem(poppedStack);
     }
 }

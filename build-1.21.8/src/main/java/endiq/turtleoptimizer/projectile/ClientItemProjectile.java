@@ -79,9 +79,9 @@ public class ClientItemProjectile extends AbstractPredictedProjectile implements
         }
         // Pearl: the same portal burst ClientPlayNetworkHandler plays when the server confirms it.
         for (int i = 0; i < 32; i++) {
-            this.getWorld().addParticle(ParticleTypes.PORTAL,
-                    this.getX(), this.getY() + this.random.nextDouble() * 2.0D, this.getZ(),
-                    this.random.nextGaussian(), 0.0D, this.random.nextGaussian());
+            this.getWorld().addParticle(this.getX(), this.getY() + this.random.nextDouble() * 2.0D,
+                    this.getZ(), this.random.nextGaussian(), 0.0D, this.random.nextGaussian(),
+                    ParticleTypes.PORTAL);
         }
     }
 }

@@ -25,9 +25,9 @@ public enum ProjectileKind {
     /** Experience bottle: 0.7 speed with a -20 degree roll so it arcs upward out of the hand. */
     EXPERIENCE_BOTTLE(EntityType.EXPERIENCE_BOTTLE, Items.EXPERIENCE_BOTTLE, 0.7D, -20.0D, 0.03D, 0.99D),
     /** Splash potion, 0.5 speed and a -20 degree roll. */
-    SPLASH_POTION(EntityType.POTION, Items.SPLASH_POTION, 0.5D, -20.0D, 0.05D, 0.99D),
+    SPLASH_POTION(EntityType.SPLASH_POTION, Items.SPLASH_POTION, 0.5D, -20.0D, 0.05D, 0.99D),
     /** Lingering potion behaves exactly like a splash potion in flight. */
-    LINGERING_POTION(EntityType.POTION, Items.LINGERING_POTION, 0.5D, -20.0D, 0.05D, 0.99D),
+    LINGERING_POTION(EntityType.LINGERING_POTION, Items.LINGERING_POTION, 0.5D, -20.0D, 0.05D, 0.99D),
     /** Bow arrow; a full draw reaches 3.0 blocks a tick, partial draws are scaled at launch. */
     ARROW(EntityType.ARROW, Items.ARROW, 3.0D, 0.0D, 0.05D, 0.99D),
     /** Crossbow bolt, faster than a fully drawn bow. */
