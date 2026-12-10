@@ -83,15 +83,15 @@ jobs:
           exit $status
 
       - name: Dump target signatures
-        if: matrix.target == '1.21.8'
+        if: matrix.target == '1.21.4' || matrix.target == '1.21.8'
         continue-on-error: true
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-packet.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          for cls in Entity ProjectileEntity; do
-            line=$(awk -v c="$cls" '/^### /{gsub(/.*\./,"",$2); n=$2; next} /^M /{if(n==c && ($2 ~ /Data|Nbt|Custom/)) printf "%s ", $2$3}' probe-packet.txt)
-            echo "::warning title=${cls}::${line}"
-          done
+          echo "=== EntityType POTION constants"
+          awk '/^### /{n=$0} /^F /{if(n ~ /EntityType/ && ($2 ~ /POTION/ || $2 ~ /SPLASH/ || $2 ~ /LINGERING/)) printf "%s %s | ", n, $2}' probe-packet.txt | tr '|' '\n' | grep . | head -10
+          echo "=== ClientLevel setServerVerifiedBlockState descriptor"
+          awk '/^### /{n=$0} /^M /{if(n ~ /ClientLevel/ && ($2 == "setServerVerifiedBlockState" || $2 == "setBlock")) printf "%s -> %s %s\n", n, $2, $3}' probe-packet.txt
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
