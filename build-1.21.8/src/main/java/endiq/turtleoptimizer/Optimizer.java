@@ -111,7 +111,7 @@ public final class Optimizer {
         if (!client.isOnThread()) {
             return false;
         }
-        Vec3d centre = new Vec3d(packet.center.x, packet.center.y, packet.center.z);
+        Vec3d centre = packet.center();
         if (!ClientCrystalManager.isExpectedExplosion(centre)) {
             return false;
         }
@@ -121,7 +121,7 @@ public final class Optimizer {
             return true;
         }
         // 1.21.4 made the knockback an Optional<Vec3d> field instead of three getters.
-        packet.playerKnockback.ifPresent(knockback -> player.setVelocity(player.getVelocity().add(knockback)));
+        packet.playerKnockback().ifPresent(knockback -> player.setVelocity(player.getVelocity().add(knockback)));
 
         // Remove the destroyed blocks, but cheaply.
         //
