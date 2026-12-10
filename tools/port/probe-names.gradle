@@ -77,7 +77,9 @@ allprojects {
                         try {
                             zf = new java.util.zip.ZipFile(j)
                             def e = zf.getEntry(cn + '.class')
-                            if (e != null) {
+                            // Take the entry that matches the class we asked for. A jar holds many
+                            // classes, and taking the first one silently parses the wrong file.
+                            if (e != null && (e.name == cn + '.class' || e.name.endsWith('/' + cn + '.class'))) {
                                 def is = zf.getInputStream(e)
                                 bytes = is.bytes
                                 is.close()
@@ -89,11 +91,12 @@ allprojects {
                         }
                     }
                     if (bytes == null) { out << "### " + cn + " NOTFOUND\n"; return }
+                    def body = new StringBuilder()
                     try {
-                        out << "### " + cn.replace('/', '.') + "\n"
-                        parseClass(bytes, out)
+                        parseClass(bytes, body)
+                        out << "### " + cn.replace('/', '.') + "\n" + body
                     } catch (Throwable t) {
-                        out << "### " + cn.replace('/', '.') + " PARSEFAIL " + t + "\n"
+                        out << "### " + cn.replace('/', '.') + " PARSEFAIL " + t + "\n" + body
                     }
                 }
             }
@@ -102,7 +105,7 @@ allprojects {
 }
 
 /** Minimal constant-pool walker: enough to list field_info and method_info names and descriptors. */
-void parseClass(byte[] b, File out) {
+void parseClass(byte[] b, StringBuilder out) {
     if (b.length > 4 && (b[0] & 0xFF) == 0x50 && (b[1] & 0xFF) == 0x4B) {
         // A jar entry can itself be a jar in some Loom layouts; peel it first.
         def inner = new java.util.zip.ZipInputStream(new ByteArrayInputStream(b))
@@ -138,7 +141,7 @@ void parseClass(byte[] b, File out) {
     int ic = d.readUnsignedShort()
     for (int i = 0; i < ic; i++) d.readUnsignedShort()
     def className = (superClassIdx == 0) ? "-" : utf8[superClassIdx]
-    out << "SUPER " + className + " " + interfaceIdx.collect { utf8[it] }.join(",") + "\n"
+    out.append("SUPER ").append(className).append(" ").append(interfaceIdx.collect { utf8[it] }.join(",")).append("\n")
     int fc = d.readUnsignedShort()
     for (int i = 0; i < fc; i++) {
         d.readUnsignedShort()
@@ -146,7 +149,7 @@ void parseClass(byte[] b, File out) {
         d.readUnsignedShort()
         int ac = d.readUnsignedShort()
         for (int a = 0; a < ac; a++) { d.readUnsignedShort(); int len = d.readInt(); d.skipBytes(len) }
-        out << "F " + utf8[ni] + "\n"
+        out.append("F ").append(utf8[ni]).append("\n")
     }
     int mc = d.readUnsignedShort()
     for (int i = 0; i < mc; i++) {
@@ -155,6 +158,6 @@ void parseClass(byte[] b, File out) {
         int di = d.readUnsignedShort()
         int ac = d.readUnsignedShort()
         for (int a = 0; a < ac; a++) { d.readUnsignedShort(); int len = d.readInt(); d.skipBytes(len) }
-        out << "M " + utf8[ni] + " " + utf8[di] + "\n"
+        out.append("M ").append(utf8[ni]).append(" ").append(utf8[di]).append("\n")
     }
 }
