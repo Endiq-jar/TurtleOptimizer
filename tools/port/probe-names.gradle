@@ -60,7 +60,8 @@ allprojects {
                  'net/minecraft/registry/RegistryKeys',
                  'net/minecraft/registry/Registry',
                  'net/minecraft/util/UseAction',
-                 'net/minecraft/item/consume/UseAction'].each { wanted << it }
+                 'net/minecraft/item/consume/UseAction',
+                 'net/minecraft/sound/SoundEvents'].each { wanted << it }
 
                 def jars = []
                 project.configurations.each { cfg ->
