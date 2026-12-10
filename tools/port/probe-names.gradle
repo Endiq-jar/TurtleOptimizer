@@ -47,7 +47,8 @@ allprojects {
                  'net/minecraft/network/packet/s2c/play/ExplosionS2CPacket',
                  'net/minecraft/network/protocol/game/ClientboundExplodePacket',
                  'net/minecraft/item/PlayerInventory',
-                 'net/minecraft/world/entity/player/PlayerInventory'].each { wanted << it }
+                 'net/minecraft/world/entity/player/PlayerInventory',
+                 'net/minecraft/entity/Entity'].each { wanted << it }
 
                 def jars = []
                 project.configurations.each { cfg ->

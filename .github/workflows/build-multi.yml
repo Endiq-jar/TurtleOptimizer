@@ -88,11 +88,8 @@ jobs:
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-packet.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          test -f probe-packet.txt || { echo "::warning title=dump::no probe file"; exit 0; }
-          grep -E 'NOTFOUND|PARSEFAIL' probe-packet.txt | head -3 | while IFS= read -r l; do echo "::warning title=dump::${l}"; done
-          awk '/^### /{n=$2; sub(/.*\./,"",n); next} /^[MF] /{print n"|"$2"|"$3}' probe-packet.txt \
-            | grep -E '^(PlayerInventory)\|' | grep -iE '\|(selected|slot|SelectedSlot)' | head -12 \
-            | while IFS='|' read -r c m d; do echo "::warning title=dump::${c}.${m} ${d}"; done
+          awk '/^### /{gsub(/.*\./,"",$2); n=$2; next} /^[MF] /{if(n=="ExplosionS2CPacket") print n"|"$1"|"$2"|"$3}' probe-packet.txt | head -20 | while IFS='|' read -r c k m d; do echo "::warning title=xpkt::${k} ${m} ${d}"; done
+          awk '/^### /{gsub(/.*\./,"",$2); n=$2; next} /^M /{if(n=="Entity" && ($2 ~ /Yaw|Pitch/)) print "Entity|"$2" "$3}' probe-packet.txt | head -10 | while IFS='|' read -r c m; do echo "::warning title=ent::${m}"; done
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
