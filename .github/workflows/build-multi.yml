@@ -91,7 +91,7 @@ jobs:
           test -f probe-packet.txt || { echo "::warning title=dump::no probe file"; exit 0; }
           grep -E 'NOTFOUND|PARSEFAIL' probe-packet.txt | head -3 | while IFS= read -r l; do echo "::warning title=dump::${l}"; done
           awk '/^### /{n=$2; sub(/.*\./,"",n); next} /^[MF] /{print n"|"$2"|"$3}' probe-packet.txt \
-            | grep -E '^(ExplosionS2CPacket|PlayerInventory)\|' | head -30 \
+            | grep -E '^(PlayerInventory)\|' | grep -iE '\|(selected|slot|SelectedSlot)' | head -12 \
             | while IFS='|' read -r c m d; do echo "::warning title=dump::${c}.${m} ${d}"; done
 
       - name: Make gradlew executable
