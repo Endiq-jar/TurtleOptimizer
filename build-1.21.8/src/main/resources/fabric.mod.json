@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "turtleoptimizer",
+  "version": "${version}",
+  "name": "Turtle Optimizer",
+  "description": "Client side zero ping optimizer for 1.21.1: respawn anchors explode, crystals place and break, and projectiles fly the moment you use them. CPvP frame-time particle budget included.",
+  "authors": [
+    "Endiq"
+  ],
+  "contact": {
+    "homepage": "https://github.com/Endiq-jar/TurtleOptimizer"
+  },
+  "icon": "assets/turtleoptimizer/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "endiq.turtleoptimizer.TurtleOptimizer"
+    ]
+  },
+  "mixins": [
+    "turtleoptimizer.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

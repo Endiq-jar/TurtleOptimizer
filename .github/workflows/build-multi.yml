@@ -30,6 +30,12 @@ jobs:
           - target: 1.21.1
             dir: build-1.21.1
             java: '25'
+          - target: 1.21.4
+            dir: build-1.21.4
+            java: '25'
+          - target: 1.21.8
+            dir: build-1.21.8
+            java: '25'
           - target: 26.2
             dir: build-26.2
             java: '25'
