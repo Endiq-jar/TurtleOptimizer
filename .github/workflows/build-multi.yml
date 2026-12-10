@@ -83,15 +83,15 @@ jobs:
           exit $status
 
       - name: Dump target signatures
-        if: matrix.target == '1.21.4' || matrix.target == '1.21.8'
+        if: matrix.target == '1.21.4'
         continue-on-error: true
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-packet.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          echo "=== EntityType POTION constants"
-          awk '/^### /{n=$0} /^F /{if(n ~ /EntityType/ && ($2 ~ /POTION/ || $2 ~ /SPLASH/ || $2 ~ /LINGERING/)) printf "%s %s | ", n, $2}' probe-packet.txt | tr '|' '\n' | grep . | head -10
-          echo "=== ClientLevel setServerVerifiedBlockState descriptor"
-          awk '/^### /{n=$0} /^M /{if(n ~ /ClientLevel/ && ($2 == "setServerVerifiedBlockState" || $2 == "setBlock")) printf "%s -> %s %s\n", n, $2, $3}' probe-packet.txt
+          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^F /{if($2 ~ /^POTION$/ || $2 ~ /^SPLASH_POTION$/ || $2 ~ /^LINGERING_POTION$/) printf "%s=%s ", $2, n}' probe-packet.txt > /tmp/potion.txt
+          echo "::warning title=POTION::$([ -s /tmp/potion.txt ] && cat /tmp/potion.txt || echo none)"
+          awk '/^### /{n=$2; sub(/.*\./,"",n)} /^M /{if(n=="ClientLevel" && $2=="setServerVerifiedBlockState") printf "%s ", $3}' probe-packet.txt > /tmp/desc.txt
+          echo "::warning title=DESC::$([ -s /tmp/desc.txt ] && cat /tmp/desc.txt || echo none)"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
