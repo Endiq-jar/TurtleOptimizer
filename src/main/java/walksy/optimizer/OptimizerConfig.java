@@ -9,7 +9,7 @@ import java.util.Properties;
 
 public record OptimizerConfig(boolean preview, boolean instantBreak, boolean fastInput,
                               boolean instantAnchors, AnchorMode anchorMode, boolean predictAnchorTerrain,
-                              boolean totemAntiGhost, boolean instantTotems,
+                              boolean totemAntiGhost, boolean instantTotems, boolean instantConsumables,
                               boolean hideExplosionParticles, boolean deferExplosionMeshes, int timeoutTicks) {
     static OptimizerConfig load() {
         var path = FabricLoader.getInstance().getConfigDir().resolve("turtleoptimizer.properties");
@@ -22,6 +22,7 @@ public record OptimizerConfig(boolean preview, boolean instantBreak, boolean fas
         settings.setProperty("predictAnchorTerrain", "true");
         settings.setProperty("totemAntiGhost", "true");
         settings.setProperty("instantTotems", "true");
+        settings.setProperty("instantConsumables", "true");
         settings.setProperty("hideExplosionParticles", "true");
         settings.setProperty("deferExplosionMeshes", "true");
         settings.setProperty("timeoutTicks", "12");
@@ -52,6 +53,7 @@ public record OptimizerConfig(boolean preview, boolean instantBreak, boolean fas
                 Boolean.parseBoolean(settings.getProperty("predictAnchorTerrain")),
                 Boolean.parseBoolean(settings.getProperty("totemAntiGhost")),
                 Boolean.parseBoolean(settings.getProperty("instantTotems")),
+                Boolean.parseBoolean(settings.getProperty("instantConsumables")),
                 Boolean.parseBoolean(settings.getProperty("hideExplosionParticles")),
                 Boolean.parseBoolean(settings.getProperty("deferExplosionMeshes")), timeout);
     }

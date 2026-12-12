@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="TurtleOptimizer mark">
+  <defs>
+    <linearGradient id="night" x2=".86" y2="1">
+      <stop stop-color="#233b4b"/>
+      <stop offset="1" stop-color="#101d2a"/>
+    </linearGradient>
+    <linearGradient id="shell" x2=".3" y2="1">
+      <stop stop-color="#366b62"/>
+      <stop offset="1" stop-color="#1b4548"/>
+    </linearGradient>
+    <linearGradient id="gem" x2="1" y2="1">
+      <stop stop-color="#e7fff1"/>
+      <stop offset=".46" stop-color="#73e5d0"/>
+      <stop offset="1" stop-color="#54a6c9"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="url(#night)"/>
+  <path d="M25 63c8-13 17-20 30-24M26 78c8-5 14-8 22-9M204 48c9 5 16 12 22 22" fill="none" stroke="#54717a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <path d="M39 177c-8 6-12 13-15 22m190-12c6 4 10 9 13 15" fill="none" stroke="#54717a" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+
+  <!-- Little paddle flippers, kept deliberately asymmetrical like an inked field sketch. -->
+  <path d="M83 99c-15-14-34-27-44-20-8 6-4 20 5 32 8 10 22 18 38 19l17-13z" fill="#5bc5a6" stroke="#d9eee0" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M173 98c15-17 32-29 42-22 9 6 5 20-4 32-8 10-21 18-37 21l-17-14z" fill="#5bc5a6" stroke="#d9eee0" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M91 164c-18 9-34 22-31 33 3 11 17 13 31 7 12-5 22-16 29-30l-13-17z" fill="#54b89d" stroke="#d9eee0" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M163 164c18 9 34 22 31 33-3 11-17 13-31 7-12-5-22-16-29-30l13-17z" fill="#54b89d" stroke="#d9eee0" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Head and body. -->
+  <path d="M103 78c-4-17 0-34 11-43 9-8 22-10 32-4 13 7 18 22 14 41l-11 23-37 1z" fill="#66d0ad" stroke="#e5f3df" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M115 47c4-5 9-8 15-9m14 3c5 3 9 8 11 14" fill="none" stroke="#317d70" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="116" cy="63" rx="3.6" ry="5" fill="#183746"/>
+  <ellipse cx="145" cy="61" rx="3.6" ry="5" fill="#183746"/>
+  <path d="M123 73c4 3 8 3 12 0" fill="none" stroke="#317d70" stroke-width="2.7" stroke-linecap="round"/>
+
+  <!-- Shell rim and hand-drawn scutes. -->
+  <path d="M128 77c30 1 54 21 56 49 3 31-19 58-51 61-32 3-59-18-61-49-2-33 22-59 56-61z" fill="#142f3d" stroke="#d8e5c6" stroke-width="5"/>
+  <path d="M128 84c25 1 46 18 48 42 2 26-16 48-43 51-27 3-49-15-51-41-2-27 18-49 46-52z" fill="url(#shell)" stroke="#73b89a" stroke-width="3"/>
+  <path d="M128 85l1 24m-1-24c-11 5-18 13-21 22m22 2c11-2 21 1 30 8m-30-8c-10 5-16 14-18 25m18-25c-1 11 3 21 12 29m-12-29c-12-1-21 3-29 11m29 18c-10 5-15 13-17 25m17-25c10 2 18 8 23 17" fill="none" stroke="#e8b96f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+  <path d="M108 106c5 3 12 4 20 3m1-24c7 4 12 10 15 17m-43 14c4 4 9 7 15 8m38-4c-3 5-7 8-12 11" fill="none" stroke="#9fd1aa" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+
+  <!-- A small cut-glass crystal on the shell: the optimizer's glint. -->
+  <path d="M128 104l14 12-3 24-11 10-11-10-3-24z" fill="url(#gem)" stroke="#f4f0d4" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M128 105v44m-14-33 14 8 14-8m-14 8v25" fill="none" stroke="#378894" stroke-width="2.2" stroke-linejoin="round" opacity=".9"/>
+  <path d="M181 75l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#f2c678"/>
+  <path d="M54 139l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#8de0c2" opacity=".9"/>
+  <path d="M33 224c22 12 57 18 94 18 42 0 74-8 95-21" fill="none" stroke="#58737b" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+</svg>

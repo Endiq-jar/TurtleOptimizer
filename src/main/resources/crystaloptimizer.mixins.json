@@ -9,6 +9,8 @@
     "AnchorRenderMixin",
     "BuiltChunkInvoker",
     "ClientWorldMixin",
+    "ConsumableNetworkMixin",
+    "ConsumableUseMixin",
     "CrystalAnimationMixin",
     "CrystalTargetMixin",
     "EndCrystalItemMixin",

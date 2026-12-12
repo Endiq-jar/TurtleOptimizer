@@ -33,6 +33,7 @@ abstract class TotemNetworkMixin {
     @Inject(method = "onHealthUpdate", at = @At("RETURN"))
     private void afterHealthUpdate(CallbackInfo ci) {
         getOptimizer().totems.healthConfirmed();
+        getOptimizer().consumables.healthConfirmed();
     }
 
     @Inject(method = "onEntityTrackerUpdate", at = @At("RETURN"))

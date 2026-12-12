@@ -19,6 +19,7 @@ public final class Optimizer {
     public final ExplosionRebuilds rebuilds = new ExplosionRebuilds();
     public final AnchorPredictions anchors;
     public final TotemOptimizer totems;
+    public final ConsumableOptimizer consumables;
     private final Predictions<BlockPos, EndCrystalEntity> predictions;
     private final Map<Entity, Integer> animationOffsets = new IdentityHashMap<>();
     private ClientWorld world;
@@ -27,6 +28,7 @@ public final class Optimizer {
         this.config = config;
         anchors = new AnchorPredictions(config);
         totems = new TotemOptimizer(config);
+        consumables = new ConsumableOptimizer(config);
         predictions = new Predictions<>(config.timeoutTicks());
     }
 

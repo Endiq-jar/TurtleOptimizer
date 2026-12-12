@@ -15,6 +15,7 @@ public class WalksyCrystalOptimizer implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(optimizer::tick);
         ClientTickEvents.END_CLIENT_TICK.register(optimizer.anchors::endTick);
         ClientTickEvents.END_CLIENT_TICK.register(optimizer.totems::endTick);
+        ClientTickEvents.END_CLIENT_TICK.register(optimizer.consumables::tick);
         WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, hit) ->
                 !(hit instanceof BlockHitResult block) || !optimizer.anchors.hidden(context.world(),
                         block.getBlockPos(), context.world().getBlockState(block.getBlockPos())));

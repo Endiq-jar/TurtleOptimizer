@@ -11,6 +11,7 @@ public final class PredictionsTest {
         AnchorPredictionsTest.run();
         TotemWindowTest.run();
         ExplosionRebuildsTest.run();
+        ConsumableWindowTest.run();
         var predictions = new Predictions<String, Crystal>(3);
         var preview = new Crystal(1);
         var real = new Crystal(2);

@@ -4,7 +4,7 @@
   "version": "${version}",
 
   "name": "Walksy Optimizer",
-  "description": "Client-side crystal and anchor prediction, held inputs and totem inventory feedback",
+  "description": "Client-side crystal and anchor prediction, totem feedback and consumable timing optimization",
   "authors": [
     "Walksy"
   ],
