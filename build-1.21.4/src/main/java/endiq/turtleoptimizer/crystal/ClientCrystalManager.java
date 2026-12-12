@@ -328,7 +328,7 @@ public final class ClientCrystalManager {
     private static int assignPredictedId(World world) {
         int candidate = -2_000_000_000;
         while (world instanceof net.minecraft.client.world.ClientWorld clientLevel
-                && clientLevel.getEntity(candidate) != null && candidate < -1) {
+                && clientLevel.getEntityById(candidate) != null && candidate < -1) {
             candidate++;
         }
         return candidate;
