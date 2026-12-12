@@ -3,18 +3,13 @@ package endiq.turtleoptimizer.mixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.ParticleType;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import java.util.Queue;
 
 import endiq.turtleoptimizer.render.RenderOptimizer;
 
@@ -34,20 +29,18 @@ import endiq.turtleoptimizer.render.RenderOptimizer;
 public class ParticleEngineMixin {
 
     /**
-     * Particles that have been queued but not yet folded into a render group.
+     * Decorative particles this mod has admitted, counted rather than read off the engine.
      *
-     * <p>This is deliberately the pending queue and not {@code particles}. 26.2 changed
-     * {@code particles} from a map of per-render-type {@code Queue<Particle>} to one of
-     * {@code QuadParticleGroup}, and because that is only a generic argument the change is invisible to
-     * javac and to Mixin: an {@code @Shadow} that still says {@code Queue<Particle>} injects cleanly and
-     * then throws {@code ClassCastException: QuadParticleGroup cannot be cast to Queue} on the checkcast
-     * the enhanced for loop emits. That crashed the client the first time any particle was spawned.
-     * {@code particlesToAdd} is still declared {@code Ljava/util/Queue;} in the class file, so its type
-     * is checked rather than assumed.</p>
+     * <p>Shadowing the engine's own collections is not safe across versions. {@code particles} is a
+     * {@code Map} whose value type went from {@code Queue<Particle>} to {@code QuadParticleGroup}, and
+     * because that is a generic argument it is erased: the injector finds the field, the mixin applies,
+     * and the only thing that notices is a checkcast at run time -
+     * {@code ClassCastException: QuadParticleGroup cannot be cast to Queue}. That crashed the client on
+     * the first particle it spawned. {@code particlesToAdd} does still declare
+     * {@code Ljava/util/Queue;} here, but keeping three modules on three different fields means three
+     * chances to be wrong about one; this counter is the same in all of them and cannot be wrong.</p>
      */
-    @Shadow
-    @Final
-    private Queue<Particle> particlesToAdd;
+    private static int turtle$admitted;
 
     @Inject(method = "createParticle", at = @At("HEAD"), cancellable = true)
     private void turtle$createParticle(ParticleOptions effect, double x, double y, double z,
@@ -86,17 +79,18 @@ public class ParticleEngineMixin {
         }
         if (liveParticles() >= RenderOptimizer.decorationBudget()) {
             cir.setReturnValue(null);
+            return;
         }
+        turtle$admitted++;
     }
 
-    /**
-     * How many particles are waiting to be combined into a render group.
-     *
-     * <p>{@code size()} on a {@code Queue} is constant time, and the queue is exactly what a burst of
-     * decorative particles fills, so this is the number the budget cares about. It is also the one
-     * collection on the engine whose element type is still {@code Particle} on 26.2.</p>
-     */
-    private int liveParticles() {
-        return this.particlesToAdd == null ? 0 : this.particlesToAdd.size();
+    /** How many decorative particles this mod has let through since the count was reset. */
+    private static int liveParticles() {
+        return turtle$admitted;
+    }
+
+    /** Called when the world changes or the engine is cleared; the budget should not carry over. */
+    public static void turtle$resetBudget() {
+        turtle$admitted = 0;
     }
 }
