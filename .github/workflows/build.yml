@@ -101,6 +101,7 @@ jobs:
         run: |
           PROBE_OUT=$PWD/probe-extra.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
           echo "::notice title=SETID::$(awk '/^### /{h=$0} /^M /{if(h ~ /\.Entity$/ && $2=="setId") printf "%s ", $3}' probe-extra.txt)"
+          echo "::notice title=COUNTER::$(awk '/^### /{h=$0} /^[MF] /{if(h ~ /ClientLevel$/ && ($2 ~ /[Nn]ext/ || $2 ~ /[Ii]d$/)) printf "%s%s ", $2, $3}' probe-extra.txt | head -c 400)"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
