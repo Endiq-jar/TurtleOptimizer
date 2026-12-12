@@ -100,9 +100,7 @@ jobs:
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-extra.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          awk '/^### /{h=$0} /^[MF] /{if(h ~ /ClientLevel$|EntityTickList$|Level$/) printf "%s::%s%s\n", h, $2, $3}' probe-extra.txt | grep -iE 'entityid|nextid|setId|Id\(\)I|getEntity|entityManager' | sort -u | head -14 | while IFS= read -r l; do
-            echo "::notice title=ENTITYID::${l}"
-          done
+          echo "::notice title=SETID::$(awk '/^### /{h=$0} /^M /{if(h ~ /\.Entity$/ && $2=="setId") printf "%s ", $3}' probe-extra.txt)"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
