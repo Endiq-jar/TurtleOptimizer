@@ -100,7 +100,7 @@ jobs:
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-extra.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          awk '/^### /{h=$0} /^M /{if(h ~ /\.Entity$/ && ($2 ~ /[Ii]d$/ || $2 ~ /Id|ID/)) printf "%s ", $2$3}' probe-extra.txt | tr ' ' '\n' | sort -u | head -8 | while IFS= read -r l; do
+          awk '/^### /{h=$0} /^M /{if(h ~ /\.Entity$/ || h ~ /ClientLevel$/ || h ~ /Level$/) printf "%s::%s%s\n", h, $2, $3}' probe-extra.txt | grep -iE 'setId|assignId|entityid|setEntityId|addEntity|setRemoved|setOld' | sort -u | head -12 | while IFS= read -r l; do
             echo "::notice title=ENTITYID::${l}"
           done
 
