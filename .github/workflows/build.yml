@@ -107,6 +107,8 @@ jobs:
           else
             echo "::notice title=QPG ${{ matrix.target }}::no QuadParticleGroup"
           fi
+          awk '/^### /{h=$0} /^M /{if(h ~ /ParticleManager/ && ($2 ~ /[Cc]ount|size|Live|Active/)) printf "%s ", $3}' probe-names.txt > /tmp/m.txt
+          echo "::notice title=PM-METHODS ${{ matrix.target }}::$(cut -c1-500 /tmp/m.txt)"
           awk '/^### /{h=$2} /^F (particles|particlesToAdd|activeParticles) /{print h" "$0}' probe-names.txt | head -6 | while IFS= read -r l; do
             echo "::notice title=FIELD ${{ matrix.target }}::${l}"
           done
