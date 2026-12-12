@@ -31,7 +31,7 @@ MIXIN_TARGET = re.compile(r"@Mixin\(([A-Za-z0-9_.]+)\.class\)")
 METHOD = re.compile(r'method\s*=\s*"([A-Za-z0-9_]+)"')
 SHADOW_FIELD = re.compile(
     r"@Shadow\s*(?:\n\s*@\w+[^\n]*)*\n\s*(?:private|protected|public)\s+"
-    r"[A-Za-z0-9_<>,.?\[\] ]+\s+([A-Za-z0-9_]+)\s*;"
+    r"([A-Za-z0-9_<>,.?\[\] ]+?)\s+([A-Za-z0-9_]+)\s*;"
 )
 ACCESSOR = re.compile(r'@(?:Accessor|Invoker)\("([A-Za-z0-9_]+)"\)')
 # An @At target written as a JVM descriptor: Lnet/minecraft/world/item/ItemStack;shrink(I)V
@@ -60,7 +60,7 @@ def read_members(path):
             elif line[:2] in ("M ", "F ") and current is not None:
                 # "M name (descriptor)" or "F name"
                 members[current].add(line[2:].split(" ", 1)[0])
-                if line.startswith("M "):
+                if line.startswith(("M ", "F ")):
                     parts = line[2:].split(" ", 1)
                     if len(parts) == 2:
                         descriptors_by_class.setdefault(simple, {}) \
@@ -190,7 +190,7 @@ def main():
         have = members.get(target) or members[target.rsplit(".", 1)[-1]]
         missing = []
         missing += [f"method {m}" for m in METHOD.findall(text) if m not in have]
-        missing += [f"field {f}" for f in SHADOW_FIELD.findall(text) if f not in have]
+        missing += [f"field {n}" for _, n in SHADOW_FIELD.findall(text) if n not in have]
         missing += [f"accessor {a}" for a in ACCESSOR.findall(text) if a not in have]
 
         missing += check_callbacks(text, simple, descriptors_by_class.get(simple, {}))

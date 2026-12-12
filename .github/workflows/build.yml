@@ -95,13 +95,20 @@ jobs:
           exit $status
 
       - name: Dump signature detail
-        if: matrix.target == '26.2'
+        if: matrix.check_mixins
         continue-on-error: true
         working-directory: ${{ matrix.dir }}
         run: |
-          PROBE_OUT=$PWD/probe-extra.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          awk '/^### /{h=$2} /^F particles/{print h" "$0}' probe-extra.txt | head -6 | while IFS= read -r l; do
-            echo "::warning title=PE::${l}"
+          # Does this version use QuadParticleGroup for the particle map? If it does, shadowing
+          # `particles` as Queue<Particle> throws ClassCastException on the first particle. Generics are
+          # erased, so neither javac nor the name check can see this - only the jar contents can.
+          if grep -q 'QuadParticleGroup' probe-names.txt; then
+            echo "::warning title=QPG ${{ matrix.target }}::QuadParticleGroup is present in this version"
+          else
+            echo "::notice title=QPG ${{ matrix.target }}::no QuadParticleGroup"
+          fi
+          awk '/^### /{h=$2} /^F particles(ToAdd)? /{print h" "$0}' probe-names.txt | head -4 | while IFS= read -r l; do
+            echo "::notice title=FIELD ${{ matrix.target }}::${l}"
           done
 
       - name: Make gradlew executable

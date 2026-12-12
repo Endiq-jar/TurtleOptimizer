@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.Map;
 import java.util.Queue;
 
 import endiq.turtleoptimizer.render.RenderOptimizer;
@@ -34,9 +33,21 @@ import endiq.turtleoptimizer.render.RenderOptimizer;
 @Mixin(ParticleEngine.class)
 public class ParticleEngineMixin {
 
+    /**
+     * Particles that have been queued but not yet folded into a render group.
+     *
+     * <p>This is deliberately the pending queue and not {@code particles}. 26.2 changed
+     * {@code particles} from a map of per-render-type {@code Queue<Particle>} to one of
+     * {@code QuadParticleGroup}, and because that is only a generic argument the change is invisible to
+     * javac and to Mixin: an {@code @Shadow} that still says {@code Queue<Particle>} injects cleanly and
+     * then throws {@code ClassCastException: QuadParticleGroup cannot be cast to Queue} on the checkcast
+     * the enhanced for loop emits. That crashed the client the first time any particle was spawned.
+     * {@code particlesToAdd} is still declared {@code Ljava/util/Queue;} in the class file, so its type
+     * is checked rather than assumed.</p>
+     */
     @Shadow
     @Final
-    private Map<ParticleRenderType, Queue<Particle>> particles;
+    private Queue<Particle> particlesToAdd;
 
     @Inject(method = "createParticle", at = @At("HEAD"), cancellable = true)
     private void turtle$createParticle(ParticleOptions effect, double x, double y, double z,
@@ -79,22 +90,13 @@ public class ParticleEngineMixin {
     }
 
     /**
-     * Total live particles across every render type.
+     * How many particles are waiting to be combined into a render group.
      *
-     * <p>One map holds a queue per render type, of which there are a fixed handful, and each
-     * {@code size()} is constant time. Reading it is cheaper and more reliable than a mirrored counter
-     * that could drift when the world changes or particles are cleared.</p>
+     * <p>{@code size()} on a {@code Queue} is constant time, and the queue is exactly what a burst of
+     * decorative particles fills, so this is the number the budget cares about. It is also the one
+     * collection on the engine whose element type is still {@code Particle} on 26.2.</p>
      */
     private int liveParticles() {
-        if (this.particles == null || this.particles.isEmpty()) {
-            return 0;
-        }
-        int total = 0;
-        for (Queue<Particle> queue : this.particles.values()) {
-            if (queue != null) {
-                total += queue.size();
-            }
-        }
-        return total;
+        return this.particlesToAdd == null ? 0 : this.particlesToAdd.size();
     }
 }
