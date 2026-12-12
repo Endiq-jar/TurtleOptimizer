@@ -62,7 +62,9 @@ allprojects {
                  'net/minecraft/util/UseAction',
                  'net/minecraft/item/consume/UseAction',
                  'net/minecraft/sound/SoundEvents',
-                 'net/minecraft/particle/ParticleTypes'].each { wanted << it }
+                 'net/minecraft/particle/ParticleTypes',
+                 'net/minecraft/client/particle/QuadParticleGroup',
+                 'net/minecraft/client/particle/ParticleEngine'].each { wanted << it }
 
                 def jars = []
                 project.configurations.each { cfg ->

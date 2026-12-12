@@ -94,6 +94,19 @@ jobs:
           done
           exit $status
 
+      - name: Dump signature detail
+        if: matrix.target == '26.2'
+        continue-on-error: true
+        working-directory: ${{ matrix.dir }}
+        run: |
+          PROBE_OUT=$PWD/probe-extra.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
+          awk '/^### /{n=$0} /^F /{if(n ~ /QuadParticleGroup|ParticleEngine/) printf "%s|%s ", n, $0}' probe-extra.txt | tr '|' '\n' | grep -iE 'particles|quad|queue|Collection|size' | head -12 | while IFS= read -r l; do
+            echo "::warning title=FIELD::${l}"
+          done
+          awk '/^### /{n=$0} /^M /{if(n ~ /QuadParticleGroup/) printf "%s|%s ", n, $0}' probe-extra.txt | tr '|' '\n' | grep -iE 'size|isEmpty|count' | head -8 | while IFS= read -r l; do
+            echo "::warning title=METHOD::${l}"
+          done
+
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
 
