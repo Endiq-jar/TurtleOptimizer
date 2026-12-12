@@ -139,10 +139,13 @@ void parseClass(byte[] b, File out) {
     for (int i = 0; i < fc; i++) {
         d.readUnsignedShort()
         int ni = d.readUnsignedShort()
-        d.readUnsignedShort()
+        // The descriptor used to be read and thrown away. Emitting it is what tells a
+        // Map<X, Queue<Particle>> apart from a Map<X, QuadParticleGroup> - the same erasure, and the
+        // reason a @Shadow with the wrong generic compiles and then fails on the checkcast at run time.
+        int fdi = d.readUnsignedShort()
         int ac = d.readUnsignedShort()
         for (int a = 0; a < ac; a++) { d.readUnsignedShort(); int len = d.readInt(); d.skipBytes(len) }
-        out << "F " + utf8[ni] + "\n"
+        out << "F " + utf8[ni] + " " + utf8[fdi] + "\n"
     }
     int mc = d.readUnsignedShort()
     for (int i = 0; i < mc; i++) {
