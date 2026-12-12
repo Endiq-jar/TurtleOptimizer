@@ -100,12 +100,13 @@ jobs:
         working-directory: ${{ matrix.dir }}
         run: |
           PROBE_OUT=$PWD/probe-extra.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
-          awk '/^### /{n=$0} /^F /{if(n ~ /QuadParticleGroup|ParticleEngine/) printf "%s|%s ", n, $0}' probe-extra.txt | tr '|' '\n' | grep -iE 'particles|quad|queue|Collection|size' | head -12 | while IFS= read -r l; do
-            echo "::warning title=FIELD::${l}"
+          # Field descriptors are on the line after the name in the probe's output only when it emits
+          # them, so print the raw block for the two classes instead of filtering columns.
+          awk '/^### net.minecraft.client.particle.ParticleEngine$/,/^### net.minecraft.client.particle.ParticleEngine[^$]/' probe-extra.txt | grep -E 'particles|particlesToAdd|activeParticles' | head -8 | while IFS= read -r l; do
+            echo "::warning title=PE::${l}"
           done
-          awk '/^### /{n=$0} /^M /{if(n ~ /QuadParticleGroup/) printf "%s|%s ", n, $0}' probe-extra.txt | tr '|' '\n' | grep -iE 'size|isEmpty|count' | head -8 | while IFS= read -r l; do
-            echo "::warning title=METHOD::${l}"
-          done
+          awk '/^### /{h=$0} /^M /{if(h ~ /QuadParticleGroup/) printf "%s %s ", $2, $3}' probe-extra.txt > /tmp/q.txt
+          echo "::warning title=QPG::$(cut -c1-700 /tmp/q.txt)"
 
       - name: Make gradlew executable
         run: chmod +x ${{ matrix.dir }}/gradlew
