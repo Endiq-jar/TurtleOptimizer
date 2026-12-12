@@ -1,24 +1,30 @@
 {
   "schemaVersion": 1,
-  "id": "walksycrystaloptimizer",
+  "id": "turtleoptimizer",
   "version": "${version}",
 
-  "name": "Walksy Optimizer",
-  "description": "Allows you to place crystals much faster",
+  "name": "Turtle Optimizer",
+  "description": "Client side zero ping optimizer: respawn anchors explode, crystals place and break, and pearls, snowballs, eggs, bottles, potions, arrows and tridents fly the moment you use them.",
   "authors": [
-    "Walksy"
+    "Endiq"
   ],
   "contact": {
-    "homepage": "https://github.com/Walksy"
+    "homepage": "https://github.com/Endiq-jar/TurtleOptimizer"
   },
-  "icon": "assets/optimizer/icon.png",
+  "icon": "assets/turtleoptimizer/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "walksy.optimizer.WalksyCrystalOptimizer"
+      "endiq.turtleoptimizer.TurtleOptimizer"
     ]
   },
   "mixins": [
-    "crystaloptimizer.mixins.json"
-  ]
+    "turtleoptimizer.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.14.21",
+    "minecraft": "~1.19.2",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
 }

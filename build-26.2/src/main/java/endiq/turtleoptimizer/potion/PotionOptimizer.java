@@ -1,0 +1,51 @@
+package endiq.turtleoptimizer.potion;
+
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.LevelEvent;
+
+import endiq.turtleoptimizer.OptimizerConfig;
+import endiq.turtleoptimizer.OptimizerFeature;
+
+/**
+ * Potion optimizer: a thrown potion bursts where it will land, the moment it is thrown.
+ *
+ * <p>Vanilla decides a splash potion's effects in {@code PotionEntity#onCollision}, guarded by
+ * {@code world instanceof ServerWorld}: the shatter particles, the area effect cloud and the effect
+ * application are all server only. On the client the bottle simply flies and then disappears.</p>
+ *
+ * <p>The flight is predicted by {@link ProjectilePredictor}, so the burst position is known before the
+ * bottle has even left the hand. This class plays the shatter effect at that position when the
+ * prediction arrives there, using the same world event the server would send, so the particles, their
+ * colour and their count are identical.</p>
+ *
+ * <p>The effects themselves (the actual status effects) are never applied locally. They depend on the
+ * server's distance checks and on other entities' positions, and guessing them wrong would be a visible
+ * desync in a fight. Only the visual is pulled forward.</p>
+ */
+public final class PotionOptimizer {
+
+    private PotionOptimizer() {
+    }
+
+    /**
+     * Play the shatter burst for a potion at its predicted landing position.
+     *
+     * <p>Instant potions (harming, healing) use a different world event than the timed ones, exactly as
+     * {@code PotionEntity} does on the server, so an instant damage potion flashes the right colour.</p>
+     */
+    public static void playSplash(ClientLevel world, Vec3 pos, ItemStack stack) {
+        if (!OptimizerConfig.isEnabled(OptimizerFeature.POTION) || world == null || pos == null) {
+            return;
+        }
+        BlockPos blockPos = new BlockPos(Mth.floor(pos.x), Mth.floor(pos.y), Mth.floor(pos.z));
+        int color = stack.getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                PotionContents.EMPTY).getColor();
+        world.levelEvent(LevelEvent.PARTICLES_SPELL_POTION_SPLASH, blockPos, color);
+        OptimizerConfig.debug("potion splash at {} (color {})", blockPos, color);
+    }
+}

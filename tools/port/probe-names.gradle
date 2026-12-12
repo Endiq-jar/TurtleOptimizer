@@ -1,0 +1,161 @@
+// Dump the member lists of the game classes our mixins target, straight out of the game jar.
+//
+// Mixin resolves @Shadow field names, @Inject(method = "...") names and @At targets from plain
+// strings, so javac never checks them. This task, plus tools/port/verify_mixin_names.py, is the check
+// that does. It parses the class file constant pool rather than calling Class.forName, so it does not
+// need every transitive supertype on a classloader just to answer "what does this class declare".
+//
+// The list of classes comes from the mixin sources themselves, resolved through each file's imports.
+// That matters because 1.21.1 is Yarn-mapped (MinecraftClient) and 26.2 is Mojang (Minecraft): the
+// same mixin target is a different internal path in each module, so a hard-coded table would be wrong
+// for one of them.
+
+allprojects {
+    afterEvaluate { project ->
+        project.tasks.register('probeNames') {
+            doLast {
+                def out = new File(System.getenv('PROBE_OUT') ?: 'probe-names.txt')
+                out.text = ''
+
+                def wanted = new LinkedHashSet<String>()
+                def srcDir = new File(project.projectDir, 'src/main/java/endiq/turtleoptimizer/mixin')
+                srcDir.listFiles()?.sort()?.each { f ->
+                    if (f?.name?.endsWith('.java') != true) return
+                    def text = f.text
+
+                    // simple name -> fully qualified name, from this file's net.minecraft imports
+                    def imports = [:]
+                    def im = (text =~ /import\s+(net\.minecraft\.[A-Za-z0-9_.]+);/)
+                    im.each { g ->
+                        def fqn = g[1]
+                        imports[fqn.substring(fqn.lastIndexOf('.') + 1)] = fqn
+                    }
+
+                    def tm = (text =~ /@Mixin\(([A-Za-z0-9_.$]+)\.class\)/)
+                    while (tm.find()) {
+                        def target = tm.group(1)
+                        if (target.contains('$')) return
+                        def fqn = target.contains('.') ? target : imports[target]
+                        if (fqn != null) wanted << fqn.replace('.', '/')
+                    }
+                }
+
+                // Classes only named inside @At descriptors are not @Mixin targets, so add them by hand.
+                ['net/minecraft/world/item/ItemStack',
+                 'net/minecraft/util/Mth',
+                 'net/minecraft/util/math/Mth',
+                 'net/minecraft/network/packet/s2c/play/ExplosionS2CPacket',
+                 'net/minecraft/network/protocol/game/ClientboundExplodePacket',
+                 'net/minecraft/item/PlayerInventory',
+                 'net/minecraft/world/entity/player/PlayerInventory',
+                 'net/minecraft/entity/Entity',
+                 'net/minecraft/world/entity/Entity',
+                 'net/minecraft/client/multiplayer/ClientLevel',
+                 'net/minecraft/entity/player/PlayerEntity',
+                 'net/minecraft/entity/projectile/ProjectileEntity',
+                 // Yarn names for the classes whose constants this mod depends on.
+                 'net/minecraft/entity/EntityType',
+                 'net/minecraft/client/world/ClientWorld',
+                 'net/minecraft/entity/player/PlayerInventory',
+                 'net/minecraft/world/level/World',
+                 'net/minecraft/world/World',
+                 'net/minecraft/registry/RegistryKeys',
+                 'net/minecraft/registry/Registry',
+                 'net/minecraft/util/UseAction',
+                 'net/minecraft/item/consume/UseAction',
+                 'net/minecraft/sound/SoundEvents',
+                 'net/minecraft/particle/ParticleTypes',
+                 'net/minecraft/client/particle/QuadParticleGroup',
+                 'net/minecraft/client/particle/ParticleEngine'].each { wanted << it }
+
+                def jars = []
+                project.configurations.each { cfg ->
+                    try { cfg.files.each { f -> if (f.name.endsWith('.jar')) jars << f } }
+                    catch (Throwable ignored) { }
+                }
+
+                wanted.each { cn ->
+                    def bytes = null
+                    for (j in jars) {
+                        def zf = null
+                        try {
+                            zf = new java.util.zip.ZipFile(j)
+                            def e = zf.getEntry(cn + '.class')
+                            if (e != null) {
+                                def is = zf.getInputStream(e)
+                                bytes = is.bytes
+                                is.close()
+                                break
+                            }
+                        } catch (Throwable ignored) {
+                        } finally {
+                            try { zf?.close() } catch (Throwable ignored) { }
+                        }
+                    }
+                    if (bytes == null) { out << "### " + cn + " NOTFOUND\n"; return }
+                    try {
+                        out << "### " + cn.replace('/', '.') + "\n"
+                        parseClass(bytes, out)
+                    } catch (Throwable t) {
+                        out << "### " + cn.replace('/', '.') + " PARSEFAIL " + t + "\n"
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Minimal constant-pool walker: enough to list field_info and method_info names and descriptors. */
+void parseClass(byte[] b, File out) {
+    if (b.length > 4 && (b[0] & 0xFF) == 0x50 && (b[1] & 0xFF) == 0x4B) {
+        // A jar entry can itself be a jar in some Loom layouts; peel it first.
+        def inner = new java.util.zip.ZipInputStream(new ByteArrayInputStream(b))
+        def e = inner.nextEntry
+        while (e != null) {
+            if (e.name.endsWith('.class')) { b = inner.bytes; break }
+            e = inner.nextEntry
+        }
+        inner.close()
+    }
+    def d = new DataInputStream(new ByteArrayInputStream(b))
+    if (d.readInt() != (int) 0xCAFEBABE) throw new IllegalArgumentException('not a class')
+    d.readUnsignedShort(); d.readUnsignedShort()
+    int cpCount = d.readUnsignedShort()
+    def utf8 = new String[cpCount]
+    for (int i = 1; i < cpCount; i++) {
+        int tag = d.readUnsignedByte()
+        switch (tag) {
+            case 1: utf8[i] = d.readUTF(); break
+            case 7: case 8: case 16: case 19: case 20: d.readUnsignedShort(); break
+            case 15: d.readUnsignedByte(); d.readUnsignedShort(); break
+            case 3: case 4: case 9: case 10: case 11: case 12: case 17: case 18:
+                d.readUnsignedShort(); d.readUnsignedShort(); break
+            case 5: case 6: d.readLong(); i++; break
+            default: throw new IllegalStateException('tag ' + tag)
+        }
+    }
+    d.readUnsignedShort(); d.readUnsignedShort(); d.readUnsignedShort()
+    int ic = d.readUnsignedShort()
+    for (int i = 0; i < ic; i++) d.readUnsignedShort()
+    int fc = d.readUnsignedShort()
+    for (int i = 0; i < fc; i++) {
+        d.readUnsignedShort()
+        int ni = d.readUnsignedShort()
+        // The descriptor used to be read and thrown away. Emitting it is what tells a
+        // Map<X, Queue<Particle>> apart from a Map<X, QuadParticleGroup> - the same erasure, and the
+        // reason a @Shadow with the wrong generic compiles and then fails on the checkcast at run time.
+        int fdi = d.readUnsignedShort()
+        int ac = d.readUnsignedShort()
+        for (int a = 0; a < ac; a++) { d.readUnsignedShort(); int len = d.readInt(); d.skipBytes(len) }
+        out << "F " + utf8[ni] + " " + utf8[fdi] + "\n"
+    }
+    int mc = d.readUnsignedShort()
+    for (int i = 0; i < mc; i++) {
+        d.readUnsignedShort()
+        int ni = d.readUnsignedShort()
+        int di = d.readUnsignedShort()
+        int ac = d.readUnsignedShort()
+        for (int a = 0; a < ac; a++) { d.readUnsignedShort(); int len = d.readInt(); d.skipBytes(len) }
+        out << "M " + utf8[ni] + " " + utf8[di] + "\n"
+    }
+}

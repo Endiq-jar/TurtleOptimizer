@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "package": "endiq.turtleoptimizer.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ClientPlayNetworkHandlerHealthMixin",
+    "ClientPlayNetworkHandlerMixin",
+    "ClientPlayerEntityMixin",
+    "ClientPlayerInteractionManagerMixin",
+    "ClientWorldMixin",
+    "EndCrystalItemMixin",
+    "LivingEntityAccessor",
+    "LivingEntityMixin",
+    "MinecraftClientAttackMixin",
+    "MinecraftClientItemUseMixin",
+    "MinecraftClientMixin",
+    "ParticleEngineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
