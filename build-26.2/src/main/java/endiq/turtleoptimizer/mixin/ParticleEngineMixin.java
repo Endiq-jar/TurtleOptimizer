@@ -28,20 +28,6 @@ import endiq.turtleoptimizer.render.RenderOptimizer;
 @Mixin(ParticleEngine.class)
 public class ParticleEngineMixin {
 
-    /**
-     * Decorative particles this mod has admitted, counted rather than read off the engine.
-     *
-     * <p>Shadowing the engine's own collections is not safe across versions. {@code particles} is a
-     * {@code Map} whose value type went from {@code Queue<Particle>} to {@code QuadParticleGroup}, and
-     * because that is a generic argument it is erased: the injector finds the field, the mixin applies,
-     * and the only thing that notices is a checkcast at run time -
-     * {@code ClassCastException: QuadParticleGroup cannot be cast to Queue}. That crashed the client on
-     * the first particle it spawned. {@code particlesToAdd} does still declare
-     * {@code Ljava/util/Queue;} here, but keeping three modules on three different fields means three
-     * chances to be wrong about one; this counter is the same in all of them and cannot be wrong.</p>
-     */
-    private static int turtle$admitted;
-
     @Inject(method = "createParticle", at = @At("HEAD"), cancellable = true)
     private void turtle$createParticle(ParticleOptions effect, double x, double y, double z,
                                        double velocityX, double velocityY, double velocityZ,
@@ -77,20 +63,10 @@ public class ParticleEngineMixin {
             cir.setReturnValue(null);
             return;
         }
-        if (liveParticles() >= RenderOptimizer.decorationBudget()) {
+        if (RenderOptimizer.admittedParticles() >= RenderOptimizer.decorationBudget()) {
             cir.setReturnValue(null);
             return;
         }
-        turtle$admitted++;
-    }
-
-    /** How many decorative particles this mod has let through since the count was reset. */
-    private static int liveParticles() {
-        return turtle$admitted;
-    }
-
-    /** Called when the world changes or the engine is cleared; the budget should not carry over. */
-    public static void turtle$resetBudget() {
-        turtle$admitted = 0;
+        RenderOptimizer.onParticleAdmitted();
     }
 }

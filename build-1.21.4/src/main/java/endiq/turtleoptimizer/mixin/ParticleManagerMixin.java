@@ -71,20 +71,10 @@ public class ParticleManagerMixin {
             cir.setReturnValue(null);
             return;
         }
-        if (liveParticles() >= RenderOptimizer.decorationBudget()) {
+        if (RenderOptimizer.admittedParticles() >= RenderOptimizer.decorationBudget()) {
             cir.setReturnValue(null);
             return;
         }
-        turtle$admitted++;
-    }
-
-    /** How many decorative particles this mod has let through since the count was reset. */
-    private static int liveParticles() {
-        return turtle$admitted;
-    }
-
-    /** Called when the world changes or the engine is cleared; the budget should not carry over. */
-    public static void turtle$resetBudget() {
-        turtle$admitted = 0;
+        RenderOptimizer.onParticleAdmitted();
     }
 }

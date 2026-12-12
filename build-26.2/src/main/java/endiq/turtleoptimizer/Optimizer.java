@@ -16,7 +16,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
-import endiq.turtleoptimizer.mixin.ParticleEngineMixin;
 import endiq.turtleoptimizer.anchor.AnchorOptimizer;
 import endiq.turtleoptimizer.anchor.BedOptimizer;
 import endiq.turtleoptimizer.crystal.ClientCrystalEntity;
@@ -26,6 +25,7 @@ import endiq.turtleoptimizer.projectile.ProjectileManager;
 import endiq.turtleoptimizer.totem.TotemOptimizer;
 import endiq.turtleoptimizer.world.GhostWorld;
 import endiq.turtleoptimizer.world.LocalBlockWriter;
+import endiq.turtleoptimizer.render.RenderOptimizer;
 
 /**
  * Central place every mixin reports to. Keeps the mixins tiny and the prediction logic in one place.
@@ -194,6 +194,6 @@ public final class Optimizer {
         FireworkOptimizer.reset();
         // Clears the decorative-particle count. Without this the budget fills over a long session and
         // stops admitting particles for the rest of it, which is the opposite of what it is for.
-        ParticleEngineMixin.turtle$resetBudget();
+        RenderOptimizer.resetParticleBudget();
     }
 }

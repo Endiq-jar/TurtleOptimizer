@@ -34,4 +34,29 @@ public final class RenderOptimizer {
     public static int decorationBudget() {
         return Aggression.decorationBudget();
     }
+
+    /**
+     * Decorative particles this mod has admitted since the count was last reset.
+     *
+     * <p>Held here rather than in the particle mixin. A mixin class may only contain private methods -
+     * anything else is treated as a method to merge into the target, and Mixin rejects it at
+     * application time with "contains non-private static method". Reset is a public operation the rest of
+     * the mod needs to call, so it cannot live in a mixin at all.</p>
+     */
+    private static int admittedParticles;
+
+    /** Counts one decorative particle this mod allowed through. */
+    public static void onParticleAdmitted() {
+        admittedParticles++;
+    }
+
+    /** How much decoration has been admitted since the last reset. */
+    public static int admittedParticles() {
+        return admittedParticles;
+    }
+
+    /** Called on disconnect: the budget is per session, not per process. */
+    public static void resetParticleBudget() {
+        admittedParticles = 0;
+    }
 }

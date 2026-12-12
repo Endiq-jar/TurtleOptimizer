@@ -136,6 +136,42 @@ def check_callbacks(text, target, descriptors):
     return problems
 
 
+# A member declaration indented one level that does not start with "private".
+MIXIN_METHOD = re.compile(
+    r"^    (?!private\b)(public|protected|static|final|abstract|synchronized)\b.*$",
+    re.M,
+)
+
+
+def check_method_visibility(text):
+    """Reject non-private methods in a mixin class.
+
+    Mixin merges every non-private method into the target, and refuses the mixin outright when the
+    modifier combination is not allowed. The build that shipped this reported:
+
+        InvalidMixinException: Mixin ... contains non-private static method turtle$resetBudget()V
+          at MixinApplicatorStandard.checkMethodVisibility
+
+    It crashed the client on launch, after passing javac, the name check and the build. A mixin's own
+    code must be private; anything the rest of the mod needs to call belongs in a normal class.
+    """
+    problems = []
+    lines = text.splitlines()
+    for match in MIXIN_METHOD.finditer(text):
+        line = match.group(0).strip()
+        # imports are indented differently, and javadoc lines start with " *"
+        if line.startswith(("import ", "*", "//", "/*")):
+            continue
+        # A @Shadow may be protected or public: it names an existing member of the target rather than
+        # adding one, so Mixin does not merge it. Walk back over the annotation block to check.
+        start = text.count("\n", 0, match.start())
+        shadowed = any("@" in l and "Shadow" in l for l in lines[max(0, start - 3):start + 1])
+        if shadowed:
+            continue
+        problems.append(f"non-private member in a mixin: {line}")
+    return problems
+
+
 def main():
     if len(sys.argv) != 3:
         print(__doc__)
@@ -194,6 +230,7 @@ def main():
         missing += [f"accessor {a}" for a in ACCESSOR.findall(text) if a not in have]
 
         missing += check_callbacks(text, simple, descriptors_by_class.get(simple, {}))
+        missing += check_method_visibility(text)
 
         # @At(value = "INVOKE", target = "Lnet/minecraft/...") names a member too, and Mixin resolves
         # it the same way, so a stale Mojang path there is just as fatal as a stale method name.
