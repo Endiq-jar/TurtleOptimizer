@@ -81,6 +81,7 @@ public final class ClientCrystalManager {
 
         ClientCrystalEntity crystal = new ClientCrystalEntity(world, centre.x, centre.y + 0.5D, centre.z, base);
         CRYSTALS.put(base, crystal);
+        crystal.setId(assignPredictedId(world));
         world.addEntity(crystal);
         OptimizerConfig.debug("predicted crystal at {}", base);
     }
@@ -311,5 +312,25 @@ public final class ClientCrystalManager {
     /** The block a crystal floats above. */
     private static BlockPos baseOf(double x, double y, double z) {
         return new BlockPos((int) Math.floor(x), (int) Math.floor(y) - 1, (int) Math.floor(z));
+    }
+
+    /**
+     * Gives a predicted entity an id before it enters the level.
+     *
+     * <p>{@code ClientLevel.addEntity} calls {@code getId()}, and {@code Entity.getId()} throws
+     * {@code IllegalStateException: Tried to access entity ID before ID assignment} when the entity was
+     * never given one. Entities spawned from a server packet get their id from the packet; one built
+     * locally has to be given one first.</p>
+     *
+     * <p>Negative ids keep these clear of anything vanilla allocates, and the level is asked whether the
+     * candidate is already taken so a long session cannot collide with itself.</p>
+     */
+    private static int assignPredictedId(Level world) {
+        int candidate = -2_000_000_000;
+        while (world instanceof net.minecraft.client.multiplayer.ClientLevel clientLevel
+                && clientLevel.getEntity(candidate) != null && candidate < -1) {
+            candidate++;
+        }
+        return candidate;
     }
 }

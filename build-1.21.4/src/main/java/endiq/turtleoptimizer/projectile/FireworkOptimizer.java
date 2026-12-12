@@ -5,6 +5,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.projectile.FireworkRocketEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.world.World;
 
 import endiq.turtleoptimizer.OptimizerConfig;
 import endiq.turtleoptimizer.OptimizerFeature;
@@ -60,6 +61,7 @@ public final class FireworkOptimizer {
         }
         // The exact vanilla construction, so the rocket's flight, boost and lifetime are the real ones.
         FireworkRocketEntity rocket = new FireworkRocketEntity(world, stack.copy(), player);
+        rocket.setId(assignPredictedId(world));
         world.addEntity(rocket);
         LOCAL_ROCKETS.add(rocket);
         OptimizerConfig.debug("spawned the elytra rocket locally");
@@ -114,5 +116,25 @@ public final class FireworkOptimizer {
 
     public static void reset() {
         LOCAL_ROCKETS.clear();
+    }
+
+    /**
+     * Gives a predicted entity an id before it enters the world.
+     *
+     * <p>{@code addEntity} calls {@code getId()}, and {@code Entity.getId()} throws
+     * {@code IllegalStateException: Tried to access entity ID before ID assignment} when the entity was
+     * never given one. Entities that arrive from a server packet carry their id; one built locally has
+     * to be given one first.</p>
+     *
+     * <p>Negative ids keep these clear of anything the game allocates, and the world is asked whether a
+     * candidate is already taken so a long session cannot collide with itself.</p>
+     */
+    private static int assignPredictedId(World world) {
+        int candidate = -2_000_000_000;
+        while (world instanceof net.minecraft.client.world.ClientWorld clientLevel
+                && clientLevel.getEntity(candidate) != null && candidate < -1) {
+            candidate++;
+        }
+        return candidate;
     }
 }

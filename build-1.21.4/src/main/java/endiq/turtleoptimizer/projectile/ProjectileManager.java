@@ -8,6 +8,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 
 import endiq.turtleoptimizer.Aggression;
 import endiq.turtleoptimizer.OptimizerConfig;
@@ -85,6 +86,7 @@ public final class ProjectileManager {
             default -> new ClientItemProjectile(kind, world, position, velocity, stack);
         };
         PREDICTIONS.put(prediction, System.currentTimeMillis() + Aggression.projectileLifetimeMillis());
+        prediction.setId(assignPredictedId(world));
         world.addEntity(prediction);
         if (kind == ProjectileKind.ENDER_PEARL) {
             predictedPearlLanding = ProjectilePredictor.predictPearlDestination(world, position, velocity);
@@ -225,5 +227,25 @@ public final class ProjectileManager {
         } else {
             prediction.setRemoved(Entity.RemovalReason.DISCARDED);
         }
+    }
+
+    /**
+     * Gives a predicted entity an id before it enters the world.
+     *
+     * <p>{@code addEntity} calls {@code getId()}, and {@code Entity.getId()} throws
+     * {@code IllegalStateException: Tried to access entity ID before ID assignment} when the entity was
+     * never given one. Entities that arrive from a server packet carry their id; one built locally has
+     * to be given one first.</p>
+     *
+     * <p>Negative ids keep these clear of anything the game allocates, and the world is asked whether a
+     * candidate is already taken so a long session cannot collide with itself.</p>
+     */
+    private static int assignPredictedId(World world) {
+        int candidate = -2_000_000_000;
+        while (world instanceof net.minecraft.client.world.ClientWorld clientLevel
+                && clientLevel.getEntity(candidate) != null && candidate < -1) {
+            candidate++;
+        }
+        return candidate;
     }
 }
