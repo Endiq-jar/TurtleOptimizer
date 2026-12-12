@@ -49,6 +49,8 @@ allprojects {
                  'net/minecraft/item/PlayerInventory',
                  'net/minecraft/world/entity/player/PlayerInventory',
                  'net/minecraft/entity/Entity',
+                 'net/minecraft/world/entity/Entity',
+                 'net/minecraft/client/multiplayer/ClientLevel',
                  'net/minecraft/entity/player/PlayerEntity',
                  'net/minecraft/entity/projectile/ProjectileEntity',
                  // Yarn names for the classes whose constants this mod depends on.

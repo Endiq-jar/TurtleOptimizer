@@ -95,22 +95,13 @@ jobs:
           exit $status
 
       - name: Dump signature detail
-        if: matrix.check_mixins
+        if: matrix.target == '26.2'
         continue-on-error: true
         working-directory: ${{ matrix.dir }}
         run: |
-          # Does this version use QuadParticleGroup for the particle map? If it does, shadowing
-          # `particles` as Queue<Particle> throws ClassCastException on the first particle. Generics are
-          # erased, so neither javac nor the name check can see this - only the jar contents can.
-          if grep -q 'QuadParticleGroup' probe-names.txt; then
-            echo "::warning title=QPG ${{ matrix.target }}::QuadParticleGroup is present in this version"
-          else
-            echo "::notice title=QPG ${{ matrix.target }}::no QuadParticleGroup"
-          fi
-          awk '/^### /{h=$0} /^M /{if(h ~ /ParticleManager/ && ($2 ~ /[Cc]ount|size|Live|Active/)) printf "%s ", $3}' probe-names.txt > /tmp/m.txt
-          echo "::notice title=PM-METHODS ${{ matrix.target }}::$(cut -c1-500 /tmp/m.txt)"
-          awk '/^### /{h=$2} /^F (particles|particlesToAdd|activeParticles) /{print h" "$0}' probe-names.txt | head -6 | while IFS= read -r l; do
-            echo "::notice title=FIELD ${{ matrix.target }}::${l}"
+          PROBE_OUT=$PWD/probe-extra.txt ./gradlew -I ../tools/port/probe-names.gradle probeNames --no-daemon -q > /dev/null 2>&1 || true
+          awk '/^### /{h=$0} /^M /{if(h ~ /\.Entity$/ && ($2 ~ /[Ii]d$/ || $2 ~ /Id|ID/)) printf "%s ", $2$3}' probe-extra.txt | tr ' ' '\n' | sort -u | head -8 | while IFS= read -r l; do
+            echo "::notice title=ENTITYID::${l}"
           done
 
       - name: Make gradlew executable
