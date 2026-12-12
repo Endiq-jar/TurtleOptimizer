@@ -1,41 +1,30 @@
 package walksy.optimizer;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.item.Items;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.world.World;
 
-import java.util.List;
+public final class WorldContext {
+    private WorldContext() {}
 
-public class WorldContext {
-
-    public static boolean isObsidianOrBedrock(World world, BlockPos pos) {
-        return world.getBlockState(pos).isOf(Blocks.OBSIDIAN) || world.getBlockState(pos).isOf(Blocks.BEDROCK);
+    public static boolean holdingCrystal(MinecraftClient client) {
+        return client.player.getMainHandStack().isOf(Items.END_CRYSTAL)
+                || (client.player.getMainHandStack().isEmpty() && client.player.getOffHandStack().isOf(Items.END_CRYSTAL));
     }
 
-    public static boolean canPlaceCrystal(World world, BlockPos block) {
-        if (!isObsidianOrBedrock(world, block)) {
-            return false;
+    public static BlockPos targetBlock(MinecraftClient client) {
+        if (client.crosshairTarget instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+            return hit.getBlockPos();
         }
-        BlockPos up = block.up();
-        if (!world.isAir(up)) {
-            return false;
-        }
-        Box box = new Box(up.getX(), up.getY(), up.getZ(), up.getX() + 1.0, up.getY() + 2.0, up.getZ() + 1.0);
-        List<Entity> entities = world.getOtherEntities(null, box);
-        return entities.isEmpty();
+        return null;
     }
 
-    public static boolean isBlock(World world, BlockPos pos, Block... blocks) {
-        BlockState state = world.getBlockState(pos);
-        for (Block block : blocks) {
-            if (state.isOf(block)) {
-                return true;
-            }
-        }
-        return false;
+    public static boolean crystalBase(MinecraftClient client, BlockPos pos) {
+        if (pos == null || !holdingCrystal(client)) return false;
+        var state = client.world.getBlockState(pos);
+        return state.isOf(Blocks.OBSIDIAN) || state.isOf(Blocks.BEDROCK);
     }
 }

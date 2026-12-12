@@ -1,12 +1,27 @@
 {
   "required": true,
   "package": "walksy.optimizer.mixin",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_17",
   "client": [
-    "ClientPlayerEntityMixin",
+    "AnchorCollisionMixin",
+    "AnchorMixin",
+    "AnchorNetworkMixin",
+    "AnchorRenderMixin",
+    "BuiltChunkInvoker",
+    "ClientWorldMixin",
+    "CrystalAnimationMixin",
+    "CrystalTargetMixin",
     "EndCrystalItemMixin",
-    "ItemStackMixin",
-    "MinecraftClientMixin"
+    "ExplosionRebuildMixin",
+    "InteractionMixin",
+    "MinecraftClientMixin",
+    "ParticleManagerMixin",
+    "PlayerAbsorptionAccessor",
+    "TotemHandMixin",
+    "TotemHudMixin",
+    "TotemNetworkMixin",
+    "WorldRendererInvoker",
+    "WorldRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

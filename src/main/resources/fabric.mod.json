@@ -4,7 +4,7 @@
   "version": "${version}",
 
   "name": "Walksy Optimizer",
-  "description": "Allows you to place crystals much faster",
+  "description": "Client-side crystal and anchor prediction, held inputs and totem inventory feedback",
   "authors": [
     "Walksy"
   ],
@@ -17,6 +17,11 @@
     "client": [
       "walksy.optimizer.WalksyCrystalOptimizer"
     ]
+  },
+  "depends": {
+    "fabric-api": "*",
+    "minecraft": "1.19.2",
+    "java": ">=17"
   },
   "mixins": [
     "crystaloptimizer.mixins.json"

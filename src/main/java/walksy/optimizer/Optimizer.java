@@ -1,114 +1,126 @@
 package walksy.optimizer;
 
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.EndCrystalEntity;
-import net.minecraft.entity.mob.MagmaCubeEntity;
-import net.minecraft.entity.mob.SlimeEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
-public class Optimizer {
-    private final MinecraftClient client = MinecraftClient.getInstance();
-    private int hitCount = 0;
-    private int breakingBlockTick = 0;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
-    public void tick() {
-        if (this.client.player == null || this.client.world == null) {
-            return;
-        }
-        this.handleBlockBreakingState();
-        if (this.breakingBlockTick > 2) {
-            return;
-        }
-        if (!client.options.useKey.isPressed()) {
-            this.hitCount = 0;
-        }
-        if (this.hitCount >= this.getPacketLimit()) {
-            return;
-        }
-        this.processEntityRemoval();
-        this.processCrystalPlacement();
+public final class Optimizer {
+    public final OptimizerConfig config;
+    public final ExplosionRebuilds rebuilds = new ExplosionRebuilds();
+    public final AnchorPredictions anchors;
+    public final TotemOptimizer totems;
+    private final Predictions<BlockPos, EndCrystalEntity> predictions;
+    private final Map<Entity, Integer> animationOffsets = new IdentityHashMap<>();
+    private ClientWorld world;
+
+    Optimizer(OptimizerConfig config) {
+        this.config = config;
+        anchors = new AnchorPredictions(config);
+        totems = new TotemOptimizer(config);
+        predictions = new Predictions<>(config.timeoutTicks());
     }
 
-    private void handleBlockBreakingState() {
-        if (this.client.options.attackKey.isPressed()) {
-            this.breakingBlockTick++;
-        } else {
-            this.breakingBlockTick = 0;
+    void tick(MinecraftClient client) {
+        rebuilds.tick();
+        if (world != client.world || client.player == null || !client.player.isAlive()) {
+            world = client.world;
+            rebuilds.clear();
+            predictions.clear();
+            animationOffsets.clear();
         }
+        anchors.tick(client);
+        predictions.tick();
+        predictions.forEachVisual(visual -> visual.endCrystalAge++);
     }
 
-    private void processEntityRemoval() {
-        if (!this.client.options.attackKey.isPressed()) {
-            return;
-        }
-
-        Entity target = this.getValidTarget(this.client.crosshairTarget);
-        if (target != null) {
-            if (this.hitCount >= 1) {
-                target.setRemoved(Entity.RemovalReason.KILLED);
-            }
-            this.hitCount++;
-        }
+    public boolean pending(BlockPos base) {
+        return predictions.pending(base.up());
     }
 
-    private void processCrystalPlacement() {
-        if (!this.client.options.useKey.isPressed()) {
-            return;
+    public void placed(BlockPos base) {
+        if (world == null || (!config.preview() && !config.fastInput())) return;
+        BlockPos pos = base.up().toImmutable();
+        if (predictions.pending(pos)) return;
+        EndCrystalEntity visual = null;
+        if (config.preview()) {
+            // Never insert the preview into ClientWorld, even with a temporary id.
+            visual = new EndCrystalEntity(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            visual.setShowBottom(false);
         }
-        if (!this.client.player.getMainHandStack().isOf(Items.END_CRYSTAL)) {
-            return;
-        }
-        BlockHitResult hit = Raycast.cast(client, 4.5);
-        if (hit == null) {
-            return;
-        }
-        BlockPos pos = hit.getBlockPos();
-        if (WorldContext.isObsidianOrBedrock(this.client.world, pos)) {
-            this.client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, hit);
+        predictions.place(pos, visual);
+    }
 
-            if (WorldContext.canPlaceCrystal(client.world, pos)) {
-                this.client.player.swingHand(Hand.MAIN_HAND);
+    void onSpawn(Entity entity, ClientWorld source) {
+        if (source == world && entity instanceof EndCrystalEntity crystal) {
+            var visual = predictions.confirm(entity.getBlockPos());
+            if (visual != null) {
+                // Vanilla starts each crystal at a random phase. Preserve rotation and bob only in rendering.
+                animationOffsets.put(crystal, visual.endCrystalAge - crystal.endCrystalAge);
             }
         }
     }
 
-    private Entity getValidTarget(HitResult hitResult) {
-        if (hitResult instanceof EntityHitResult entityHit) {
-            Entity e = entityHit.getEntity();
-            if (e instanceof EndCrystalEntity || e instanceof SlimeEntity || e instanceof MagmaCubeEntity) {
-                return e;
-            }
-        }
-        return null;
+    void onUnload(Entity entity, ClientWorld source) {
+        if (entity instanceof EndCrystalEntity crystal) predictions.unload(crystal);
+        animationOffsets.remove(entity);
     }
 
-    public boolean stopItemUse(ItemStack stack) {
-        if (!stack.isOf(Items.END_CRYSTAL)) {
-            return false;
-        }
-        return this.hitCount < this.getPacketLimit();
+    public int renderAge(EndCrystalEntity crystal) {
+        return crystal.endCrystalAge + animationOffsets.getOrDefault(crystal, 0);
     }
 
-    //I don't even remember what this does...
-    private int getPacketLimit() {
-        int ping = this.getPing();
-        return (ping < 50) ? 1 : 2;
+    public boolean hidden(Entity entity) {
+        return entity instanceof EndCrystalEntity crystal && predictions.hidden(crystal);
     }
 
-    //probably taken from meteor
-    private int getPing() {
-        if (client.getNetworkHandler() == null || this.client.player == null) {
-            return 0;
+    public void attacked(EndCrystalEntity crystal) {
+        if (!config.instantBreak() || world == null || crystal.isInvulnerable() || !predictions.hide(crystal)) return;
+        explode(crystal.getPos());
+    }
+
+    public boolean waitingForExplosion(BlockPos pos) {
+        return anchors.pending(pos) || predictions.expectsSound(pos);
+    }
+
+    public void ignite(BlockPos pos) {
+        if (config.anchorsEnabled() && world != null && !anchors.pending(pos)) {
+            anchors.begin(pos);
+            explode(Vec3d.ofCenter(pos));
         }
-        PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
-        return entry != null ? entry.getLatency() : 0;
+    }
+
+    private void explode(Vec3d pos) {
+        // Play directly so our own prediction cannot consume a previous hit's echo.
+        MinecraftClient.getInstance().getSoundManager().play(new PositionedSoundInstance(
+                SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 4.0F, 0.7F,
+                world.random, pos.x, pos.y, pos.z));
+        var center = new BlockPos(pos);
+        rebuilds.mark(center.getX(), center.getY(), center.getZ());
+        predictions.expectSound(center);
+    }
+
+    public boolean consumeSound(BlockPos pos) {
+        return predictions.consumeSound(pos);
+    }
+
+    void render(WorldRenderContext context) {
+        if (world != context.world() || context.consumers() == null) return;
+        var dispatcher = MinecraftClient.getInstance().getEntityRenderDispatcher();
+        Vec3d camera = context.camera().getPos();
+        predictions.forEachVisual(crystal -> {
+            Vec3d relative = crystal.getPos().subtract(camera);
+            dispatcher.render(crystal, relative.x, relative.y, relative.z, 0, context.tickDelta(),
+                    context.matrixStack(), context.consumers(), dispatcher.getLight(crystal, context.tickDelta()));
+        });
     }
 }
