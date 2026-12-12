@@ -1,6 +1,6 @@
-# TurtleOptimizer — crystals, respawn anchors and totems
+# TurtleOptimizer — crystals, anchors, totems and consumables
 
-Client mod for Minecraft **1.19.2**, Java 17, Fabric Loader and Fabric API. Includes a hand-authored vector icon (`assets/optimizer/icon.svg`) and its PNG game-menu version. Build with `sh gradlew build` and use the non-sources mod jar in `build/libs/`. The build runs `checkPredictions` for standalone prediction-state regression checks.
+Client mod for Minecraft **1.19.2**, Java 17, Fabric Loader and Fabric API. Includes a hand-authored vector icon (`assets/optimizer/icon.svg`) and its PNG game-menu version. Build with `sh gradlew build` and use the mod jar in `build/libs/`. This checkout does **not** currently support Minecraft 1.21.1–26.3; the single output jar remains targeted at 1.19.2. The build runs `checkPredictions` for standalone prediction-state regression checks.
 
 Aim at obsidian or bedrock with end crystals in your main hand. Hold use to place, attack to break targeted crystals, or both to repeat. After a hit the client checks the crosshair again before trying a replacement. A preview is **not** a target: the server must send a real crystal before it can be attacked. Server tick rate, latency, reach, inventory, damage and server rules still apply. Use held inputs only where permitted.
 

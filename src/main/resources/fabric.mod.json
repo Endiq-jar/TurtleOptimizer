@@ -3,13 +3,13 @@
   "id": "walksycrystaloptimizer",
   "version": "${version}",
 
-  "name": "Walksy Optimizer",
+  "name": "TurtleOptimizer",
   "description": "Client-side crystal and anchor prediction, totem feedback and consumable timing optimization",
   "authors": [
-    "Walksy"
+    "Endiq"
   ],
   "contact": {
-    "homepage": "https://github.com/Walksy"
+    "homepage": "https://github.com/Endiq-jar/TurtleOptimizer"
   },
   "icon": "assets/optimizer/icon.png",
   "environment": "client",
