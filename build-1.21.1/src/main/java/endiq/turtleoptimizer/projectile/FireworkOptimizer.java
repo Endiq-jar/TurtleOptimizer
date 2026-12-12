@@ -61,6 +61,7 @@ public final class FireworkOptimizer {
         }
         // The exact vanilla construction, so the rocket's flight, boost and lifetime are the real ones.
         FireworkRocketEntity rocket = new FireworkRocketEntity(world, stack.copy(), player);
+        // Before it is used as a key or added: hashCode() reads the id.
         rocket.setId(assignPredictedId(world));
         world.addEntity(rocket);
         LOCAL_ROCKETS.add(rocket);

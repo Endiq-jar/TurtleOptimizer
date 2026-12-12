@@ -80,8 +80,9 @@ public final class ClientCrystalManager {
         }
 
         ClientCrystalEntity crystal = new ClientCrystalEntity(world, centre.x, centre.y + 0.5D, centre.z, base);
-        CRYSTALS.put(base, crystal);
+        // Assigned before the entity is stored or added anywhere: Entity.hashCode() reads the id.
         crystal.setId(assignPredictedId(world));
+        CRYSTALS.put(base, crystal);
         world.addEntity(crystal);
         OptimizerConfig.debug("predicted crystal at {}", base);
     }

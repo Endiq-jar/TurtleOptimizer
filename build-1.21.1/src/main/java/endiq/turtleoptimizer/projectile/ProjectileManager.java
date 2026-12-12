@@ -85,8 +85,10 @@ public final class ProjectileManager {
             case TRIDENT -> new ClientTridentProjectile(kind, world, position, velocity, stack);
             default -> new ClientItemProjectile(kind, world, position, velocity, stack);
         };
-        PREDICTIONS.put(prediction, System.currentTimeMillis() + Aggression.projectileLifetimeMillis());
+        // Before PREDICTIONS.put: the map is keyed by the entity, so put() hashes it, and hashCode()
+        // reads the id. Assigning it afterwards means the map is built with an entity that has none.
         prediction.setId(assignPredictedId(world));
+        PREDICTIONS.put(prediction, System.currentTimeMillis() + Aggression.projectileLifetimeMillis());
         world.addEntity(prediction);
         if (kind == ProjectileKind.ENDER_PEARL) {
             predictedPearlLanding = ProjectilePredictor.predictPearlDestination(world, position, velocity);
