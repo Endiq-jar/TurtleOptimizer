@@ -14,6 +14,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
+import endiq.turtleoptimizer.mixin.ParticleManagerMixin;
 import endiq.turtleoptimizer.anchor.AnchorOptimizer;
 import endiq.turtleoptimizer.anchor.BedOptimizer;
 import endiq.turtleoptimizer.crystal.ClientCrystalEntity;
@@ -176,5 +177,8 @@ public final class Optimizer {
         ProjectileManager.reset(null);
         TotemOptimizer.reset();
         FireworkOptimizer.reset();
+        // Clears the decorative-particle count. Without this the budget fills over a long session and
+        // stops admitting particles for the rest of it, which is the opposite of what it is for.
+        ParticleManagerMixin.turtle$resetBudget();
     }
 }
