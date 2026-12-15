@@ -1,6 +1,6 @@
 # TurtleOptimizer — crystals, anchors, totems and consumables
 
-Client mod for Minecraft **1.19.2**, Java 17, Fabric Loader and Fabric API. Includes a hand-authored vector icon (`assets/optimizer/icon.svg`) and its PNG game-menu version. Build with `sh gradlew build` and use the mod jar in `build/libs/`. This checkout does **not** currently support Minecraft 1.21.1–26.3; the single output jar remains targeted at 1.19.2. The build runs `checkPredictions` for standalone prediction-state regression checks.
+Client mod for Fabric with crystal, respawn-anchor, totem and consumable prediction features. The custom hand-authored vector icon (`assets/optimizer/icon.svg`) and its PNG game-menu version are retained. Stonecutter is configured for exactly Minecraft **1.21.1, 1.21.4, 1.21.11, 26.2 and 26.3**; `./gradlew buildAndCollect` is intended to collect one version-specific mod jar per target under `build/libs/1.2.0/`. Java 21 is required for 1.21.x, and Java 25 for 26.x. The current Java sources and mixin targets are still based on older Minecraft internals, so the matrix is build scaffolding—not a compatibility guarantee—until the per-version ports compile and their mixins are verified. The build retains `checkPredictions` for standalone prediction-state regression checks.
 
 Aim at obsidian or bedrock with end crystals in your main hand. Hold use to place, attack to break targeted crystals, or both to repeat. After a hit the client checks the crosshair again before trying a replacement. A preview is **not** a target: the server must send a real crystal before it can be attacked. Server tick rate, latency, reach, inventory, damage and server rules still apply. Use held inputs only where permitted.
 
@@ -27,7 +27,7 @@ For **crystal placement visuals only**, leave `preview=true` and set `instantBre
 
 ## Respawn anchors
 
-The default `VISUAL` mode hides a detonated anchor and its outline locally but leaves collision and targeting intact. The other modes follow the behavior of [HCsCR’s anchor options](https://github.com/VidTu/HCsCR/blob/main/src/main/java/ru/vidtu/hcscr/config/BlockMode.java), implemented here for Fabric 1.19.2:
+The default `VISUAL` mode hides a detonated anchor and its outline locally but leaves collision and targeting intact. The other modes follow the behavior of [HCsCR’s anchor options](https://github.com/VidTu/HCsCR/blob/main/src/main/java/ru/vidtu/hcscr/config/BlockMode.java):
 
 - `COLLISION`: leave the anchor visible and targetable but temporarily omit its collision for the local player only. No terrain preview.
 - `FULL`: predict removal of the anchor itself in the client world inside vanilla's sequenced interaction. This changes collision and targeting. Vanilla reconciles the anchor when the server acknowledges the action. Use `VISUAL` if you want it to remain solid.

@@ -1,0 +1,32 @@
+# Centralized build properties for the Stonecutter matrix.
+mod.id = "walksycrystaloptimizer"
+mod.name = "TurtleOptimizer"
+mod.archive = "turtleoptimizer"
+mod.group = "walksy.optimizer"
+mod.version = "1.2.0"
+
+deps.fabric_loader = "0.20.1"
+loomx.loom_version = "1.19-SNAPSHOT"
+
+["1.21.1"]
+mod.mc_compat = "1.21.1"
+deps.fabric_api = "0.116.19+1.21.1"
+deps.yarn = "1.21.1+build.1"
+
+["1.21.4"]
+mod.mc_compat = "1.21.4"
+deps.fabric_api = "0.119.4+1.21.4"
+deps.yarn = "1.21.4+build.1"
+
+["1.21.11"]
+mod.mc_compat = "1.21.11"
+deps.fabric_api = "0.141.7+1.21.11"
+deps.yarn = "1.21.11+build.1"
+
+["26.2"]
+mod.mc_compat = "~26.2"
+deps.fabric_api = "0.161.1+26.2"
+
+["26.3"]
+mod.mc_compat = "~26.3"
+deps.fabric_api = "0.169.0+26.3"
